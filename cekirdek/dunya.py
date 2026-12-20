@@ -16,13 +16,16 @@ from . import planlayici
 from .defter import DIS, Defter, g_to_pul
 from .mekan import YERLER, Mekan, konum, yapabilir_mi
 from .saat import Olay, Saat, Zar
+from .mal import MalDefteri
 from .teklif import Teklif, kabul
+from .ticaret import satis
 
 GUNDELIK = g_to_pul(1.00)
 UN_FIYAT = g_to_pul(0.05)         # değirmenden fırına, somun başı
 BUGDAY_FIYAT = g_to_pul(0.03)     # köyden (dış) değirmene, somun başı
 ODUN_GELIRI = g_to_pul(0.30)
-KAYIT_SURUMU = 3
+KAYIT_SURUMU = 4
+HAM_FIYAT = g_to_pul(0.30)
 EYLEMLER = {"git", "is_ara", "isci_al", "ekmek_al", "firin_isle", "cebe_el", "odun", "bekle"}
 
 
@@ -56,6 +59,7 @@ class Dunya:
     saat: Saat = field(default_factory=Saat)
     defter: Defter = field(default_factory=Defter)
     mekan: Mekan = field(default_factory=Mekan)
+    mal: MalDefteri = field(default_factory=MalDefteri)
     haneler: List[Hane] = field(default_factory=list)
     baslangic: int = 0
     niyetler: Dict[Tuple[int, int], List[dict]] = field(default_factory=dict)  # (gün, hane) -> niyet listesi
@@ -158,10 +162,14 @@ class Dunya:
             else:
                 f.firin["taze"] = 0
 
-        # zanaatkâr ve tüccar malını kervana satar (dilim 3'te gerçek alıcılarla değişecek)
+        # zanaatkâr ve tüccar: ham malı dıştan alır, işler, kervana satar (K-0005: her pulun mal karşılığı var)
         for h in self.haneler:
             if h.tur in ("zanaat", "zengin") and self.zar() < 0.7:
-                self.defter.aktar(DIS, h.hesap, g_to_pul(0.8 if h.tur == "zanaat" else 1.6), "mal_satisi", g, 12)
+                if self.defter.bakiye[h.hesap] >= HAM_FIYAT and self.defter.islem([(h.hesap, DIS, HAM_FIYAT)], "ham_alim", g, 7):
+                    ham = self.mal.uret({h.hesap: 1000}, "ham", 1, "ham_alim", g, 7)
+                    urun = self.mal.donustur([(ham, 1)], "zanaat_mali", 1, "isleme", g, 10)
+                    fiyat = g_to_pul(1.1 if h.tur == "zanaat" else 1.9)
+                    satis(self.defter, self.mal, h.hesap, DIS, urun, 1, fiyat, g, 12, "mal_satisi")
 
         listeler: Dict[int, List[dict]] = {}
         for h in self.haneler:  # niyet kimden gelirse gelsin aynı yol: dışarıdan verilmişse o, yoksa planlayıcı (M5)
@@ -221,7 +229,8 @@ class Dunya:
         for w in isciler:
             if konum(self.mekan, w.id) == "han" and self.kervan_isi > 0 and self.zar() < 0.6:
                 self.kervan_isi -= 1
-                self.defter.aktar(DIS, w.hesap, GUNDELIK, "kervan_gundelik", g, 17)
+                emek = self.mal.uret({w.hesap: 1000}, "emek", 1, "emek", g, 17)
+                satis(self.defter, self.mal, w.hesap, DIS, emek, 1, GUNDELIK, g, 17, "kervan_gundelik")
                 self._kayit(w, "is_ara", "kervan")
             else:
                 self._kayit(w, "is_ara", "bos")
@@ -248,7 +257,8 @@ class Dunya:
         elif e == "isci_al":
             self._pazar["isveren"].append(h)
         elif e == "odun":
-            self.defter.aktar(DIS, h.hesap, ODUN_GELIRI, "odun_satisi", g, an)
+            odun = self.mal.uret({h.hesap: 1000}, "odun", 1, "odun_toplama", g, an)
+            satis(self.defter, self.mal, h.hesap, DIS, odun, 1, ODUN_GELIRI, g, an, "odun_satisi")
             self._kayit(h, "odun", "sattı")
         elif e == "firin_isle":
             if h.firin:
@@ -303,6 +313,7 @@ class Dunya:
             "bakiye": dict(self.defter.bakiye), "dis_net": self.defter.dis_net, "baslangic": self.baslangic,
             "konum": {str(k): v for k, v in self.mekan.konum.items()}, "kapilar_kapali": self.mekan.kapilar_kapali,
             "inanc": {str(k): v for k, v in self.inanc.items()},
+            "mal": self.mal.kaydet(),
             "olaylar": [asdict(o) for o in self.saat.gunluk], "gunluk_kayit": list(self.gunluk_kayit),
             "niyetler": [[g, h, l] for (g, h), l in sorted(self.niyetler.items())],
         }
@@ -321,6 +332,7 @@ class Dunya:
         d.mekan.kapilar_kapali = k["kapilar_kapali"]
         d.inanc = {int(a): b for a, b in k["inanc"].items()}
         d.saat.gunluk = [Olay(**o) for o in k["olaylar"]]
+        d.mal = MalDefteri.yukle(k["mal"])
         d.gunluk_kayit = list(k["gunluk_kayit"])
         d.niyetler = {(g, h): l for g, h, l in k["niyetler"]}
         return d
@@ -334,6 +346,7 @@ class Dunya:
             "sapma": self.defter.denetle(self.baslangic),
             "zar": self.zar.d,
             "inanc": sorted((k, t, sorted(v)) for k, d in self.inanc.items() for t, v in d.items()),
+            "mal": sorted((p.mal, p.miktar, sorted(p.sahipler.items())) for p in self.mal.partiler.values() if p.miktar),
         }
 
     def ozet_izi(self) -> str:

@@ -53,8 +53,10 @@ class Defter:
         """Aktarılan pul miktarını döner. kismi=True ise kaynakta ne varsa o kadarı gider."""
         if not tur:
             raise ValueError("her hareketin bir neden kodu olmalı (G8)")
-        if pul <= 0 or kaynak == hedef:
+        if not isinstance(pul, int) or isinstance(pul, bool) or pul <= 0 or kaynak == hedef:
             return 0
+        if any(h != DIS and h not in self.bakiye for h in (kaynak, hedef)):
+            return 0  # K-0006: bilinmeyen hesap hiçbir şeyi değiştirmez
         if kaynak != DIS:
             mevcut = self.bakiye[kaynak]
             if mevcut < pul:
@@ -76,9 +78,11 @@ class Defter:
     def islem(self, ayaklar: List[tuple], tur: str, gun: int, saat: int, aciklama: str = "") -> bool:
         """Birden çok aktarım ya hep birlikte olur ya hiç olmaz (D4). ayaklar: [(kaynak, hedef, pul), ...]"""
         gerek: Dict[str, int] = {}
-        for k, _, p in ayaklar:
-            if p < 0:
+        for k, h, p in ayaklar:
+            if not isinstance(p, int) or isinstance(p, bool) or p < 0:
                 return False
+            if any(x != DIS and x not in self.bakiye for x in (k, h)):
+                return False  # K-0006: yarıda kalan işlem yok
             if k != DIS:
                 gerek[k] = gerek.get(k, 0) + p
         if any(self.bakiye[k] < p for k, p in gerek.items()):

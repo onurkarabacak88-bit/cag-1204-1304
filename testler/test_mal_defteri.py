@@ -18,7 +18,7 @@ Arayüz (cekirdek/mal.py ve cekirdek/ticaret.py):
 """
 import pytest
 
-BEKLE = pytest.mark.xfail(strict=True, reason="dilim 2: K-0005 mal defteri yarışması")
+
 
 
 def _kur():
@@ -31,7 +31,7 @@ def _kur():
     return df, MalDefteri()
 
 
-@BEKLE
+
 def test_mal_parti_sahipligi():
     """M3: ortaklıkta ortağın malı borçlunun kişisel borcuna sayılmaz (Fable'ın para basma bulgusu)."""
     from cekirdek.ticaret import haciz
@@ -45,7 +45,7 @@ def test_mal_parti_sahipligi():
     assert all(v == 0 for v in md.denetle().values())
 
 
-@BEKLE
+
 def test_mal_korunumu():
     from cekirdek import Zar
     from cekirdek.mal import MalDefteri
@@ -73,7 +73,7 @@ def test_mal_korunumu():
         assert all(p.miktar >= 0 and sum(p.sahipler.values()) == 1000 for p in md.partiler.values())
 
 
-@BEKLE
+
 def test_satis_atomik():
     from cekirdek.ticaret import satis
     df, md = _kur()
@@ -86,7 +86,7 @@ def test_satis_atomik():
     assert md.miktar("c", "odun") == 3 and df.bakiye["a"] == 30 and df.bakiye["c"] == 470
 
 
-@BEKLE
+
 def test_donusum_atomik():
     from cekirdek.mal import MalDefteri
     md = MalDefteri()
@@ -99,7 +99,7 @@ def test_donusum_atomik():
     assert u is not None and md.miktar("a", "un") == 3 and md.miktar("a", "bugday") == 1
 
 
-@BEKLE
+
 def test_dis_akisi_mal_karsiligi():
     """G8/E1 (AI Studio): dış dünyadan gelen her pul bir malın karşılığıdır; mal aynı işlemde dışarı çıkar.
     Kervan gündeliği bir hizmettir; hizmet kaydı ('emek' malı tüketimi) aynı gün ve saatte bulunur."""
