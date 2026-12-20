@@ -37,6 +37,7 @@ analizlerinden çıktı (`raporlar/`). Son revizyon: K-0002. Tasarımcının fik
 | 6. Bilgi ve ilişki | Olgu / duyulma / inanılma ayrı; her aktörün inancı ayrı; mağdur yalnız tanıdığı faili hatırlar |
 | 7. Planlayıcı | Oyuncu rutini ve bot kararı aynı planlayıcı: `karar(aktor, gorunum)` — dünyayı değil görünümü alır. Başarısızlıkta yedek plan |
 | 8. Tarih omurgası | Tarihli koşullar veri olarak |
+| 10. Parametre sicili (K-0008) | Bütün ayarlanabilir sayılar `cekirdek/parametreler.py`'de: birim, aralık, kaynak (tarih / ölçüm / tahmin / tasarım). Dünya bir parametre kümesiyle kurulur, küme kayda girer. 100 yıl boyunca parametreler yalnız tarih kaydıyla dönem değeri alır (dilim 6). Fiyatlar uzun vadede parametre değil, piyasadan doğan durum olur; parametre başlangıç ve sınırdır (dilim 3) |
 | 9. Anlatım | Saf işlev; şablon okuduğu durum alanlarını bildirir; anlatım ve karar aynı inanç kaydından okur |
 
 Akış: niyet → yetki (D3) → `yapabilir_mi` (G10) → işlem (D4) → olay → defter ve sözleşme → bilgi yayılımı → görünüm → anlatım.
@@ -57,7 +58,8 @@ Oranlar kota değil bozukluk bandıdır (KURALLAR O1). Bütün sayılar `esikler
 | 5 | İlişki, bilgi, hukuk: tanıklık, kaynaklı haber, husumet, arabuluculuk, kadı; fırsat sinyalleri (bir hanenin dara düşmesi, ortak araması, botların yükselip düşmesi görünüme dedikodu ve pazar sinyali olarak sızar) | Görmediği ve duymadığı olaya tepki 0; aynı halkadan gelen dedikodu bağımsız kanıt sayılmaz; iki tarafla dostluk mümkün; 60 günde oyuncunun duyduğu yükseliş/düşüş haberi > 0 |
 | 6 | Kuşatma ve sonrası | Kapı kapanınca dışarıdaki içeride belirmez; fiyat stok, talep, korku ve narhtan doğar; tarih sabit, kişisel sonuç değişir. Kuşatma sonrası baskı döngüsü: vadesi gelen borç ve kefaletler, kira yenileme, narh denetimi, mevsimlik kervan şokları (AI Studio: oyuncular 35–40. günde bırakıyor) |
 | 7 | 35 hane, 200 tohum, oyuncu paneli | Açıklanmayan para ve mal 0; aşırı zenginleşen her hanenin servet kaynağı incelenebilir; O2 ölçüleri |
-| 8 | İkinci nesil: miras, vasi, hane bölünmesi, kurucusuz işletme | 20 yıllık hızlı koşuda nüfus ve ekonomi teknik nedenle çökmez |
+| 8 | İkinci nesil: miras, vasi, hane bölünmesi, kurucusuz işletme | 20 yıllık hızlı koşuda nüfus ve ekonomi teknik nedenle çökmez; hayatın gerçekliği bantları (H1) içinde |
+| 9 | 100 yıl: çözünürlük (oyuncunun sokağı saat saat, şehir gün gün, köyler ay ay; para ve mal korunur), dönem parametreleri, kuşaklar | 100 yıllık koşu bir makinede makul sürede biter; çözünürlük değişiminde sapma 0; H1 bantları 100 yıl boyunca |
 
 Sonra (ölçütleri henüz bağlayıcı değil): Sivas ve şehirler arası ticaret; ortak dünya ve 100 yıl.
 

@@ -165,8 +165,8 @@ def test_gizli_bilgi_yok():
 # Kuralların hepsinin bir denetimi var mı?
 def test_her_kuralin_denetimi_var():
     kurallar = (KOK / "KURALLAR.md").read_text(encoding="utf-8")
-    numaralar = re.findall(r"^\| ([SMGOYDE]\d+) \|", kurallar, re.M)
+    numaralar = re.findall(r"^\| ([SMGOYDEPH]\d+) \|", kurallar, re.M)
     assert len(numaralar) >= 25
     for satir in kurallar.splitlines():
-        if re.match(r"^\| [SMGOYDE]\d+ \|", satir):
+        if re.match(r"^\| [SMGOYDEPH]\d+ \|", satir):
             assert satir.rstrip().endswith("|") and len(satir.split("|")[-2].strip()) > 3, f"denetimi yazılmamış kural: {satir[:40]}"

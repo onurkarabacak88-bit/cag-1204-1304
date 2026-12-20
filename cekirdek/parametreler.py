@@ -1,0 +1,158 @@
+"""Parametre sicili (K-0008): oyunun bütün ayarlanabilir sayıları burada, kimlikleriyle birlikte.
+
+Kurallar (KURALLAR.md P1–P6):
+  · Kural modüllerinde çıplak sayı yok; sayı ya buradaki bir parametredir ya da YAPISAL bir sabittir.
+  · Her parametrenin birimi, izin verilen aralığı, kaynağı ve açıklaması vardır.
+      kaynak: "tarih"  → atif bir belgeyi gösterir (eser, sayfa)
+              "olcum"  → atif bir karar numarasıdır (K-xxxx), ölçümle ayarlanmıştır
+              "tahmin" → henüz dayanağı yok; ilk ölçüm ya da tarih taramasında değiştirilecek
+              "tasarim"→ tarihsel değil, oyun ritmi için seçilmiş (gün planı, tur sayısı)
+  · Bir dünya bir Parametreler nesnesiyle kurulur; değişen değerler kayda yazılır (D1, D2).
+  · Varsayılan değeri değiştirmek bir karardır (S1: bu dosya cekirdek/ altında).
+Bu modül yalnız veridir: dosya okumaz, ağ kullanmaz (M1).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from typing import Dict, Tuple, Union
+
+Sayi = Union[int, float]
+
+KAYNAKLAR = ("tarih", "olcum", "tahmin", "tasarim")
+BIRIMLER = ("pul", "adet", "kisi", "saat", "tur", "olasilik", "binde", "kat")
+
+# Yapısal sabitler: ayarlanamaz, değişirse anlamları değişir (birim tanımları, algoritma sınırları).
+BINDE = 1000          # pay birimi: bir partinin tamamı 1000
+PUL_G = 100           # 1 G = 100 pul
+GUN_SAAT = 24
+SONSUZ_AN = 10 ** 9   # süresiz teklifin son anı
+IZ_UZUNLUK = 16       # durum izinin onaltılık hane sayısı
+KAYIT_SURUMU = 6      # dünya kaydının şeması (D2); her artış bir göç adımı ister
+EN_ESKI_KAYIT = 3     # göçle hâlâ okunabilen en eski kayıt sürümü
+
+
+@dataclass(frozen=True)
+class Param:
+    ad: str
+    deger: Sayi
+    birim: str
+    alt: Sayi
+    ust: Sayi
+    kaynak: str
+    atif: str
+    aciklama: str
+    grup: str
+
+
+def _p(grup, ad, deger, birim, alt, ust, kaynak, aciklama, atif=""):
+    return Param(ad, deger, birim, alt, ust, kaynak, atif, aciklama, grup)
+
+
+TANIM: Tuple[Param, ...] = (
+    # ── fiyat ve ücret (pul) ──
+    _p("fiyat", "gundelik", 100, "pul", 20, 400, "tahmin", "işverenin ve kervanın hamala günlük ödediği"),
+    _p("fiyat", "un_fiyat", 5, "pul", 1, 30, "tahmin", "değirmenciden fırına, bir somunluk un"),
+    _p("fiyat", "bugday_fiyat", 3, "pul", 1, 30, "tahmin", "köyden (dış) değirmene, bir somunluk buğday"),
+    _p("fiyat", "ekmek_fiyat", 9, "pul", 2, 60, "tahmin", "fırının açılış somun fiyatı"),
+    _p("fiyat", "odun_geliri", 30, "pul", 5, 200, "tahmin", "bağlardan toplanan bir yük odunun dışarıya satışı"),
+    _p("fiyat", "ham_fiyat", 30, "pul", 5, 300, "tahmin", "zanaatkârın dıştan aldığı bir birim ham mal"),
+    _p("fiyat", "zanaat_satis", 110, "pul", 20, 1000, "tahmin", "zanaatkârın işlenmiş malı kervana satışı"),
+    _p("fiyat", "tuccar_satis", 190, "pul", 20, 2000, "tahmin", "tüccarın (zengin hane) malı kervana satışı"),
+    _p("fiyat", "hirsizlik_tutar", 20, "pul", 1, 500, "tahmin", "yankesicinin bir denemede çekebildiği en çok"),
+    # ── başlangıç nüfusu ve kese ──
+    _p("nufus", "hane_hamal", 16, "adet", 0, 200, "tasarim", "Kayseri 1211 prototipindeki hamal hanesi sayısı"),
+    _p("nufus", "hane_zanaat", 9, "adet", 0, 200, "tasarim", "zanaatkâr hanesi sayısı"),
+    _p("nufus", "hane_firinci", 4, "adet", 1, 50, "tasarim", "fırıncı hanesi sayısı (en az bir fırın)"),
+    _p("nufus", "hane_degirmenci", 2, "adet", 1, 20, "tasarim", "değirmenci hanesi sayısı (en az bir değirmen)"),
+    _p("nufus", "hane_zengin", 4, "adet", 0, 50, "tasarim", "tüccar/zengin hane sayısı"),
+    _p("nufus", "kese_hamal", 300, "pul", 0, 10000, "tahmin", "hamal hanesinin açılış kesesi"),
+    _p("nufus", "kese_zanaat", 1500, "pul", 0, 50000, "tahmin", "zanaatkâr hanesinin açılış kesesi"),
+    _p("nufus", "kese_firinci", 1500, "pul", 0, 50000, "tahmin", "fırıncının açılış kesesi"),
+    _p("nufus", "kese_degirmenci", 2000, "pul", 0, 50000, "tahmin", "değirmencinin açılış kesesi"),
+    _p("nufus", "kese_zengin", 6000, "pul", 0, 500000, "tahmin", "zengin hanenin açılış kesesi"),
+    _p("nufus", "kisi_alt", 2, "kisi", 1, 10, "tahmin", "hane büyüklüğünün alt sınırı"),
+    _p("nufus", "kisi_ust", 6, "kisi", 1, 20, "tahmin", "hane büyüklüğünün üst sınırı"),
+    _p("nufus", "acilis_ekmek", 4, "adet", 0, 40, "tasarim", "her hanenin açılış ekmek stoğu"),
+    # ── tüketim ──
+    _p("tuketim", "kisi_basi_ekmek", 2, "adet", 1, 5, "tahmin", "kişi başı günlük somun ihtiyacı"),
+    _p("tuketim", "ev_ekmegi_kalan", 500, "binde", 0, 1000, "tahmin", "evde artan ekmeğin ertesi güne kalan payı"),
+    # ── olasılıklar ──
+    _p("olasilik", "zanaat_uretim", 0.7, "olasilik", 0, 1, "tahmin", "zanaatkârın/tüccarın o gün mal işleyip satma olasılığı"),
+    _p("olasilik", "kervan_ise_alma", 0.6, "olasilik", 0, 1, "tahmin", "handa iş arayana kervanın iş verme olasılığı"),
+    _p("olasilik", "hirsizlik_basari", 0.5, "olasilik", 0, 1, "tahmin", "yankesicinin keseye ulaşma olasılığı"),
+    _p("olasilik", "hirsiz_yakalanma", 0.8, "olasilik", 0, 1, "tahmin", "mağdurun faili fark etme olasılığı"),
+    _p("is", "kervan_isi_alt", 4, "adet", 0, 50, "tahmin", "handa günlük kervan işi sayısının alt sınırı"),
+    _p("is", "kervan_isi_ust", 10, "adet", 0, 50, "tahmin", "handa günlük kervan işi sayısının üst sınırı"),
+    _p("is", "isci_alma_kat", 3, "kat", 1, 30, "tahmin", "esnaf, kesesi bu kadar gündeliğe yetiyorsa işçi alır"),
+    # ── gün planı (saat) ──
+    _p("takvim", "gun_basi", 5, "saat", 0, 12, "tasarim", "günün ilk turunun saati; kayıt da bu saatte alınır"),
+    _p("takvim", "firin_saati", 4, "saat", 0, 23, "tasarim", "fırınların gece pişirdiği saat"),
+    _p("takvim", "ham_alim_saati", 7, "saat", 0, 23, "tasarim", "zanaatkârın ham mal aldığı saat"),
+    _p("takvim", "isleme_saati", 10, "saat", 0, 23, "tasarim", "ham malın işlendiği saat"),
+    _p("takvim", "mal_satis_saati", 12, "saat", 0, 23, "tasarim", "işlenmiş malın kervana satıldığı saat"),
+    _p("takvim", "isci_pazari_saati", 17, "saat", 0, 23, "tasarim", "gündeliğin ödendiği saat"),
+    _p("takvim", "sofra_saati", 20, "saat", 0, 23, "tasarim", "akşam sofrası; teklifler de bu saatte düşer"),
+    _p("takvim", "eve_donus_saati", 21, "saat", 0, 23, "tasarim", "hanelerin eve döndüğü saat"),
+    _p("takvim", "tur_sayisi", 9, "tur", 1, 24, "tasarim", "günlük niyet turu sayısı"),
+    _p("takvim", "ek_tur", 3, "tur", 0, 12, "tasarim", "yedek plan için tur sonrasına eklenen tur"),
+    _p("takvim", "firinci_bekleme", 5, "tur", 0, 12, "tasarim", "fırıncının tezgâhta beklediği tur"),
+    _p("mekan", "carsi_acilis", 6, "saat", 0, 23, "tahmin", "çarşının açıldığı saat"),
+    _p("mekan", "carsi_kapanis", 20, "saat", 1, 24, "tahmin", "çarşının kapandığı saat"),
+    _p("mekan", "han_acilis", 5, "saat", 0, 23, "tahmin", "hanın açıldığı saat"),
+    _p("mekan", "han_kapanis", 20, "saat", 1, 24, "tahmin", "hanın kapandığı saat"),
+    _p("mekan", "bag_acilis", 5, "saat", 0, 23, "tahmin", "bağlarda çalışmanın başladığı saat"),
+    _p("mekan", "bag_kapanis", 19, "saat", 1, 24, "tahmin", "bağlardan dönüş saati"),
+)
+
+TANIM_SURUMU = "P1"   # tanım kümesi (adlar, birimler) değişince artar; değerler değişince artmaz
+
+
+class Parametreler:
+    """Değişmez parametre kümesi. Parametreler(gundelik=120) yalnız tanımlı adları, aynı tipte ve aralık içinde kabul eder."""
+
+    __slots__ = ("_d", "_degisen")
+
+    def __init__(self, **degisen: Sayi) -> None:
+        tanim = {p.ad: p for p in TANIM}
+        d: Dict[str, Sayi] = {p.ad: p.deger for p in TANIM}
+        for ad, v in degisen.items():
+            p = tanim.get(ad)
+            if p is None:
+                raise ValueError(f"bilinmeyen parametre: {ad}")
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or (isinstance(p.deger, int) and not isinstance(v, int)):
+                raise ValueError(f"{ad} için tip yanlış: {v!r} ({p.birim})")
+            if not (p.alt <= v <= p.ust):
+                raise ValueError(f"{ad}={v} izinli aralığın dışında [{p.alt}, {p.ust}] {p.birim}")
+            d[ad] = v
+        object.__setattr__(self, "_d", d)
+        object.__setattr__(self, "_degisen", {a: d[a] for a in sorted(degisen) if d[a] != tanim[a].deger})
+
+    def __getattr__(self, ad: str) -> Sayi:
+        try:
+            return self._d[ad]
+        except KeyError:
+            raise AttributeError(f"bilinmeyen parametre: {ad}") from None
+
+    def __setattr__(self, ad, v) -> None:
+        raise AttributeError("parametreler değişmez; yeni bir Parametreler nesnesi kur")
+
+    def degisen(self) -> Dict[str, Sayi]:
+        """Varsayılandan farklı olanlar (kayda bunlar yazılır)."""
+        return dict(self._degisen)
+
+    def iz(self) -> str:
+        return hashlib.sha256(json.dumps([TANIM_SURUMU, sorted(self._d.items())]).encode()).hexdigest()[:IZ_UZUNLUK]
+
+    def kaydet(self) -> dict:
+        return {"tanim": TANIM_SURUMU, "degisen": self.degisen()}
+
+    @classmethod
+    def yukle(cls, k: dict) -> "Parametreler":
+        if k.get("tanim") != TANIM_SURUMU:
+            raise ValueError(f"bilinmeyen parametre tanımı: {k.get('tanim')} (D2)")
+        return cls(**k["degisen"])
+
+
+VARSAYILAN = Parametreler()

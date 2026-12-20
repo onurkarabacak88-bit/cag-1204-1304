@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Sequence, TypeVar
 
+from .parametreler import VARSAYILAN
+
 T = TypeVar("T")
 
 
@@ -40,6 +42,14 @@ class Zar:
         return d
 
 
+def alt_zar(*anahtar: int) -> Zar:
+    """Ana akışı kaydırmayan, anahtardan türeyen ayrı zar (yan olaylar: hırsızlık vb.). Algoritma sabitleri yapısaldır."""
+    d = 0
+    for k, carpan in zip(anahtar, (1000003, 7919, 104729, 1)):
+        d ^= k * carpan
+    return Zar(d)
+
+
 @dataclass
 class Olay:
     gun: int
@@ -52,7 +62,7 @@ class Olay:
 @dataclass
 class Saat:
     gun: int = 0
-    saat: int = 5
+    saat: int = VARSAYILAN.gun_basi
     gunluk: List[Olay] = field(default_factory=list)
 
     def yaz(self, tur: str, aktor: Any, **veri: Any) -> Olay:

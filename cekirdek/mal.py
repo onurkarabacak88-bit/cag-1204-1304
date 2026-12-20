@@ -11,6 +11,8 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Dict, List, Optional, Tuple
 
+from .parametreler import BINDE
+
 
 @dataclass
 class Parti:
@@ -39,7 +41,7 @@ def _tamsayi(v) -> bool:
 
 def _gecerli_paylar(s: Dict[str, int]) -> bool:
     return (isinstance(s, dict) and bool(s) and all(isinstance(k, str) and k for k in s)
-            and all(_tamsayi(v) and v > 0 for v in s.values()) and sum(s.values()) == 1000)
+            and all(_tamsayi(v) and v > 0 for v in s.values()) and sum(s.values()) == BINDE)
 
 
 def _bos_mu(tur: str, miktar) -> bool:
@@ -156,22 +158,22 @@ class MalDefteri:
         p = self.partiler.get(parti_no)
         if p is None or hesap not in p.sahipler:
             return None
-        if p.sahipler == {hesap: 1000}:
+        if p.sahipler == {hesap: BINDE}:
             return p.no
         haklar = {h: p.miktar * v for h, v in p.sahipler.items()}   # birim × binde
-        tam = haklar[hesap] // 1000
+        tam = haklar[hesap] // BINDE
         if tam <= 0:
             return None
         kalan = p.miktar - tam
-        haklar[hesap] -= tam * 1000
+        haklar[hesap] -= tam * BINDE
         if kalan > 0:
             yeni = {h: k // kalan for h, k in haklar.items() if k // kalan > 0}
-            artik = 1000 - sum(yeni.values())
+            artik = BINDE - sum(yeni.values())
             digerleri = sorted(h for h in p.sahipler if h != hesap)
             alan = digerleri[0] if digerleri else hesap
             yeni[alan] = yeni.get(alan, 0) + artik
         p.miktar = kalan
-        y = Parti(self._yeni_no(), p.mal, tam, {hesap: 1000})
+        y = Parti(self._yeni_no(), p.mal, tam, {hesap: BINDE})
         self.partiler[y.no] = y
         self._yaz(tur, "bolme", y.no, p.mal, tam, gun, saat, f"{parti_no} → {y.no} ({hesap} payı)")
         if kalan == 0:
@@ -184,11 +186,11 @@ class MalDefteri:
 
     def miktar(self, hesap: str, mal: str) -> int:
         """Hesabın tek başına sahibi olduğu partilerdeki miktar (ortak partiler sayılmaz)."""
-        return sum(p.miktar for p in self.partiler.values() if p.mal == mal and p.sahipler == {hesap: 1000})
+        return sum(p.miktar for p in self.partiler.values() if p.mal == mal and p.sahipler == {hesap: BINDE})
 
     def tek_sahipli(self, hesap: str, mal: str) -> List[Parti]:
         return [p for p in sorted(self.partiler.values(), key=lambda p: p.no)
-                if p.mal == mal and p.sahipler == {hesap: 1000} and p.miktar > 0]
+                if p.mal == mal and p.sahipler == {hesap: BINDE} and p.miktar > 0]
 
     def denetle(self) -> Dict[str, int]:
         hesap: Dict[str, int] = {}

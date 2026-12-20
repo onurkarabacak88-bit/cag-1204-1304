@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Optional, Tuple
 
 from .defter import Defter
+from .parametreler import BINDE, SONSUZ_AN
 
 
 @dataclass
@@ -20,7 +21,7 @@ class Teklif:
     fiyat: int       # birim, pul
     miktar: int      # kalan
     asgari: int = 1
-    son_an: int = 10 ** 9   # mutlak saat (gün*24+saat)
+    son_an: int = SONSUZ_AN   # mutlak saat (gün × GUN_SAAT + saat)
     parti: Optional[int] = None   # K-0007: mal defterindeki parti; verilirse miktar oradan okunur
 
     def metin(self) -> str:
@@ -35,7 +36,7 @@ def kabul(defter: Defter, alici: str, t: Teklif, istenen: int, an: int, gun: int
     ticaret.satis ile yürür (K-0007)."""
     if md is not None:
         p = md.partiler.get(t.parti) if t.parti is not None else None
-        t.miktar = p.miktar if p is not None and p.sahipler == {t.satici: 1000} else 0
+        t.miktar = p.miktar if p is not None and p.sahipler == {t.satici: BINDE} else 0
     if istenen <= 0:
         return 0, "istenen miktar yok"
     if t.fiyat < 0 or t.miktar < 0:

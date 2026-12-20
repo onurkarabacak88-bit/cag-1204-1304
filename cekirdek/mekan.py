@@ -11,14 +11,22 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Dict, Optional, Tuple
 
-# yer: (sur içinde mi, açılış saati, kapanış saati)
-YERLER: Dict[str, Tuple[bool, int, int]] = {
-    "ev": (True, 0, 24),
-    "carsi": (True, 6, 20),
-    "han": (True, 5, 20),
-    "kapi": (True, 0, 24),
-    "bag": (False, 5, 19),   # Talas yolundaki bağlar: sur dışı
+from .parametreler import GUN_SAAT, VARSAYILAN, Parametreler
+
+# yer → sur içinde mi (yapısal: şehrin biçimi). Açılış ve kapanış saatleri parametredir (K-0008).
+YERLER: Dict[str, bool] = {
+    "ev": True,
+    "carsi": True,
+    "han": True,
+    "kapi": True,
+    "bag": False,   # Talas yolundaki bağlar: sur dışı
 }
+
+
+def acik_saatler(p: Parametreler, yer: str) -> Tuple[int, int]:
+    if yer in ("carsi", "han", "bag"):
+        return getattr(p, f"{yer}_acilis"), getattr(p, f"{yer}_kapanis")
+    return 0, GUN_SAAT
 
 # eylem → hangi yerlerde yapılabilir (None: her yerde)
 EYLEM_YERI: Dict[str, Optional[set]] = {
@@ -37,6 +45,7 @@ EYLEM_YERI: Dict[str, Optional[set]] = {
 class Mekan:
     konum: Dict[int, str] = field(default_factory=dict)
     kapilar_kapali: bool = False
+    p: Parametreler = VARSAYILAN
 
     def tasi(self, aktor: int, yer: str) -> None:
         if yer not in YERLER:
@@ -54,13 +63,13 @@ def yapabilir_mi(mekan: Mekan, aktor: int, eylem: str, an: int, yer: Optional[st
     if eylem == "git":
         if yer not in YERLER:
             return False, "bilinmeyen yer"
-        if YERLER[burasi][0] != YERLER[yer][0] and mekan.kapilar_kapali:
+        if YERLER[burasi] != YERLER[yer] and mekan.kapilar_kapali:
             return False, "kapılar kapalı"
         return True, ""
     izinli = EYLEM_YERI.get(eylem, set())
     if izinli is not None and burasi not in izinli:
         return False, f"{eylem} burada yapılmaz ({burasi})"
-    _, acilis, kapanis = YERLER[burasi]
+    acilis, kapanis = acik_saatler(mekan.p, burasi)
     if not (acilis <= an < kapanis):
         return False, f"{burasi} şu an kapalı"
     if karsi is not None and konum(mekan, karsi) != burasi:

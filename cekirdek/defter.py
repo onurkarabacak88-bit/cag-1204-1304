@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
-PUL_PER_G = 100
+from .parametreler import PUL_G as PUL_PER_G  # 1 G = 100 pul (yapısal)
 DIS = "dis"
 
 

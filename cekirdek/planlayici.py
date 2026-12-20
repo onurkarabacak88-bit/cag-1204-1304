@@ -7,10 +7,14 @@ from __future__ import annotations
 
 from typing import Dict, List
 
-TUR = 9  # günlük tur sayısı
+from .parametreler import VARSAYILAN
+
+TUR = VARSAYILAN.tur_sayisi  # geriye uyum; dünya kendi parametresinden okur
 
 
 def karar(aktor, gorunum: Dict) -> List[dict]:
+    """Planlayıcı yalnız görünümü bilir (S7); alışkanlık sayıları da görünümün 'aliskanlik' alanından gelir."""
+    aliskanlik = gorunum.get("aliskanlik", {})
     tur = gorunum["tur"]
     isyeri = gorunum.get("isyeri")
     if tur == "hamal":
@@ -19,7 +23,7 @@ def karar(aktor, gorunum: Dict) -> List[dict]:
         n = [{"e": "git", "yer": "han"}, {"e": "isci_al"}, {"e": "git", "yer": isyeri or "carsi"}, {"e": "bekle"},
              {"e": "git", "yer": "carsi"}, {"e": "ekmek_al"}, {"e": "git", "yer": "ev"}]
     elif gorunum.get("firin"):
-        n = [{"e": "git", "yer": "carsi"}, {"e": "firin_isle"}] + [{"e": "bekle"}] * 5 + [{"e": "ekmek_al"}, {"e": "git", "yer": "ev"}]
+        n = [{"e": "git", "yer": "carsi"}, {"e": "firin_isle"}] + [{"e": "bekle"}] * aliskanlik.get("firinci_bekleme", VARSAYILAN.firinci_bekleme) + [{"e": "ekmek_al"}, {"e": "git", "yer": "ev"}]
     else:
         n = [{"e": "git", "yer": isyeri or "carsi"}, {"e": "bekle"}, {"e": "git", "yer": "carsi"}, {"e": "ekmek_al"}, {"e": "git", "yer": "ev"}]
     return n

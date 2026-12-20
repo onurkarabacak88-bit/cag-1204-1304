@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from .defter import DIS, Defter
 from .mal import MalDefteri, _tamsayi
+from .parametreler import BINDE
 
 
 def _hesap_var(defter: Defter, *hesaplar: str) -> bool:
@@ -19,7 +20,7 @@ def satis(defter: Defter, md: MalDefteri, satici: str, alici: str, parti_no: int
     p = md.partiler.get(parti_no)
     if (p is None or not tur or not _tamsayi(miktar) or miktar <= 0 or not _tamsayi(birim_fiyat) or birim_fiyat < 0
             or satici == DIS or satici == alici or not _hesap_var(defter, satici, alici)
-            or p.sahipler != {satici: 1000} or p.miktar < miktar):
+            or p.sahipler != {satici: BINDE} or p.miktar < miktar):
         return 0
     tutar = miktar * birim_fiyat
     if alici != DIS and defter.bakiye[alici] < tutar:
@@ -30,7 +31,7 @@ def satis(defter: Defter, md: MalDefteri, satici: str, alici: str, parti_no: int
     if alici == DIS:
         md.tuket(parti_no, miktar, tur, gun, saat)          # şehirden dış dünyaya çıktı
     else:
-        md.bol(parti_no, miktar, {alici: 1000}, tur, gun, saat)
+        md.bol(parti_no, miktar, {alici: BINDE}, tur, gun, saat)
     return miktar
 
 
@@ -41,9 +42,9 @@ def haciz(defter: Defter, md: MalDefteri, borclu: str, alacakli: str, tutar: int
             or borclu == alacakli or DIS in (borclu, alacakli) or not _hesap_var(defter, borclu, alacakli)):
         return 0
     tahsil = defter.aktar(borclu, alacakli, tutar, "haciz_nakit", gun, saat, kismi=True)
-    tek = [p.no for p in sorted(md.partiler.values(), key=lambda p: p.no) if p.sahipler == {borclu: 1000}]
+    tek = [p.no for p in sorted(md.partiler.values(), key=lambda p: p.no) if p.sahipler == {borclu: BINDE}]
     ortak = [p.no for p in sorted(md.partiler.values(), key=lambda p: p.no)
-             if borclu in p.sahipler and p.sahipler != {borclu: 1000}]
+             if borclu in p.sahipler and p.sahipler != {borclu: BINDE}]
     for no in tek + ortak:
         if tahsil >= tutar:
             break

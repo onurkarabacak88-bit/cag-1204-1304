@@ -55,7 +55,7 @@ Her yapay zekâ ve her insan bu depoda bu kurallarla çalışır.
 | No | Kural | Denetim |
 |---|---|---|
 | D1 | Aynı sürüm + tohum + niyet akışı = aynı durum izi. N adım + kaydet + yükle + M adım, N+M kesintisiz koşuyla aynı izi verir; iz zar durumunu kapsar. | `test_kaydet_yukle_ayni_iz` |
-| D2 | Kayıt şeması sürümlüdür; bilinmeyen sürüm reddedilir. İlk şema değişikliğinden itibaren göç işlevi zorunludur. | `test_bilinmeyen_surum_reddedilir` |
+| D2 | Kayıt şeması sürümlüdür; bilinmeyen sürüm reddedilir. Her sürüm artışı bir göç adımı ister; eski kayıt örnekleri (`testler/veri/`) her zaman yüklenebilir. | `test_bilinmeyen_surum_reddedilir` + `test_eski_kayit_goc_eder` |
 | D3 | Yetki: aktör yalnız kendi hanesi ya da işletmesi adına, yalnız katalogdaki eylemlerle niyet verir. Vekâlet ve ortaklık payı dilim 4'te. | `test_yetki_yalniz_kendi_hanesi` |
 | D4 | İşlem bütünlüğü: başarısız işlem yarım para, mal ya da hak aktarımı bırakmaz. | `test_islem_butunlugu` |
 | D5 | Kapasite: bir kişi aynı anda iki yerde olamaz; aynı mal iki alıcıya satılamaz; bir fırın pişirdiğinden fazlasını satamaz. Araç kapasitesi dilim 3'te. | `test_kapasite` |
@@ -81,8 +81,23 @@ Her yapay zekâ ve her insan bu depoda bu kurallarla çalışır.
 | Y4 | Bir yapay zekâ başka birinin denetimi olmadan kendi işini onaylayamaz. Büyük kararlar en az bir başka yapay zekâya denetletilir. | Karar dosyası "İtirazlar" |
 | Y5 | Hiçbir yapay zekâ şifre, anahtar ya da kimlik bilgisi girmez ve depoya koymaz. | `test_gizli_bilgi_yok` |
 
+
+## G. Parametreler ve hayatın gerçekliği (K-0008)
+
+Bu oyun 100 yıl sürecek. Uzun soluklu simülasyonları kod değil, kimsenin neden o değerde olduğunu hatırlamadığı sayılar bozar.
+
+| No | Kural | Denetim |
+|---|---|---|
+| P1 | Kural modüllerinde (`cekirdek/`, `motorlar/`) 0 ve 1 dışında çıplak sayı yoktur. Ayarlanabilir her sayı `cekirdek/parametreler.py` sicilindedir; birim tanımları ve algoritma sabitleri orada YAPISAL olarak adlandırılır. | `test_cekirdekte_ciplak_sayi_yok` |
+| P2 | Her parametrenin kimliği vardır: birim, izinli aralık, kaynak (`tarih` / `olcum` / `tahmin` / `tasarim`), açıklama. `tarih` bir esere ve sayfaya, `olcum` bir karar dosyasına atıf yapar. Dayanağı olmayan sayı açıkça `tahmin` yazılır. | `test_parametre_kimlikleri_tam` |
+| P3 | Tanımlı ama okunmayan parametre yoktur. | `test_parametre_kullaniliyor` |
+| P4 | Parametre kümesi değişmezdir. Bilinmeyen ad, aralık dışı değer ve yanlış tip reddedilir. Varsayılan değer değişikliği bir karardır (S1). | `test_parametre_dogrulama` |
+| P5 | Bir dünya bir parametre kümesiyle kurulur; değişen değerler kayda girer, yükleme aynı izi sürdürür. Her parametre değişikliği öncesi ve sonrası duyarlılık ölçümüyle karar dosyasına yazılır; hiçbir şeyi oynatmayan parametre "etkisiz" işaretlenir ve ya silinir ya da beklediği motor yazılır. | `test_parametre_etkili_ve_kayitta` + `araclar/duyarlilik.py` raporu |
+| P6 | 100 yıl boyunca bir parametre ancak tarih kaydıyla değişir (dönem değeri: kıtlık, savaş, yol kesilmesi). Elle "denge ayarı" dönem değeri değildir. | `test_donem_parametresi_tarihten_gelir` (dilim 6) |
+| H1 | Hayatın gerçekliği ölçülür, hissedilmez. Uzun koşuda şu bantlar `esikler.toml`'da tutulur: yükselme (hamaldan dükkân sahipliğine geçiş küçük ama sıfır değil), düşme (iflas, borç batağı, esaret), servetin kuşaklar içinde el değiştirmesi, kıtlığın yoksulu daha çok vurması. Bir parametre ya da motor değişikliği bandın dışına çıkarsa kırmızıdır. | `test_gerceklik_bantlari` (dilim 8) |
+
 ---
 
 Kural eklemek kolaydır; asıl iş denetimini yazmaktır. Henüz yazılmamış denetimler `xfail(strict=True, reason="dilim N")` olarak durur (S7); ilgili dilim kapanmadan kapanamaz.
 
-Son değişiklik: K-0004 (Google AI Studio denetimi).
+Son değişiklik: K-0008 (parametre sicili, hayatın gerçekliği, kayıt göçü).
