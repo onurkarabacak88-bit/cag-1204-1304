@@ -25,6 +25,7 @@ def pul_to_g(p: int) -> float:
 
 @dataclass
 class Hareket:
+    no: int
     gun: int
     saat: int
     kaynak: str
@@ -50,6 +51,8 @@ class Defter:
     def aktar(self, kaynak: str, hedef: str, pul: int, tur: str, gun: int, saat: int,
               aciklama: str = "", kismi: bool = False) -> int:
         """Aktarılan pul miktarını döner. kismi=True ise kaynakta ne varsa o kadarı gider."""
+        if not tur:
+            raise ValueError("her hareketin bir neden kodu olmalı (G8)")
         if pul <= 0 or kaynak == hedef:
             return 0
         if kaynak != DIS:
@@ -67,8 +70,38 @@ class Defter:
             self.bakiye[hedef] = self.bakiye[hedef] + pul
         else:
             self.dis_net -= pul
-        self.hareketler.append(Hareket(gun, saat, kaynak, hedef, pul, tur, aciklama))
+        self.hareketler.append(Hareket(len(self.hareketler) + 1, gun, saat, kaynak, hedef, pul, tur, aciklama))
         return pul
+
+    def islem(self, ayaklar: List[tuple], tur: str, gun: int, saat: int, aciklama: str = "") -> bool:
+        """Birden çok aktarım ya hep birlikte olur ya hiç olmaz (D4). ayaklar: [(kaynak, hedef, pul), ...]"""
+        gerek: Dict[str, int] = {}
+        for k, _, p in ayaklar:
+            if p < 0:
+                return False
+            if k != DIS:
+                gerek[k] = gerek.get(k, 0) + p
+        if any(self.bakiye[k] < p for k, p in gerek.items()):
+            return False
+        for k, h, p in ayaklar:
+            self.aktar(k, h, p, tur, gun, saat, aciklama)
+        return True
+
+    def gun_sonu(self, hesap: str, gun: int) -> Dict[str, int]:
+        """Gün sonu hesabı defterden türetilir (G8): açılış + gelen - giden = kapanış."""
+        gelen = sum(h.pul for h in self.hareketler if h.gun == gun and h.hedef == hesap)
+        giden = sum(h.pul for h in self.hareketler if h.gun == gun and h.kaynak == hesap)
+        sonra = sum((h.pul if h.hedef == hesap else -h.pul) for h in self.hareketler
+                    if h.gun > gun and hesap in (h.kaynak, h.hedef))
+        kapanis = self.bakiye[hesap] - sonra
+        return {"acilis": kapanis - gelen + giden, "gelen": gelen, "giden": giden, "kapanis": kapanis}
+
+    def geri_yukle(self, bakiye: Dict[str, int], dis_net: int) -> None:
+        """Yalnız kayıttan yüklerken (D1). Eksi bakiye kabul edilmez."""
+        if any(v < 0 for v in bakiye.values()):
+            raise ValueError("kayıtta eksi bakiye")
+        self.bakiye = dict(bakiye)
+        self.dis_net = dis_net
 
     def toplam(self) -> int:
         return sum(self.bakiye.values())

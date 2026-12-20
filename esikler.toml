@@ -1,0 +1,12 @@
+# O4: bütün eşikler burada. Bu dosyadaki her değişiklik bir karar numarası ister (araclar/commit_denetimi.py).
+# Bant değerleri kota değildir; uç bant dışı kırmızı, arası inceleme (K-0002).
+
+kapanan_dilimler = [1]
+
+[olcum]
+en_az_kosu = 200
+
+[dilim2]
+borca_dusen_hamal_uc_alt = 0.0     # 30 günde hiçbir hamal borca düşmüyorsa bozuk
+borca_dusen_hamal_uc_ust = 1.0     # hepsi düşüyorsa bozuk
+rutin_baskin_gun_uc = 0.90         # rutinin her gün baskın olduğu koşu oranı bunun üstündeyse bozuk

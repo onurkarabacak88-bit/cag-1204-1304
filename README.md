@@ -27,3 +27,12 @@ npm install && npm run dev
 
 Evvel'den ayrı bir servis olarak eklenir: yeni proje → bu depo → Dockerfile ile derlenir. Veritabanı henüz gerekmiyor;
 ortak dünya dilimine gelince Postgres eklenecek.
+
+## Prototipin bilinen hataları (S6: donmuş, düzeltilmiyor; yeni çekirdekte testle kapanıyor)
+
+- Kuşatma dışında her gün kaynağı yazılmayan yaklaşık +0,15 G (G8).
+- Ortaklık + hacir: borç ortağın sermayesinden ödenince üstü oyuncuya kalıyor (M3, parti sahipliği).
+- Görünen fiyat ile istenen fiyat arasında yuvarlama farkı; para yetmezse hiç satılmaması (G9).
+- Attar olduktan sonra "dükkân günü" eski tabakhaneye gidiyor (planlayıcı, dilim 2).
+- Kapılar kapanınca sur dışındaki oyuncunun engelsiz eve dönmesi; pazarda olmayandan alım (G10).
+- Doğrudan mağdurun failden habersiz davranması (G7).

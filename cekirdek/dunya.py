@@ -20,6 +20,7 @@ GUNDELIK = g_to_pul(1.00)
 EKMEK_MALIYET = g_to_pul(0.06)    # fırının somun başı un+odun maliyeti
 UN_FIYAT = g_to_pul(0.05)         # değirmenden fırına, somun başı
 BUGDAY_FIYAT = g_to_pul(0.03)     # köyden (dış) değirmene, somun başı
+KAYIT_SURUMU = 1
 
 
 @dataclass
@@ -86,7 +87,12 @@ class Dunya:
         n.append({"e": "ekmek_al"})
         return n
 
-    def niyet_ver(self, gun: int, hane: int, liste: List[dict]) -> None:
+    def niyet_ver(self, gun: int, hane: int, liste: List[dict], aktor: Optional[int] = None) -> None:
+        """D3: aktör yalnız kendi hanesi adına niyet verir. aktor verilmezse hanenin kendisi sayılır."""
+        if aktor is not None and aktor != hane:
+            raise PermissionError(f"aktör {aktor}, hane {hane} adına niyet veremez (D3)")
+        if any(n.get("e") not in self.yapilabilir(self.haneler[hane]) for n in liste):
+            raise ValueError("katalogda olmayan eylem")
         self.niyetler[(gun, hane)] = liste
 
     # ── gün ──
@@ -167,6 +173,32 @@ class Dunya:
         for _ in range(gun):
             self.gun_isle()
 
+    # ── kayıt (D1, D2) ──
+    def kaydet(self) -> dict:
+        return {
+            "surum": KAYIT_SURUMU, "tohum": self.tohum, "zar": self.zar.d, "gun": self.saat.gun, "saat": self.saat.saat,
+            "oyuncu": self.oyuncu,  # niyet-kaynagi
+            "haneler": [dict(id=h.id, ad=h.ad, tur=h.tur, kisi=h.kisi, ekmek=h.ekmek, aclik=h.aclik,
+                             firin=dict(h.firin) if h.firin else None) for h in self.haneler],
+            "bakiye": dict(self.defter.bakiye), "dis_net": self.defter.dis_net, "baslangic": self.baslangic,
+            "hareket_sayisi": len(self.defter.hareketler),
+            "niyetler": [[g, h, l] for (g, h), l in sorted(self.niyetler.items())],
+        }
+
+    @classmethod
+    def yukle(cls, k: dict) -> "Dunya":
+        if k.get("surum") != KAYIT_SURUMU:
+            raise ValueError(f"bilinmeyen kayıt sürümü: {k.get('surum')} (D2)")
+        d = cls(k["tohum"])
+        d.zar.d = k["zar"]
+        d.saat.gun, d.saat.saat = k["gun"], k["saat"]
+        d.oyuncu = k["oyuncu"]  # niyet-kaynagi
+        d.haneler = [Hane(**h) for h in k["haneler"]]
+        d.defter.geri_yukle(k["bakiye"], k["dis_net"])
+        d.baslangic = k["baslangic"]
+        d.niyetler = {(g, h): l for g, h, l in k["niyetler"]}
+        return d
+
     # ── ölçüm ──
     def ozet(self) -> dict:
         return {
@@ -174,7 +206,7 @@ class Dunya:
             "bakiye": [self.defter.bakiye[h.hesap] for h in self.haneler],
             "aclik": [h.aclik for h in self.haneler],
             "sapma": self.defter.denetle(self.baslangic),
-            "hareket": len(self.defter.hareketler),
+            "zar": self.zar.d,
         }
 
     def ozet_izi(self) -> str:

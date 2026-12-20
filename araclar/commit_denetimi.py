@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 KOK = pathlib.Path(__file__).resolve().parent.parent
-KORUNAN = ("cekirdek/", "motorlar/", "anlatim/", "KURALLAR.md")
+KORUNAN = ("cekirdek/", "motorlar/", "anlatim/", "KURALLAR.md", "esikler.toml")
 
 
 def git(*a):
@@ -34,6 +34,17 @@ def main(eski, yeni):
                     hatalar.append(f"{sha[:7]}: {n} karar dosyası yok (S1)")
         if any(f.startswith("prototip/") for f in dosyalar) and "[prototip-hata]" not in mesaj:
             hatalar.append(f"{sha[:7]}: prototip donmuş; yalnız [prototip-hata] etiketiyle değişir (S6)")
+    # O5: test sayısı azalamaz (azalıyorsa karar gerekir)
+    def test_sayisi(ref):
+        try:
+            dosyalar = git("ls-tree", "-r", "--name-only", ref, "testler").split()
+        except subprocess.CalledProcessError:
+            return 0
+        return sum(git("show", f"{ref}:{f}").count("\ndef test_") for f in dosyalar if f.endswith(".py"))
+    if aralik and eski and set(eski) != {"0"}:
+        once, sonra = test_sayisi(eski), test_sayisi(yeni)
+        if sonra < once and not any(re.search(r"K-\d{4}", git("log", "-1", "--format=%B", s)) for s in aralik):
+            hatalar.append(f"test sayısı {once} → {sonra} azaldı ve karar numarası yok (O5)")
     for h in hatalar:
         print("KURAL İHLALİ:", h)
     print(f"{len(aralik)} commit denetlendi, {len(hatalar)} ihlal.")

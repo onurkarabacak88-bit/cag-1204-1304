@@ -10,7 +10,7 @@ import pytest
 KOK = pathlib.Path(__file__).resolve().parent.parent
 CEKIRDEK = KOK / "cekirdek"
 MOTORLAR = KOK / "motorlar"
-YASAKLI = {"random", "time", "uuid", "secrets"}
+YASAKLI = {"random", "time", "uuid", "secrets", "socket", "subprocess", "urllib", "http", "requests"}
 
 
 def py_dosyalari(*klasorler):
@@ -46,6 +46,7 @@ def test_yasakli_modul_yok():
             assert ad not in YASAKLI, f"{p.relative_to(KOK)}: '{ad}' yasak; Zar/Saat kullan (M4)"
         metin = p.read_text(encoding="utf-8")
         assert not re.search(r"\b(datetime|date)\.(now|today)\(", metin), f"{p.name}: gerçek saat okunuyor (M4)"
+        assert not re.search(r"(?<![\w.])open\(|os\.environ|os\.getenv", metin), f"{p.name}: dosya ya da ortam okuyor (M1)"
 
 
 # M3
@@ -166,8 +167,8 @@ def test_gizli_bilgi_yok():
 # Kuralların hepsinin bir denetimi var mı?
 def test_her_kuralin_denetimi_var():
     kurallar = (KOK / "KURALLAR.md").read_text(encoding="utf-8")
-    numaralar = re.findall(r"^\| ([SMGOY]\d) \|", kurallar, re.M)
+    numaralar = re.findall(r"^\| ([SMGOYDE]\d+) \|", kurallar, re.M)
     assert len(numaralar) >= 25
     for satir in kurallar.splitlines():
-        if re.match(r"^\| [SMGOY]\d \|", satir):
+        if re.match(r"^\| [SMGOYDE]\d+ \|", satir):
             assert satir.rstrip().endswith("|") and len(satir.split("|")[-2].strip()) > 3, f"denetimi yazılmamış kural: {satir[:40]}"

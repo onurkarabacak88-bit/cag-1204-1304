@@ -1,7 +1,7 @@
 # Çağ 1204–1304 · Mimari ve yapım sırası
 
-Bu belge, prototipi (prototip/index.html) Fable ve Codex'e ölene kadar oynattıktan sonra Claude'un ve Fable'ın
-analizlerinden çıktı. Codex'in analizi geldiğinde buraya işlenecek. Tasarımcının fikirleri de yapay zekâların
+Bu belge, prototipi Fable ve Codex'e ölene kadar oynattıktan sonra Claude, Fable, Codex ve Gemini'nin
+analizlerinden çıktı (`raporlar/`). Son revizyon: K-0002. Tasarımcının fikirleri de yapay zekâların
 önerileri de "doğru" kabul edilmez; her madde denetlenir, mantıklıysa geliştirilir, mantıksızsa itiraz edilir.
 
 ## Teşhis: prototip neden 15. günde sıkıyor?
@@ -25,36 +25,41 @@ analizlerinden çıktı. Codex'in analizi geldiğinde buraya işlenecek. Tasarı
 5. **Anlatım saf işlevdir.** Aktörün gördüğü olaylar ve inançlarından metin üretir, durumu asla değiştirmez.
    Durumda karşılığı olmayan cümle yazılmaz.
 
-## Yedi modül
+## Modüller (K-0002 ile güncellendi)
 
 | Modül | Görev |
 |---|---|
-| 1. Saat ve günlük | Tek zaman adımı, tohumlu zar, eklemeli olay günlüğü, ara kayıtlar |
-| 2. Defter | Hesaplar arası aktarım; pul; dış dünya hesabı |
-| 3. Kontrat | Borç, rehin, kira, gündelik, sabit iş, çıraklık, ortaklık, kefalet, fidye: tek yapı (taraflar, vade, güvence, denetleyen). Rol, sahip olunan varlık ve kontratlardan okunur; rol değişimi bir kontrat ya da varlık değişimidir |
-| 4. Eylem kataloğu | Her eylemin ön koşulu (yer, saat, rol, bilgi) ve etkisi veri olarak; düğmeler de bot kararları da aynı listeden |
-| 5. Bilgi ve ilişki | Olgular kesinlik değeriyle kanallardan yayılır; her hanenin inancı ayrı; görüş inançtan hesaplanır; fırsat da bir olgudur |
-| 6. Tarih omurgası | Tarihli koşullar (kapı kapalı, narh, el koyma, deprem) veri olarak |
-| 7. Anlatım | Şablonlar koşullu veri tablosu; tekrar sayacı |
+| 1. Saat ve günlük | Mantıksal zaman adımı, tohumlu zar, eklemeli olay günlüğü, kayıt ve yükleme. Gerçek zaman eşlemesi sunucu politikasıdır |
+| 2. Mekân | `yapabilir_mi(aktor, yer, eylem, an)`: konum, yol, kapı, açık saat, kapasite. Her niyetin tek ön koşul kapısı |
+| 3. Varlıklar | Kişi, hane, işletme (sahibinden uzun yaşar), mülk, kurum. Meslek saklanmaz; varlık + beceri + işyeri + sözleşmeden türetilir; birden çok iş tutulabilir. Soy şimdilik ebeveyn kimliği (motoru dilim 8) |
+| 4. Defter | Para ve mal; her hareketin kimliği ve neden kodu; sahiplik parti düzeyinde. Dilim 2'de aktarım, tüketim, dönüşüm; doğal üretim ve hak değişimi dilim 3–4 |
+| 5. Sözleşme | Gündelik, kira (dilim 2); borç, rehin, kefalet, ortaklık, çıraklık, vekâlet, fidye (dilim 3–4); teklif nesnesi |
+| 6. Bilgi ve ilişki | Olgu / duyulma / inanılma ayrı; her aktörün inancı ayrı; mağdur yalnız tanıdığı faili hatırlar |
+| 7. Planlayıcı | Oyuncu rutini ve bot kararı aynı planlayıcı: `karar(aktor, gorunum)` — dünyayı değil görünümü alır. Başarısızlıkta yedek plan |
+| 8. Tarih omurgası | Tarihli koşullar veri olarak |
+| 9. Anlatım | Saf işlev; şablon okuduğu durum alanlarını bildirir; anlatım ve karar aynı inanç kaydından okur |
 
-Akış: niyet → kural denetimi → olay → durum (defter, kontrat) → bilgi yayılımı → aktöre özel görünüm → anlatım.
+Akış: niyet → yetki (D3) → `yapabilir_mi` (G10) → işlem (D4) → olay → defter ve sözleşme → bilgi yayılımı → görünüm → anlatım.
 
-Ortak dünya (çok oyunculu): sunucu adımı işletir, istemciler niyet yollar. 100 yıl için: hane yerine soy,
-odak şehir günlük ve komşu şehirler aylık, hafıza budanır, oyuncuya gelen her kesintinin oyun günü cinsinden son tarihi olur.
+Ortak dünya: sunucu adımı işletir, istemciler niyet yollar; oyuncu çevrimdışıyken hane talimatı çalışır.
+Çözünürlük (ilke; uygulama dilim 7): olay zamanı korunur, uzak olay ertelenmez; çözünürlük değişirken para, nüfus, stok ve sözleşme korunur.
 
 ## Yapım sırası (dilimler) ve "bitti" ölçütleri
 
+Oranlar kota değil bozukluk bandıdır (KURALLAR O1). Bütün sayılar `esikler.toml`'da.
+
 | Dilim | İçerik | Bitti ölçütü |
 |---|---|---|
-| 1 | Saat, defter, yeniden oynatma | Aynı tohum aynı iz; 30 tohumda sapma 0 pul; haksız açlık 0. **Yapıldı (testler yeşil).** |
-| 2 | Bir hamalın haftası: ekmek, iş, kira, pazarlık; gerçekçi ekonomi dengesi | Oyuncu ve bot eylem listeleri özdeş; 200 koşuda tür başına kese dağılımı makul bantta |
-| 3 | Kontratlar: borç, rehin, sabit iş | Her "güvenmeyecek / selam vermiyor" cümlesinin karşılığı olan durum 7 gün içinde en az bir sonucu değiştiriyor |
-| 4 | Bilgi, dedikodu, durumdan anlatım | Çelişki sayısı 0; aynı şablon 30 günde en çok 2 kez |
-| 5 | Kuşatma ve baskı | 200 koşuda hamal geliri kuşatmada %30–50 düşüyor; açlık ölümü %5–15 |
-| 6 | Rol değişimi, esaret, bot planları (hikâye iplikleri) | Hanelerin %10–20'si rol değiştiriyor, en az üçte biri aşağı; planlar oyuncusuz dünyada da tamamlanıyor |
-| 7 | Yapay zekâ ve insan oyuncu paneli | Sert ölçüler: gün başına gerçek karar sayısı, rutinin en iyi seçenek olduğu günlerin oranı, yeni şablon oranı |
+| 1 | Saat, defter, yeniden oynatma | **Kapandı.** Aynı tohum aynı iz; kaydet-yükle aynı iz; sapma 0; haksız açlık 0 |
+| 2 | Tek sokak, gerçek geçim: kişi/hane/işletme, mekân, mal defteri, işçi pazarı, fırın, gündelik ve kira sözleşmesi, teklif nesnesi, planlayıcı, gün sonu hesabı, mağdurun en küçük hafızası | K-0003'teki on ölçüt; `test_dilim2_bekleyen.py` tamamen yeşil |
+| 3 | Yaşayan işletme: araç, stok, üretim, çalışan, açılış saati, müşteri; sahip ve kiracı ayrımı | Usta yoksa ve çalışan bırakmadıysa satış yok; kapalı günlerin müşteri kaybı işlemlerle açıklanır; sahip ve işletme kasası karışmaz |
+| 4 | Meslek değişimi ve sözleşmeler: hamal → çırak → kalfa → kiracı usta → işveren, sonra düşüş; borç, rehin, kefalet, ortaklık, vekâlet | Eski ve yeni işyeri doğru; eski malların akıbeti belli; bot aynı yükselişi yapabiliyor; iflas eden yeniden geçim arıyor |
+| 5 | İlişki, bilgi, hukuk: tanıklık, kaynaklı haber, husumet, arabuluculuk, kadı | Görmediği ve duymadığı olaya tepki 0; aynı halkadan gelen dedikodu bağımsız kanıt sayılmaz; iki tarafla dostluk mümkün |
+| 6 | Kuşatma | Kapı kapanınca dışarıdaki içeride belirmez; fiyat stok, talep, korku ve narhtan doğar; tarih sabit, kişisel sonuç değişir |
+| 7 | 35 hane, 200 tohum, oyuncu paneli | Açıklanmayan para ve mal 0; aşırı zenginleşen her hanenin servet kaynağı incelenebilir; O2 ölçüleri |
+| 8 | İkinci nesil: miras, vasi, hane bölünmesi, kurucusuz işletme | 20 yıllık hızlı koşuda nüfus ve ekonomi teknik nedenle çökmez |
 
-Sonra: ikinci nesil, sonra ortak dünya.
+Sonra (ölçütleri henüz bağlayıcı değil): Sivas ve şehirler arası ticaret; ortak dünya ve 100 yıl.
 
 ## Tuzaklar
 
@@ -65,6 +70,9 @@ Sonra: ikinci nesil, sonra ortak dünya.
 - Sohbetin oyuncu adına karar vermesi.
 - 12 koşuyla denge kurmak; yapay zekâ oyuncuyu tek ölçü yapmak.
 - Hikâye ipliklerini oyuncuya özel görev zinciri olarak yazmak: iplik bir botun kendi planıdır, oyuncu ona rastlar.
+- Yeni içerikle yapısal sorunu örtmek; oyuncu zenginleşsin diye para üretmek; zengine gizli ceza; herkesi her şeyden haberdar etmek;
+  ihtiyaç çubukları; her güne zorla karar sıkıştırmak; ölüm ya da servet oranını hedef yapmak (Codex).
+- Kuralları erken gevşetmek ("ileride lazım olur") ve henüz olmayan davranışa sahte yeşil test yazmak (Fable).
 
 ## Prototipten taşınacaklar / atılacaklar
 

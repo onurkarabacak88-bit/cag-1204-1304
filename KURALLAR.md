@@ -5,7 +5,7 @@ Denetlenmeyen kural kural değildir; ya denetimi yazılır ya da kural silinir.
 
 **Değişmezlik:** Bu dosya yalnız bir karar kaydıyla (`kararlar/K-xxxx-*.md`) değiştirilir. Kuralı gevşetmek de bir karardır.
 
-Her yapay zekâ (Claude, Codex, Gemini, Fable, Google AI Studio) ve her insan bu depoda bu kurallarla çalışır.
+Her yapay zekâ ve her insan bu depoda bu kurallarla çalışır.
 `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` bu dosyaya yönlendirir.
 
 ---
@@ -14,20 +14,21 @@ Her yapay zekâ (Claude, Codex, Gemini, Fable, Google AI Studio) ve her insan bu
 
 | No | Kural | Denetim |
 |---|---|---|
-| S1 | `cekirdek/`, `motorlar/` ya da `KURALLAR.md`'ye dokunan her commit mesajında bir karar numarası (`K-0001`) bulunur. Karar dosyası `kararlar/` altında vardır. | CI: `araclar/commit_denetimi.py` |
+| S1 | `cekirdek/`, `motorlar/`, `anlatim/`, `esikler.toml` ya da `KURALLAR.md`'ye dokunan her commit mesajında bir karar numarası (`K-0001`) bulunur. Karar dosyası `kararlar/` altında vardır. | CI: `araclar/commit_denetimi.py` |
 | S2 | Her karar dosyasında şu başlıklar zorunludur: **Sorun**, **Seçenekler**, **Karar**, **Neden**, **Ölçüt** (nasıl anlaşılacak ki işe yaradı), **İtirazlar** (en az bir yapay zekânın ya da insanın itirazı ve cevabı). | `test_kurallar.py::test_karar_dosyalari_tam` |
 | S3 | Önce test, sonra kod. Yeni bir motor ya da kural, önce kırmızı bir testle gelir. | İnceleme: karar dosyasının "Ölçüt" bölümü test adını verir; `test_karar_olcutleri_var` |
 | S4 | Testler kırmızıyken hiçbir şey ana dala girmez ve yayına çıkmaz. | GitHub Actions + Railway "Wait for CI" |
-| S5 | Deneme serbesttir ama yalnız `deneme/` klasöründe. Oradaki kod hiçbir yerden import edilemez ve yayına çıkmaz. | `test_deneme_izole` ve Dockerfile'da `deneme/` kopyalanmaz |
-| S6 | Prototip (`prototip/`) donmuştur: yalnız oyunu kıran hata düzeltilir, yeni özellik eklenmez. Yeni her şey yeni çekirdekte yapılır. | CI: prototip değişen commit `[prototip-hata]` etiketi taşır |
+| S5 | Deneme serbesttir ama yalnız `deneme/` klasöründe. Ana kod oradan import edemez, yayına çıkmaz; deneme kendi testlerini kendi klasöründe çalıştırabilir. | `test_deneme_izole` ve Dockerfile'da `deneme/` kopyalanmaz |
+| S6 | Prototip (`prototip/`) donmuştur: yalnız oyunu kıran hata düzeltilir, yeni özellik eklenmez. Yeni her şey yeni çekirdekte yapılır. Kırmayan hatalar README'de "bilinen hatalar" listesindedir. | CI: prototip değişen commit `[prototip-hata]` etiketi taşır |
+| S7 | Henüz yazılmamış davranışın testi sahte yeşil olmaz: `xfail(strict=True, reason="dilim N")`. Kapanan dilime ait `xfail` kalamaz; dilimler `esikler.toml`'da kapanır. | `test_bekleyen_testler_dilimli` |
 
 ## B. Mimari: motorların sınırları
 
 | No | Kural | Denetim |
 |---|---|---|
-| M1 | `cekirdek/` yalnız Python standart kütüphanesini ve kendini import eder. Arayüz, sunucu, motor tanımaz. | `test_cekirdek_bagimliligi` |
+| M1 | `cekirdek/` yalnız Python standart kütüphanesini ve kendini import eder; arayüz, sunucu, motor tanımaz. Çekirdekte ve motorlarda dosya, ağ, ortam değişkeni ve alt süreç yok. Bir kütüphane gerçekten gerekirse o gün karar yazılır (K-0002: önceden gevşetilmez). | `test_cekirdek_bagimliligi` + `test_yasakli_modul_yok` |
 | M2 | `motorlar/` birbirinin iç (`_` ile başlayan) işlevini kullanamaz; yalnız çekirdeği ve diğer motorların dışa açık işlevini kullanır. | `test_motor_ic_cagri_yok` |
-| M3 | Para yalnız `Defter.aktar` ile hareket eder; tam sayı pul. `bakiye` yalnız `defter.py` içinde yazılır. | `test_bakiye_yalniz_defterde` + `test_para_sapmasi_sifir` |
+| M3 | Para (ve dilim 2'den itibaren mal) yalnız defterden hareket eder; tam sayı pul. `bakiye` yalnız `defter.py` içinde yazılır. Malın sahibi parti düzeyinde tutulur. | `test_bakiye_yalniz_defterde` + `test_para_sapmasi_sifir` |
 | M4 | Simülasyonda rastgelelik ve zaman yalnız `Zar` ve `Saat` üzerinden. `random`, `time`, `datetime.now`, `uuid` çekirdekte ve motorlarda yasak. | `test_yasakli_modul_yok` |
 | M5 | Oyuncuya özel alan ya da dal yok. `oyuncu` kelimesi motor kodunda yalnız "niyetin kaynağı" olarak geçer. | `test_oyuncu_ozel_dal_yok` |
 | M6 | Anlatım saf işlevdir: durum okur, durum yazmaz. `anlatim/` hiçbir şeyi değiştiremez. | `test_anlatim_saf` (anlatımdan önce ve sonra dünya izi aynı) |
@@ -43,27 +44,45 @@ Her yapay zekâ (Claude, Codex, Gemini, Fable, Google AI Studio) ve her insan bu
 | G3 | Haksız ölüm sıfır: fırında ekmek varken kesesi yeten kimse aç kalmaz. | `test_haksiz_aclik_yok` |
 | G4 | Her fırsat durumdan türer (bir hanenin gerçek borcu, gerçek malı). Yoktan fırsat üretilmez. | `test_firsat_kaynakli` (dilim 3) |
 | G5 | Tek itibar sayısı yok. Görüş, her hanenin inancından hesaplanır. | Kod incelemesi + `test_rep_yok` |
-| G6 | Sohbet oyuncu adına karar vermez; her bağlayıcı karar bir seçimdir. | `test_sohbet_karar_vermez` (dilim 4) |
+| G6 | Sohbet oyuncu adına karar vermez, söz veremez, borçlanamaz; her bağlayıcı karar bir seçimdir. Hane talimatı yalnız kendi sınırında uygulanır. | `test_sohbet_karar_vermez` (dilim 4) |
+| G7 | Mağdurun hafızası: bir olayın doğrudan mağduru, faili tanıyabildiyse, failin sonraki teklifine (iş, borç, kefalet, ortaklık) kendi inancına göre cevap verir. Anlatım ve karar aynı inanç kaydından okur. | `test_magdur_ikiz_tohum` (ikiz tohum, dilim 2) |
+| G8 | Her hareketin kimliği ve neden kodu vardır; gün sonu hesabı defterden türetilir; açıklanmayan pul ve mal sıfırdır. Hane, işletme ve kurum kasaları dahil. | `test_her_hareketin_nedeni_var` + `test_gun_sonu_hesabi_defterden` |
+| G9 | Görünen = gerçek: teklif bir nesnedir (kimlik, fiyat, miktar, asgari miktar, son geçerlilik anı). Kabul edilen nesne aynen icra edilir; koşul değişirse teklif düşer ve söylenir; para yetmezse karşılanabilen en büyük miktar satılır. | `test_teklif_nesnesi` (dilim 2) |
+| G10 | Mekân tutarlılığı: her niyet `yapabilir_mi(aktor, yer, eylem, an)`'dan geçer; bulunmayan karşı tarafla işlem ve kapalı kapıdan geçiş sıfırdır. | `test_mekan_tutarliligi` (dilim 2) |
 
-## D. Ölçüm: hiçbir şey hisle onaylanmaz
+## D. Dünyanın bütünlüğü
 
 | No | Kural | Denetim |
 |---|---|---|
-| O1 | Denge kararları en az 200 koşuyla verilir; 12 koşu yasak. | `araclar/olcum.py` çıktısı karar dosyasına eklenir |
-| O2 | Yapay zekâ oyuncu raporu tek başına ölçü değildir. Yanında sert ölçüler zorunlu: gün başına gerçek karar sayısı, rutinin en iyi seçenek olduğu günlerin oranı, yeni şablon oranı, tekrar oranı. | Oyuncu paneli (dilim 7) |
-| O3 | Her dilimin "bitti" ölçütü `MIMARI.md`'de yazılıdır; ölçüt geçmeden sonraki dilime geçilmez. | Karar dosyası + CI |
+| D1 | Aynı sürüm + tohum + niyet akışı = aynı durum izi. N adım + kaydet + yükle + M adım, N+M kesintisiz koşuyla aynı izi verir; iz zar durumunu kapsar. | `test_kaydet_yukle_ayni_iz` |
+| D2 | Kayıt şeması sürümlüdür; bilinmeyen sürüm reddedilir. İlk şema değişikliğinden itibaren göç işlevi zorunludur. | `test_bilinmeyen_surum_reddedilir` |
+| D3 | Yetki: aktör yalnız kendi hanesi ya da işletmesi adına, yalnız katalogdaki eylemlerle niyet verir. Vekâlet ve ortaklık payı dilim 4'te. | `test_yetki_yalniz_kendi_hanesi` |
+| D4 | İşlem bütünlüğü: başarısız işlem yarım para, mal ya da hak aktarımı bırakmaz. | `test_islem_butunlugu` |
+| D5 | Kapasite: bir kişi aynı anda iki yerde olamaz; aynı mal iki alıcıya satılamaz; aynı araç aynı anda iki üretimde kullanılamaz. | `test_kapasite` (dilim 2) |
+| E1 | Para pompası yok: kredi durumdan türer; dış dünyaya dokunmayan hiçbir kapalı al-sat ya da borç döngüsü toplam serveti artırmaz. Keyfî işlem sayısı sınırı konmaz. | `test_para_pompasi_yok` |
 
-## E. Yapay zekâlarla çalışma: en iyi araç, ölçülerek seçilir
+## E. Ölçüm: hiçbir şey hisle onaylanmaz
+
+| No | Kural | Denetim |
+|---|---|---|
+| O1 | Denge kararları en az 200 koşuyla verilir. Oranlar kota değil bozukluk bandıdır: bir parametre bandın içine girsin diye ayarlanmaz; uç bant dışı CI'da kırmızı, arası inceleme başlatır ve kök neden karar dosyasına yazılır. | `test_esikler_tek_dosyada` + ölçüm çıktısı karar dosyasında |
+| O2 | Yapay zekâ oyuncu raporu tek başına ölçü değildir. Dilim 2'den itibaren ölçülür: gün başına gerçek karar sayısı, rutinin baskın olduğu gün oranı; dilim 4'ten itibaren yeni şablon ve tekrar oranı. | Ölçüm aracı (dilim 2) |
+| O3 | Her dilimin "bitti" ölçütü `MIMARI.md`'de yazılıdır; ölçüt geçmeden sonraki dilime geçilmez. | Karar dosyası + CI + S7 |
+| O4 | Bütün eşikler tek dosyada (`esikler.toml`); bu dosyadaki her değişiklik karar numarası ister. | CI: `araclar/commit_denetimi.py` |
+| O5 | Test sayısı azalamaz; azalıyorsa karar numarası gerekir. | CI: `araclar/commit_denetimi.py` |
+
+## F. Yapay zekâlarla çalışma: en iyi araç, ölçülerek seçilir
 
 | No | Kural | Denetim |
 |---|---|---|
 | Y1 | Hiçbir yapay zekânın ve tasarımcının sözü doğru kabul edilmez. Her öneri: mantıklıysa geliştirilir, mantıksızsa itiraz edilir. Pohpohlama yok. | Karar dosyasında "İtirazlar" zorunlu (S2) |
-| Y2 | Bir işi hangi yapay zekânın yapacağına alışkanlık değil sonuç karar verir. Şüphede aynı iş iki yapay zekâya verilir; ikisinin çıktısı aynı testlerden ve ölçümlerden geçirilir; kazanan birleştirilir. Örneğin Google AI Studio bir motoru daha iyi kuruyorsa o kullanılır. | Karar dosyasında "Seçenekler" bölümüne karşılaştırma yazılır |
+| Y2 | Bir işi hangi yapay zekânın yapacağına alışkanlık değil sonuç karar verir. Şüphede aynı iş iki yapay zekâya verilir; ikisinin çıktısı aynı testlerden ve ölçümlerden geçirilir; kazanan birleştirilir. | Karar dosyasında "Seçenekler" bölümüne karşılaştırma yazılır |
 | Y3 | Hangi yapay zekâ yazarsa yazsın kod aynı kapılardan geçer. Hiçbir yapay zekâ kapıyı atlayamaz, testi silemez, eşiği gevşetemez; bunlar ancak bir kararla olur. | CI + S1 |
 | Y4 | Bir yapay zekâ başka birinin denetimi olmadan kendi işini onaylayamaz. Büyük kararlar en az bir başka yapay zekâya denetletilir. | Karar dosyası "İtirazlar" |
 | Y5 | Hiçbir yapay zekâ şifre, anahtar ya da kimlik bilgisi girmez ve depoya koymaz. | `test_gizli_bilgi_yok` |
 
 ---
 
-Kural eklemek kolaydır; asıl iş denetimini yazmaktır. Henüz yazılmamış denetimler (dilim 3–7'ye bağlı olanlar)
-`test_kurallar.py` içinde `beklemede` olarak işaretlidir ve ilgili dilim kapanmadan kapanamaz.
+Kural eklemek kolaydır; asıl iş denetimini yazmaktır. Henüz yazılmamış denetimler `xfail(strict=True, reason="dilim N")` olarak durur (S7); ilgili dilim kapanmadan kapanamaz.
+
+Son değişiklik: K-0002 (oyun testlerinden sonra revizyon).
