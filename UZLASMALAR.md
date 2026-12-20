@@ -84,7 +84,7 @@ Son güncelleme: 2026-12-20 (K-0011 sonrası).
 | "Zor kullan", gasp, yaralanma dilim 5'e | Dördü de (K-0014) | Uzlaşıldı |
 | Pazarlık: tek karşı teklif, fiyat ve vade; tezgâh ekmeği hariç | Dördü de (K-0014) | Uzlaşıldı, dilim 4 |
 | "Planlayıcı yalnız görünümden" kuralı anayasada yok (S7 sanılıyordu) | Codex | Açık: anayasaya eklenecek |
-| İlk adım: gündelik sözü mü (Codex), emanet mi (Fable, Gemini), kefil mi (AI Studio)? | K-0014 | Açık: tasarımcı kararı |
+| İlk adım: gündelik sözü (Codex), hemen ardından emanet (Fable, Gemini), sonra kefil (AI Studio) | K-0014 | Uzlaşıldı: `IS_SIRASI.md` |
 | Katık alım kararı planlayıcıya taşınır | Claude (S7 borcu) | Açık |
 
 ## Ertelenenler (bilerek)

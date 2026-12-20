@@ -49,6 +49,8 @@ Ortak dünya: sunucu adımı işletir, istemciler niyet yollar; oyuncu çevrimd�
 
 Oranlar kota değil bozukluk bandıdır (KURALLAR O1). Bütün sayılar `esikler.toml`'da.
 
+Güncel iş sırası: `IS_SIRASI.md` (K-0014).
+
 | Dilim | İçerik | Bitti ölçütü |
 |---|---|---|
 | 1 | Saat, defter, yeniden oynatma | **Kapandı.** Aynı tohum aynı iz; kaydet-yükle aynı iz; sapma 0; haksız açlık 0 |
