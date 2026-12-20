@@ -21,19 +21,23 @@ def _kural_modulleri():
 
 
 def test_cekirdekte_ciplak_sayi_yok():
-    """P1: kural modüllerinde 0, 1, -1 dışında sayı yok; Zar algoritmasının sabitleri yapısal istisnadır."""
-    istisna = {"Zar", "alt_zar"}
+    """P1: kural modüllerinde 0 ve 1 dışında sayı yok. Tek istisna saat.py içindeki Zar algoritması
+    (AI Studio: istisna ada göre değil dosya + ada göre olmalı; yoksa motorlarda 'class Zar' ile kaçırılır)."""
+    istisna = {("saat.py", "Zar"), ("saat.py", "alt_zar")}
     bulunan = []
     for f in _kural_modulleri():
         agac = ast.parse(f.read_text(encoding="utf-8"))
         atla = set()
         for n in ast.walk(agac):
-            if isinstance(n, (ast.ClassDef, ast.FunctionDef)) and n.name in istisna:
+            if isinstance(n, (ast.ClassDef, ast.FunctionDef)) and (f.name, n.name) in istisna:
                 atla |= {id(x) for x in ast.walk(n)}
         for n in ast.walk(agac):
-            if (isinstance(n, ast.Constant) and type(n.value) in (int, float) and n.value not in (0, 1)
+            if (isinstance(n, ast.Constant) and type(n.value) in (int, float, complex) and n.value not in (0, 1)
                     and id(n) not in atla):
                 bulunan.append(f"{f.relative_to(KOK)}:{n.lineno} {n.value}")
+            if (isinstance(n, ast.BinOp) and isinstance(n.left, ast.Constant) and isinstance(n.right, ast.Constant)
+                    and id(n) not in atla):
+                bulunan.append(f"{f.relative_to(KOK)}:{n.lineno} sabitlerden sayı üretme")
     assert not bulunan, "çıplak sayı (parametreler.py'ye taşı): " + ", ".join(bulunan)
 
 
@@ -56,15 +60,35 @@ def test_parametre_kimlikleri_tam():
             assert re.fullmatch(r"K-\d{4}", p.atif) and list((KOK / "kararlar").glob(f"{p.atif}-*.md")), p.ad
 
 
+def _okunan_adlar():
+    """Kaynakta gerçekten okunan adlar: öznitelik erişimi, docstring olmayan dizgeler, f-string kalıpları.
+    Yorumlar AST'de yoktur; docstring'ler ayıklanır (AI Studio: yorumdaki ad testi kandırıyordu)."""
+    adlar, kaliplar = set(), []
+    for f in _kural_modulleri():
+        agac = ast.parse(f.read_text(encoding="utf-8"))
+        docstring = set()
+        for n in ast.walk(agac):
+            if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef)) and n.body and isinstance(n.body[0], ast.Expr) \
+                    and isinstance(n.body[0].value, ast.Constant) and isinstance(n.body[0].value.value, str):
+                docstring.add(id(n.body[0].value))
+        for n in ast.walk(agac):
+            if isinstance(n, ast.Attribute):
+                adlar.add(n.attr)
+            elif isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docstring:
+                adlar.add(n.value)
+            elif (isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "getattr"
+                  and len(n.args) >= 2 and isinstance(n.args[1], ast.JoinedStr)):
+                # yalnız parametre nesnesinden dinamik okuma: getattr(p, f"hane_{tur}")
+                kalip = "".join(re.escape(v.value) if isinstance(v, ast.Constant) else r"[a-z]+" for v in n.args[1].values)
+                kaliplar.append(kalip)
+    return adlar, kaliplar
+
+
 def test_parametre_kullaniliyor():
     """P3: tanımlı ama hiçbir yerde okunmayan parametre yok (ölü sayı birikmesin)."""
-    kaynak = "\n".join(f.read_text(encoding="utf-8") for f in _kural_modulleri())
-    dinamik = [(r"hane_(\w+)", 'getattr(p, f"hane_{tur}")'), (r"kese_(\w+)", 'getattr(p, f"kese_{tur}")'),
-               (r"(\w+)_(acilis|kapanis)", 'getattr(p, f"{yer}_acilis")')]
+    adlar, kaliplar = _okunan_adlar()
     for p in TANIM:
-        if re.search(rf"\.{p.ad}\b", kaynak) or re.search(rf"[\"']{p.ad}[\"']", kaynak):
-            continue
-        assert any(re.fullmatch(d, p.ad) and kalip in kaynak for d, kalip in dinamik), f"{p.ad} hiçbir yerde okunmuyor"
+        assert p.ad in adlar or any(re.fullmatch(k, p.ad) for k in kaliplar), f"{p.ad} hiçbir yerde okunmuyor"
 
 
 @pytest.mark.parametrize("degisen", [{"yok_boyle": 1}, {"gundelik": 5}, {"gundelik": 1.5}, {"gundelik": True},
@@ -146,10 +170,18 @@ def test_gerceklik_bantlari():
 def test_haksiz_aclik_her_gecerli_parametrede():
     """G3 yalnız varsayılan sayılarda değil, sicilin izin verdiği her kümede tutmalı.
     Duyarlılık ölçümü (raporlar/2026-12-20-duyarlilik.md) şu kümelerde haksız açlık buldu."""
-    kumeler = [{"gun_basi": 2}, {"sofra_saati": 10}, {"tur_sayisi": 4}, {"firinci_bekleme": 2},
+    kumeler = [{"gun_basi": 2}, {"tur_sayisi": 4}, {"firinci_bekleme": 2},
                {"firinci_bekleme": 10}, {"carsi_acilis": 12}, {"carsi_kapanis": 10}]
     for k in kumeler:
         for tohum in range(3):
             d = Dunya(tohum, p=Parametreler(**k))
             d.calistir(15)
             assert d.haksiz_aclik() == 0, f"{k} tohum {tohum}: {d.haksiz_aclik()}"
+
+
+@pytest.mark.parametrize("celiski", [{"kisi_alt": 7}, {"carsi_acilis": 21}, {"kervan_isi_alt": 11},
+                                      {"sofra_saati": 10}, {"eve_donus_saati": 19}, {"un_fiyat": 2}, {"ekmek_fiyat": 4}])
+def test_parametreler_arasi_tutarlilik(celiski):
+    """P4 (AI Studio): tek tek aralıkta ama birlikte çelişen kümeler reddedilir."""
+    with pytest.raises(ValueError):
+        Parametreler(**celiski)

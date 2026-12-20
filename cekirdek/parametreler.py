@@ -107,6 +107,21 @@ TANIM: Tuple[Param, ...] = (
 )
 
 TANIM_SURUMU = "P1"   # tanım kümesi (adlar, birimler) değişince artar; değerler değişince artmaz
+TANIM_GOCLERI: Dict[str, Tuple[str, dict]] = {}   # eski tanım → (yeni tanım, {eski_ad: yeni_ad}); D2
+
+# Parametreler arası tutarlılık (K-0008, AI Studio): tek tek aralıkta olup birlikte çelişen kümeler reddedilir.
+# Fiyat koşulları sabit fiyat dönemi içindir: fiyat piyasadan doğunca (dilim 3) marj kuralı motorun işi olur.
+TUTARLILIK = (
+    (lambda d: d["kisi_alt"] <= d["kisi_ust"], "hane büyüklüğü aralığı ters"),
+    (lambda d: d["kervan_isi_alt"] <= d["kervan_isi_ust"], "kervan işi aralığı ters"),
+    (lambda d: d["carsi_acilis"] < d["carsi_kapanis"], "çarşı açılmadan kapanıyor"),
+    (lambda d: d["han_acilis"] < d["han_kapanis"], "han açılmadan kapanıyor"),
+    (lambda d: d["bag_acilis"] < d["bag_kapanis"], "bağ açılmadan kapanıyor"),
+    (lambda d: d["gun_basi"] + d["tur_sayisi"] + d["ek_tur"] <= d["sofra_saati"], "turlar sofradan sonra bitiyor"),
+    (lambda d: d["sofra_saati"] <= d["eve_donus_saati"] < GUN_SAAT, "eve dönüş sofradan önce ya da gün dışında"),
+    (lambda d: d["bugday_fiyat"] < d["un_fiyat"], "değirmenci her somunda zarar ediyor (sabit fiyat döneminde çöküş)"),
+    (lambda d: d["un_fiyat"] < d["ekmek_fiyat"], "fırıncı her somunda zarar ediyor (sabit fiyat döneminde çöküş)"),
+)
 
 
 class Parametreler:
@@ -126,6 +141,9 @@ class Parametreler:
             if not (p.alt <= v <= p.ust):
                 raise ValueError(f"{ad}={v} izinli aralığın dışında [{p.alt}, {p.ust}] {p.birim}")
             d[ad] = v
+        for kosul, neden in TUTARLILIK:
+            if not kosul(d):
+                raise ValueError(f"tutarsız parametreler: {neden}")
         object.__setattr__(self, "_d", d)
         object.__setattr__(self, "_degisen", {a: d[a] for a in sorted(degisen) if d[a] != tanim[a].deger})
 
@@ -150,9 +168,13 @@ class Parametreler:
 
     @classmethod
     def yukle(cls, k: dict) -> "Parametreler":
-        if k.get("tanim") != TANIM_SURUMU:
-            raise ValueError(f"bilinmeyen parametre tanımı: {k.get('tanim')} (D2)")
-        return cls(**k["degisen"])
+        tanim, degisen = k.get("tanim"), dict(k.get("degisen", {}))
+        while tanim != TANIM_SURUMU:
+            if tanim not in TANIM_GOCLERI:
+                raise ValueError(f"bilinmeyen parametre tanımı: {tanim} (D2)")
+            tanim, ad_haritasi = TANIM_GOCLERI[tanim]
+            degisen = {ad_haritasi.get(a, a): v for a, v in degisen.items()}
+        return cls(**degisen)
 
 
 VARSAYILAN = Parametreler()

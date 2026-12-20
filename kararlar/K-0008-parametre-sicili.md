@@ -1,6 +1,6 @@
 # K-0008 · Parametre sicili, hayatın gerçekliği ve kayıt göçü
 
-Tarih: 2026-12-20 · Durum: kabul (denetim: Google AI Studio'ya gönderilecek, Y4)
+Tarih: 2026-12-20 · Durum: kabul (Google AI Studio denetledi, Y4)
 
 ## Sorun
 Tasarımcı: "Bu uzun soluklu, birçok parametresi olan bir oyun olacak. Derdim 100 yıllık bir simülasyonu gerçekten yaşamak. Gerçek yaşam zorlukları, gerçek zenginleşme yolları; gerçekten yaşanan bir dünya gibi düşün."
@@ -56,4 +56,13 @@ Uzun soluklu simülasyonları kod değil, dayanağı unutulmuş sayılar bozar. 
 - **Claude, kendi önerisine: "Her parametre kaynaklı olmalı."** Bugün olamıyor; 1211 Kayseri için fiyat listesi yok. Cevap: kaynak alanı "tahmin" değerini açıkça kabul ediyor. Sahte "tarih" yazmak P2 testiyle engelleniyor (atıf zorunlu).
 - **Tasarımcıya karşı: "Çok parametre zenginlik değildir."** Etkisiz parametre birikimi, oyunu anlaşılmaz yapar. P3 ve P5 bunu sınırlıyor. 12 etkisiz parametre bu dosyada gerekçelendirildi; bir sonraki ölçümde hâlâ etkisizse silinir.
 - **"Takvim saatlerini parametre yapmak gereksiz, sabit kalsın."** Kısmen kabul. Saat parametreleri `tasarim` kaynaklı ve dar aralıklı olmalı; ölçüm, geniş aralıkların G3'ü kırdığını gösterdi. Aralık daraltma ve parametreler arası tutarlılık kuralı, planlayıcı düzeltmesiyle birlikte yapılacak.
-- **Bekleyen dış denetim (Y4):** Bu karar Google AI Studio'ya denetçi olarak gönderilecek; itirazları buraya eklenecek.
+- **Google AI Studio denetimi (Y4, 2026-12-20).** 6 dosyayı okudu; okumadığı planlayici.py ve mekan.py için "belirsiz" dedi. Bulgular ve karşılıkları:
+  1. *P1 istisnası ada göre:* `motorlar/` altında `class Zar` yazarak çıplak sayı kaçırılabiliyor. **Doğrulandı, düzeltildi:** istisna artık dosya + ad; sabitlerden sayı üretme (`1+1`) de yakalanıyor.
+  2. *P3 sahte yeşil:* yorumda geçen ad testi geçiriyordu; `*_kapanis` hiç okunmasa da geçiyordu. **İkisi de doğrulandı, düzeltildi:** test AST tabanlı, docstring sayılmıyor, dinamik okuma yalnız `getattr(p, f"...")`. Düzeltirken bir açık daha çıktı: `f"h{id}"` hesap kalıbı her "h…" adını aklıyordu, o da kapatıldı.
+  3. *Parametreler arası tutarlılık yok.* **Kabul:** `TUTARLILIK` eklendi (aralıklar, gün planı sırası, sabit fiyat döneminde değirmen ve fırın marjı); `test_parametreler_arasi_tutarlilik`.
+  4. *Parametre tanımı için göç yok.* **Kabul:** `TANIM_GOCLERI` (ad eşlemesiyle); şimdilik boş.
+  5. *Kurulum parametreleri (hane, kese) ile dönemlik akış parametreleri (fiyat, kervan) aynı nesnede.* **Kabul, dilim 6'ya:** dönem değerleri yalnız akış parametrelerine uygulanacak; kurulum parametreleri dünyanın doğuşunda bir kez okunur.
+  6. *Kıtlıkta para yığılıyor:* ekmek yokken hamal harcayamıyor, kesesi 8 G'den 24 G'ye çıkıyor. Raporda atlanmıştı. **Kabul:** bu, fiyatın piyasadan doğmamasının ikinci yüzü; gerçek kıtlıkta para değer kaybeder, ekmek pahalanır. Dilim 3 fiyat motorunun ölçütüne yazıldı.
+  7. *`han_kapanis` ve `bag_kapanis` hiç sınanamıyor:* son tur saat 16'da bitiyor. **Kabul:** "etkisiz" gerekçesi bu; aralıkları planlayıcı düzeltmesiyle birlikte gözden geçirilecek.
+  8. *`firinci_bekleme=10` iken de haksız açlık:* kök neden yalnız "planlayıcı saati bilmiyor" olmayabilir; teklif ve kapanış saatleri çakışıyor olabilir. **Açık:** bekleyen testte bu küme duruyor; kök neden düzeltmede ayrıca yazılacak.
+  9. *H1 için tarihsel nicel seri yok* (İbn Bîbî, Aksarâyî ve vakfiyeler çerçeve veriyor, sayı vermiyor). Bantlar erken Osmanlı tahrir ve narh kıyaslarıyla, açıkça "tahmin" olarak konmalı. **Kabul.** Önerdiği ek ölçütler (kuşaklar arası servet sıralaması değişimi, üst %10 payı, kıtlıkta sınıflar arası açlık farkı, fırın ve değirmen yoğunlaşması) H1 aday listesine alındı.
