@@ -701,7 +701,7 @@ function secimUret(){const P=S.P;if(S.secim){if(S.day>S.secim.son)secimCevap(-1,
     S.secim={tip,a,b,son:S.day+1,t:`Aynı sabah iki haber geldi: ${nm(a)} yarın için yük taşıyacak adam arıyor, ${nm(b)} de. İkisi birbirini görmez; hangisinin kapısına gidersen öbürü duyacak.`,o:[`Yarın ${nm(a)}'ya git`,`Yarın ${nm(b)}'ya git`,'İkisine de gitme']}}
   else if(tip==='kefil'&&kav.length){const [[a,b]]=pick(kav);const x=rnd()<0.5?a:b,y=x===a?b:a;if(S.hh[x].money>3)return;
     S.secim={tip,a:x,b:y,amt:2,son:S.day+2,t:`${nm(x)} seni kenara çekti: “Değirmenciye 2 G borçlanacağım; kefil olur musun? On beş güne öderim.” ${nm(y)} ile arası açık; kefil olursan ${nm(y)} bunu duyacak.`,o:['Kefil ol','Kibarca geri çevir']}}
-  if(S.secim){socStat().secim++;intr('Kapına bir mesele geldi');if(!S.autopilot)note(S.secim.t,true)}}
+  if(S.secim){S.secim.t=trEk(S.secim.t);S.secim.o=S.secim.o.map(trEk);socStat().secim++;intr('Kapına bir mesele geldi');if(!S.autopilot)note(S.secim.t,true)}}
 function secimCevap(i,suresi){const s=S.secim;if(!s)return;S.secim=null;const P=S.P,me=P.id;
   if(s.tip==='sahit'){gundem(s.a,s.b);if(i<0||i===2){olay('kacti',me,null,{knowers:[me,s.a,s.b],place:'cami'});remember(s.a,-0.8,'şahitlikten kaçtı');remember(s.b,-0.8,'şahitlikten kaçtı');
       if(!suresi)note('“Bir şey görmedim” dedin. Kadı başını salladı; iki taraf da sana yan gözle baktı. Şahitlikten kaçan çok konuşulur.',true);else note('Kadının çağrısına gitmedin. Çarşıda “şahitlikten kaçtı” diye konuşuluyor.',true)}
