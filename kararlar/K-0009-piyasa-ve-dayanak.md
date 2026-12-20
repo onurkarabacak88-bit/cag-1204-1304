@@ -1,6 +1,6 @@
 # K-0009 · Fiyat piyasadan doğar; sayıların dayanağı; etkisiz parametrelerin etkisi
 
-Tarih: 2026-12-20 · Durum: **tartışıldı** (Fable, Codex, Gemini, Google AI Studio; 2026-12-20). Aşağıdaki "Tartışma sonucu" bölümü öneriyi günceller; tasarımcının üç kararı bekleniyor.
+Tarih: 2026-12-20 · Durum: **kabul** (Fable, Codex, Gemini, Google AI Studio tartıştı; tasarımcı üç kararı verdi, 2026-12-20). "Tartışma sonucu" ve "Tasarımcının kararları" bölümleri öneriyi günceller.
 
 ## Sorun
 Tasarımcı: "Sayıların dayanağını mümkün mertebe neyse yapalım. Fiyatın piyasadan doğmasını detaylandır, diğerleriyle tartışmayı aç. 12 parametrenin de bazı etkileri olmalı."
@@ -170,3 +170,8 @@ Tasarımcı "etkisi olmalı" dedi. Codex, Fable ve AI Studio ise "duyarlılık t
 1. **İkinci geçim malı.** Katık (bakla, yağ, et) 3a0'a girsin mi? Öyleyse ekmek 1,12 somun, katık ayrı mal olur. Girmezse ekmek bütün geçimi temsil eder ve 1,4 somun kalır.
 2. **Hırsızlık** şimdi mi (Fable), dilim 5'te kadı ve itibarla birlikte mi (Codex)?
 3. **Narh** sürekli tavan mı, yoksa yalnız kıtlıkta ve suistimalde muhtesip müdahalesi mi (AI Studio, Gemini)?
+
+### Tasarımcının kararları (2026-12-20)
+1. **Katık şimdi eklenecek (3a0).** Ekmek kişi başı 1,12 somuna iner. Katık (bakla, yağ, et) ayrı mal olur ve hamalın harcayabileceği ikinci geçim kalemi olarak kendi parametreleri ve kaynaklarıyla gelir (P&Ş sepeti: kişi başı yılda 20 kg bakla, 5 kg et, 8 kg yağ).
+2. **Hırsızlık dilim 5'te,** kadı ve itibarla birlikte gelir (Codex'in görüşü). Üç hırsızlık parametresi "dilim 5'te bekliyor" diye işaretlenir; duyarlılık ölçümünde etkisiz olmaları gerekçelidir.
+3. **Narh yalnız kıtlıkta ve suistimalde** (AI Studio ve Gemini'nin görüşü). Olağan zamanda ekmek ve un fiyatı serbesttir. Muhtesip iki durumda müdahale eder: kıtlık eşiği aşıldığında, ya da fiyat maliyetin ve rakiplerin çok üstüne çıktığında (suistimal). Müdahale geçici tavan ve ceza riski olarak işler. Böylece öneride "narh tavanı" olarak geçen sürekli kural kalkar; `test_narh_tavan` "ilan edilmiş narh varken narh üstü açık satış yok" anlamına daralır. Gerçek uygulamalar arasında bu kararla en uyumlu dayanak Sabra (2003) ve Lange (2011, doğrulanacak).
