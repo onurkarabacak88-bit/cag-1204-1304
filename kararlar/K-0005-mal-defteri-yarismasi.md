@@ -36,7 +36,8 @@ Puanlar: Fable A 4, B 6,5. Gemini A 2,5, B 7,5. Codex puan vermedi: A'ya "red", 
 
 **A (aday/aistudio) reddedildi.** Gerekçeler:
 - dunya.py var olmayan API'leri (MekanDurumu, hane_yeri, tasi, planla) import ediyor. Hiçbir test koşmuyor.
-- Kabul testlerini karar dosyası olmadan değiştirdi (Y3).
+- Kabul testlerini karar dosyası olmadan değiştirdi (Y3): `_kur`, `test_mal_korunumu`, `test_donusum_atomik`. Fable'a göre bu değişiklikler A'nın lehine değil, bir kısmı daha sert.
+  **Düzeltme (Claude, 2026-12-20):** Codex'in raporunda ve benim mesajımda "haciz şartını gevşetti" dendi. Bu yanlıştı. A'nın aldığı sürümde şart zaten `tahsil <= 600` idi. `== 600`'e sıkılaştırma, A'nın kendi itirazı üzerine teslimden sonra yapıldı. A bunu kendi cevabında gösterdi.
 - tuket ve kayip eksik stokta sessizce kırpıyor.
 - Hesabı olmayan alacaklıya mal geçiriyor.
 - Boş partiler silinmiyor (30 günde 693 boş parti).
@@ -67,3 +68,11 @@ Puanlar: Fable A 4, B 6,5. Gemini A 2,5, B 7,5. Codex puan vermedi: A'ya "red", 
 - Dilim 3'te sınırsız dış alıcının gerçek alıcıyla değişmesi.
 
 Raporlar: raporlar/2026-12-20-k0005-hakemler.md
+
+**AI Studio'nun cevabı (özet):**
+- Sonucu adil buluyor.
+- Var olmayan API'leri, okuduğu 13 dosyanın imzalarını satır satır doğrulamadan tahminle doldurduğu için kullandığını kabul ediyor.
+- Depo ve pytest erişimi olmayan bu kurulumda kendini denetçi rolünde daha güvenilir görüyor.
+- Teslimde kendi zayıflıklarını ("Bilinen Zayıflıklar" bölümünde) açıkça yazmıştı.
+
+**Rol kararı:** AI Studio denetçi olarak kalır. Uygulayıcı olarak ancak kodu çalıştırabileceği bir ortamda yeniden denenir.
