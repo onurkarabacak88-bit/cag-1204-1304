@@ -29,6 +29,18 @@ Her temaya **ONAY / GELİŞTİR / İTİRAZ / SADELEŞTİR** ile cevap verin. Ön
 | T15 | **Fire.** Ev ekmeğinin 40 saatte %67'si küflendi | 24 | Çekirdekte `ev_ekmegi_kalan` | Kaynakla bayatlama hızı: bayat ekmek atılmaz, ucuzlar ya da başka işe yarar |
 | T16 | **Tarih ve topluluk.** Kuşatmada Ermeni ustaya hiç özel olay yok; Keykubad'ın adı o güne dek hiç geçmiyor; cizyenin tutarı yazılmıyor | 51, 52, 67 | M8 (tarih sabit) | Kaynak taraması (İbn Bîbî; 1211 kuşatması; cizye uygulaması). Doğrulanmadan olay yazılmaz |
 
+## Tasarımcının ek gözlemleri (kendi oyunundan, 20 Aralık 23:35)
+"Fırıncı ekmeği 8 dedi, pazarlıkta 9 oldu, aşağı indiremiyorsun" (T2'yi doğruluyor). "Aldığın ekmek ne zaman bayatlar, ne zaman küflenir?" (T15). Ve şu yeni temalar:
+
+| # | Tema | Tasarımcının sözü | Claude'un önerisi |
+|---|---|---|---|
+| T17 | **Hane içi hayat.** Aile üyeleri kendi ihtiyaç ve isteği olan kişiler değil | "Karın 'şu oldu, bugün su gelecek, şunun düğünü var, takı gidecek' demiyor; evde mutluluk/mutsuzluk yok; yeni çocuk haberi yok; evde yemek ihtiyacı olmalı" | Her kişinin ihtiyacı (yemek, su, yakacak, giysi) ve toplumsal yükümlülüğü (düğün takısı, bayram, cenaze, misafir) durumdan doğar ve hanenin kararına talep olarak girer. Hane memnuniyeti ölçülür, tek sayı değil (G5 ruhu). Doğum, gebelik, evlilik: dilim 8 |
+| T18 | **Rol ve servete göre davranış** | "Dükkânı var, parası var, hamallığa gider mi? Para varsa ticaretle ilerletmeye çalışmaz mı?" | Planlayıcının seçenekleri servete ve role göre değişir: varlıklı usta hamallık yapmaz, sermayesini işletir. Ölçü: servet dilimine göre eylem dağılımı |
+| T19 | **Hayvan canlıdır** | "Eşek aldı; bu eşek yorulmuyor mu, ölmüyor mu?" | Yük hayvanı bir mal partisi değil, canlı bir varlıktır: yem gideri, yorgunluk, hastalık, yaş, ölüm. Taşıma kapasitesi bunlardan türer |
+| T20 | **Fırsat sinyali** | "Sarraf batmak üzere, dertli dertli konuşuyor; sende para var, malını almak için bir hamle gelmez mi?" | Bir hanenin dara düşmesi, bunu görebilenlerin görünümüne sinyal olarak düşer (dilim 5 zaten öyle planlı). Teklif iki yönlü: o da sana gelebilir. G4: fırsat gerçek durumdan doğar |
+| T21 | **Yükseliş merdiveni** | "Zenginleştin, eşek, deve alıp kervan kurmaya, adam bulmaya başlamaz mısın?" | Servet büyüdükçe yeni eylemler açılır: hayvan, çırak, kalfa tutma, ortaklık (mudarebe), uzak ticaret. Her basamak bir risk taşır. Dilim 4 ve 6 |
+| T22 | **İşletme gideri** | "Hep iş yapıyorsun, müşteri geliyor, ama dükkânın gideri yalnız kira mı?" | İşletmenin gider kalemleri: kira, ham madde, alet aşınması, çırak ve kalfa ücreti, vergi ve resim (bac, tamga), muhtesip harcı, lonca payı. Kalemler kaynaklı; hepsi defterde |
+
 ## Claude'un kendi hatası
 Fable'a "ölmeye çalışma, ama ölene kadar oyna" dedim. Varlıklı bir hanede bu iki talimat çelişti. T9 bulgusu bunu gösterdi.
 
