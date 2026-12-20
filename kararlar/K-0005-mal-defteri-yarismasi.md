@@ -1,6 +1,6 @@
 # K-0005 · Mal defteri: iki aday, aynı testler (Y2)
 
-Tarih: 2026-12-20 · Durum: önerildi (yarışma sürüyor)
+Tarih: 2026-12-20 · Durum: kabul (sonuç: B temel, düzeltmeyle; A reddedildi)
 
 ## Sorun
 Dilim 2'nin iki açığı mal defteri olmadan kapanmıyor: ortaklıkta ortağın malı kişisel borca sayılıyor (Fable'ın para basma bulgusu)
@@ -27,3 +27,43 @@ mevcut testlerin hiçbiri kırmızıya dönmez; test sayısı azalmaz (O5).
 ## İtirazlar
 - **Claude'un kendi itirazı:** aday olan biri testleri de yazdı; testler Claude'un tasarımını kayırabilir. Karşılık: hakemlerden
   testlerin de tarafsız olup olmadığını değerlendirmeleri istenecek; AI Studio'ya da testleri değiştirmeden itiraz hakkı verilecek.
+
+## Sonuç (2026-12-20)
+
+Üç hakem (Fable, Codex, Gemini) iki dalı ayrı ayrı inceledi. Üçü de B'yi temel seçti, hiçbiri iki dalı olduğu gibi birleştirmeyi önermedi.
+
+Puanlar: Fable A 4, B 6,5. Gemini A 2,5, B 7,5. Codex puan vermedi: A'ya "red", B'ye "düzeltme gerekli" dedi.
+
+**A (aday/aistudio) reddedildi.** Gerekçeler:
+- dunya.py var olmayan API'leri (MekanDurumu, hane_yeri, tasi, planla) import ediyor. Hiçbir test koşmuyor.
+- Kabul testlerini karar dosyası olmadan değiştirdi (Y3).
+- tuket ve kayip eksik stokta sessizce kırpıyor.
+- Hesabı olmayan alacaklıya mal geçiriyor.
+- Boş partiler silinmiyor (30 günde 693 boş parti).
+
+**B (aday/claude) temel alınacak, ama şu hâliyle birleştirilmeyecek.** Bağımsız deneyle bulunan kusurlar:
+1. Tekrarlı haciz ortağın payını eritiyor (Fable ve Codex ayrı ayrı buldu). Haciz sonrası kalan parti 600/400 payla kalıyor, borçlu yeniden ortak sayılıyor.
+2. Doğrulama mutasyondan sonra yapılıyor: boş `tur` ile uret ve donustur yarım iş bırakıyor (D4/G8).
+3. Defterde olmayan hesapta satis ve haciz pul kaybettiriyor (KeyError).
+4. Ekmek zinciri mal defterinde değil.
+
+**A'dan alınacaklar:**
+- Hacizde kalan partinin ortaklara yeniden paylanması.
+- Mutasyondan önce doğrulama.
+- Dondurulmuş hareket kaydı.
+- Ekmek zinciri iskeleti, çift sayaç olmadan.
+- Çok girdili dönüşüm testi.
+
+**Önce yazılacak kırmızı testler:**
+- Tekrarlı hacizde ikinci haciz 0 döner, ortağın payı tam kalır.
+- Boş `tur` hiçbir durumu değiştirmez (hareket sayacı dahil).
+- Kesirli ve bool miktar reddedilir.
+- Bilinmeyen hesap pul kaybettirmez.
+- Ekmek yalnız mal defterinden okunur.
+
+**Ayrı karar gereken konular:**
+- Haciz sırası. Gemini'ye göre tarihsel uygulama önce nakit, sonra malın satılması.
+- Bölünemeyen ortak mal: tamamı satılıp bedeli paylaştırılır mı?
+- Dilim 3'te sınırsız dış alıcının gerçek alıcıyla değişmesi.
+
+Raporlar: raporlar/2026-12-20-k0005-hakemler.md
