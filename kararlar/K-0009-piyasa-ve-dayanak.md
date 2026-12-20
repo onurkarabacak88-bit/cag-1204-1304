@@ -22,7 +22,7 @@ K-0008 duyarlılık ölçümü ve AI Studio denetimi şunları gösterdi:
 - D) Bugünkü gibi sınırsız ve sabit fiyatlı.
 - E) **Sınırlı dış piyasa** (önerilen). Köyler, mevsimine ve hasadına göre sınırlı buğday getirir. Kervanlar gelir ve gider; her kervanın alım gücü ve malı sınırlıdır. Dış fiyat da arz ve talebe göre oynar.
 
-## Önerilen karar (tartışmaya açık)
+## Karar (öneri; tartışmaya açık)
 
 ### 1. Fiyat bir kişinin kararıdır (C)
 Her satıcının günlük teklifi, görünümünden şöyle doğar:
