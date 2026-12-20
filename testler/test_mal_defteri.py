@@ -38,7 +38,8 @@ def test_mal_parti_sahipligi():
     df, md = _kur()
     p = md.uret({"a": 600, "b": 400}, "kumas", 10, "ortak_alim", 0, 8)
     tahsil = haciz(df, md, "a", "c", 1000, 100, 1, 9)   # a, c'ye 10 G borçlu; kumaşın tanesi 1 G
-    assert tahsil <= 600                                 # a'nın payı 6 top
+    assert tahsil == 600                                 # a'nın payı 6 top: tamamı, fazlası değil (AI Studio itirazı: 0 da geçiyordu)
+    assert df.bakiye["c"] == 1100 or md.miktar("c", "kumas") == 6   # alacaklı ya parayı ya malı aldı
     assert md.partiler[p].miktar >= 4 or any(x.sahipler == {"b": 1000} and x.miktar >= 4 for x in md.partiler.values())
     assert sum(x.miktar for x in md.partiler.values() if x.mal == "kumas" and "b" in x.sahipler) >= 4
     assert all(v == 0 for v in md.denetle().values())
@@ -106,9 +107,9 @@ def test_dis_akisi_mal_karsiligi():
     for tohum in range(10):
         d = Dunya(tohum)
         d.calistir(20)
-        mh = d.mal.hareketler
-        for x in d.defter.hareketler:
-            if x.kaynak == "dis":
-                karsilik = [m for m in mh if m.gun == x.gun and m.saat == x.saat and m.tur in (x.tur, "emek")]
-                assert karsilik, f"{x.tur} {x.pul} pul karşılıksız (gün {x.gun})"
+        from collections import Counter
+        para = Counter((x.gun, x.saat, x.tur) for x in d.defter.hareketler if x.kaynak == "dis")
+        mal = Counter((m.gun, m.saat, m.tur) for m in d.mal.hareketler)
+        for k, n in para.items():   # 1:1 (AI Studio itirazı): her dış ödeme için ayrı bir mal hareketi
+            assert mal[k] >= n, f"{k} için {n} ödeme, {mal[k]} mal hareketi"
         assert all(v == 0 for v in d.mal.denetle().values())
