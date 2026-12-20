@@ -72,7 +72,7 @@ def karar(aktor, gorunum: Dict) -> List[dict]:
 
 def yedek(aktor, gorunum: Dict) -> List[dict]:
     """İş bulunamayınca: sur dışı açıksa bağlardan odun, değilse bekler. Son çağrının üstüne yazılmaz (dünya yerleştirir)."""
-    if not gorunum.get("kapilar_kapali") and acik_turlar(gorunum, "bag"):
+    if not gorunum.get("kapilar_kapali") and not gorunum.get("odun_dolu") and acik_turlar(gorunum, "bag"):
         return [{"e": "odun"}]
     return []
 

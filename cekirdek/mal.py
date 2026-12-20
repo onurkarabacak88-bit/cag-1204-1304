@@ -188,9 +188,11 @@ class MalDefteri:
         """Hesabın tek başına sahibi olduğu partilerdeki miktar (ortak partiler sayılmaz)."""
         return sum(p.miktar for p in self.partiler.values() if p.mal == mal and p.sahipler == {hesap: BINDE})
 
-    def tek_sahipli(self, hesap: str, mal: str) -> List[Parti]:
-        return [p for p in sorted(self.partiler.values(), key=lambda p: p.no)
-                if p.mal == mal and p.sahipler == {hesap: BINDE} and p.miktar > 0]
+    def tek_sahipli(self, hesap: str, mal: Optional[str] = None) -> List[Parti]:
+        """Hesabın tek başına sahip olduğu dolu partiler; mal verilmezse her maldan (K-0012)."""
+        # partiler sözlüğü artan parti numarasıyla doldurulur (yeni no hep büyür), sıralamaya gerek yok
+        return [p for p in self.partiler.values()
+                if (mal is None or p.mal == mal) and p.sahipler == {hesap: BINDE} and p.miktar > 0]
 
     def denetle(self) -> Dict[str, int]:
         hesap: Dict[str, int] = {}

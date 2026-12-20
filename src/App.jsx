@@ -15,7 +15,7 @@ export default function App() {
   return (
     <div style={kutu}>
       <h1>Çağ 1204–1304</h1>
-      <p>Kayseri, Temmuz 1211. Yeni çekirdek yapım aşamasında (dilim 1: saat, defter, yeniden oynatma).
+      <p>Kayseri, Temmuz 1211. Yeni çekirdek yapım aşamasında (dilim 3: piyasa ve sınırlı dış dünya; ayrıntı depodaki MIMARI.md).
         Oynanabilir prototip: <a href="/prototip">/prototip</a></p>
       <label>Tohum <input type="number" value={tohum} onChange={e => setTohum(+e.target.value)} /></label>
       {hata && <p style={{ color: '#a33' }}>{hata}</p>}

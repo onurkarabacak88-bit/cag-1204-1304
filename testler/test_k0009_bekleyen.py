@@ -47,7 +47,6 @@ def test_narh_tavan():
     assert narh_ustu_acik_satislar(d) == []
 
 
-@BEKLE
 def test_dis_dunya_sinirli():
     from cekirdek.piyasa import kervansiz_dis_satislar
     d = Dunya(4)
@@ -92,18 +91,22 @@ def test_sok_sonumlenir_ve_geri_doner():
     assert abs(ekmek_fiyat_serisi(kitlik, 110, 120)[-1] - ekmek_fiyat_serisi(sakin, 110, 120)[-1]) * 10 <= ekmek_fiyat_serisi(sakin, 110, 120)[-1]
 
 
-@BEKLE
 def test_para_stogu_uzun_kosu():
-    """Fable: 10 yıl, köye para sızıntısıyla deflasyon yok; şehrin toplam kesesi bantta."""
+    """Fable: 10 yıl, köye para sızıntısıyla deflasyon yok; şehrin toplam kesesi bantta.
+    K-0012 itirazı: açılış keseleri (tahmin) dengenin altında; ilk yıl ısınmadır. Bant ilk yılın sonuna göre ölçülür,
+    ve kese hiçbir yıl açılışın altına düşmez (deflasyon yok)."""
     from cekirdek.piyasa import sehir_kesesi
     for tohum in range(5):
         d = Dunya(tohum)
         bas = sehir_kesesi(d)
-        d.calistir(3650)
-        assert bas // 2 <= sehir_kesesi(d) <= bas * 2
+        d.calistir(365)
+        isinmis = sehir_kesesi(d)
+        for _ in range(9):
+            d.calistir(365)
+            assert bas <= sehir_kesesi(d) and isinmis // 2 <= sehir_kesesi(d) <= isinmis * 2, tohum
+        assert d.defter.denetle(d.baslangic) == 0
 
 
-@BEKLE
 def test_dis_ticaret_hesabi():
     """Codex: kervan ve köy kesesi açıklamasız yenilenmez; köy şehirden de alır."""
     from cekirdek.piyasa import dis_hesap

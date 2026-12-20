@@ -47,7 +47,7 @@ Son güncelleme: 2026-12-20 (K-0011 sonrası).
 | "Son çağrı": çarşının son açık turunda eksik ekmek alınır | Claude | Uygulandı |
 | Parası olan aç kalmaz, her geçerli parametrede | Tasarımcı, K-0008 bulgusu | Uygulandı; 60 rastgele kümede 0 |
 | Gerçek eylem süreleri (pişirmek saatler sürer) | Codex | Dilim 3a devamı / kapasite |
-| İşçi pazarı: sabah tutma, akşam ödeme | Fable, Codex | Açık (dilim 3c) |
+| İşçi pazarı: sabah tutma, akşam ödeme | Fable, Codex | Açık (dilim 4, sözleşmelerle) |
 
 ## Piyasa
 | Uzlaşma | Öneren / itiraz | Durum |
@@ -68,7 +68,13 @@ Son güncelleme: 2026-12-20 (K-0011 sonrası).
 | Batan fırıncı gündelikçiliğe düşer (düşüş yolu) | Tasarımcının "düşme de olmalı" isteği | Uygulandı |
 | **Yeni dükkân açılması / devralınması (yükseliş yolu)** | 10 yıllık koşu bulgusu | **Açık, öncelik 2** (dilim 4) |
 | Ambar, hasat, ihtikâr maliyetleri | Codex, Fable | Açık (dilim 3b) |
-| **Sınırlı dış dünya: kervan bütçesi, kapasite, mevsim; köy de alıcı; dış ticaret hesabı** | Dördü de; 10 yıllık koşu (para 47 kat) | **Açık, öncelik 1** (dilim 3c) |
+| Sınırlı dış dünya: kervan bütçesi, kapasite, mevsim; köy de alıcı; dış ticaret hesabı | Dördü de; 10 yıllık koşu (para 47 kat) | Uygulandı (K-0012): şehir kesesi 10 yılda düz |
+| Gündelik ve mal alımı ayrı bütçeler | Fable, Codex | Uygulandı (K-0012) |
+| İşçi yalnız gerekince tutulur ve üretir | Ölçümde bulundu | Uygulandı (K-0012) |
+| Batan değirmen de kapanır | Ölçümde bulundu | Uygulandı (K-0012) |
+| Para stoğu ölçütü: ilk yıl ısınma, deflasyon yok | Claude, Fable'ın ölçütüne itiraz | Uygulandı; denetim bekliyor |
+| Açılış keseleri dengenin altıda biri: düzeltilsin mi? | 10 yıllık ölçüm | Açık (kaynakla) |
+| Kışın hamal açlığı %9–20 | 10 yıllık ölçüm | Açık (dilim 3b) |
 | Katık alım kararı planlayıcıya taşınır | Claude (S7 borcu) | Açık |
 
 ## Ertelenenler (bilerek)

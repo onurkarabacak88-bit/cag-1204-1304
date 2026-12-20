@@ -154,7 +154,7 @@ def test_firinda_yoktan_mal_ve_artik_pul_yok():
         for un, bugday in zip(ayaklar[::2], ayaklar[1::2]):
             adet = int(un.aciklama.split()[0])
             # K-0011: un fiyatı değirmencinin kararı, buğday köyün fiyatı; ikisi de somun başına tam pul, artık pul yok
-            assert un.pul % adet == 0 and bugday.pul == adet * d.p.bugday_fiyat and bugday.hedef == "dis"
+            assert un.pul % adet == 0 and bugday.pul == adet * d.p.bugday_fiyat and bugday.hedef == "koy"  # K-0012: buğday köyden
         for r in d.gunluk_kayit:
             if r["sonuc"] == "pisirdi":
                 assert r["adet"] > 0

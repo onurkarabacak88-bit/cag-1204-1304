@@ -146,3 +146,34 @@ def tepe_cukur_genlikleri(seri: Sequence[int]) -> List[int]:
     uc = [seri[i] for i in range(1, len(seri) - 1)
           if (seri[i] - seri[i - 1]) * (seri[i + 1] - seri[i]) < 0]
     return [abs(b - a) for a, b in zip(uc, uc[1:])]
+
+
+# ── K-0012: sınırlı dış dünya ölçümleri ──
+def _kervan_mi(hesap: str) -> bool:
+    return hesap.startswith("kervan")
+
+
+def kervansiz_dis_satislar(d) -> List:
+    """Dışarıyla (DIS) kervan aracılığı olmadan yapılan her para hareketi. K-0012'de boş olmalı."""
+    from .defter import DIS
+    return [x for x in d.defter.hareketler
+            if (x.kaynak == DIS and not _kervan_mi(x.hedef)) or (x.hedef == DIS and not _kervan_mi(x.kaynak))]
+
+
+def sehir_kesesi(d) -> int:
+    """Şehirdeki hanelerin toplam kesesi (pul); köy ve kervanlar sayılmaz."""
+    return sum(d.defter.bakiye[h.hesap] for h in d.haneler)
+
+
+def dis_hesap(d) -> Dict[str, int]:
+    """Dış hesap: dışarıdan para yalnız kervan gelişiyle girer, yalnız kervan gidişiyle çıkar (Codex)."""
+    from .defter import DIS
+    aciklamasiz = sum(1 for x in d.defter.hareketler
+                      if (x.kaynak == DIS and x.tur != "kervan_gelisi") or (x.hedef == DIS and x.tur != "kervan_gidisi"))
+    return {
+        "aciklamasiz_yenilenme": aciklamasiz,
+        "kervan_gelisi": sum(x.pul for x in d.defter.hareketler if x.tur == "kervan_gelisi"),
+        "kervan_gidisi": sum(x.pul for x in d.defter.hareketler if x.tur == "kervan_gidisi"),
+        "koy_alimi": sum(x.pul for x in d.defter.hareketler if x.tur == "koy_alimi"),
+        "koy_satisi": sum(x.pul for x in d.defter.hareketler if x.hedef == "koy"),
+    }

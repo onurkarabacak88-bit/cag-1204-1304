@@ -30,8 +30,10 @@ PUL_G = 100           # 1 G = 100 pul
 GUN_SAAT = 24
 SONSUZ_AN = 10 ** 9   # süresiz teklifin son anı
 IZ_UZUNLUK = 16       # durum izinin onaltılık hane sayısı
-KAYIT_SURUMU = 7      # dünya kaydının şeması (D2); her artış bir göç adımı ister
+KAYIT_SURUMU = 8      # dünya kaydının şeması (D2); her artış bir göç adımı ister
 EN_ESKI_KAYIT = 3     # göçle hâlâ okunabilen en eski kayıt sürümü
+AY_GUN = 30           # takvim sadeleştirmesi: bir ay 30 gün (mevsim hesabı için)
+YIL_AY = 12
 
 
 @dataclass(frozen=True)
@@ -66,7 +68,8 @@ TANIM: Tuple[Param, ...] = (
        "kaynaklar/parametre-dayanaklari.md: katik (P&Ş 2014 sepeti)"),
     _p("fiyat", "odun_geliri", 30, "pul", 5, 200, "tahmin", "bağlardan toplanan bir yük odunun dışarıya satışı"),
     _p("fiyat", "ham_fiyat", 30, "pul", 5, 300, "tahmin", "zanaatkârın dıştan aldığı bir birim ham mal"),
-    _p("fiyat", "zanaat_satis", 110, "pul", 20, 1000, "tahmin", "zanaatkârın işlenmiş malı kervana satışı"),
+    _p("fiyat", "zanaat_satis", 180, "pul", 20, 1000, "tahmin",
+       "zanaat malının köye ve kervana satışı; beceri primi gündeliğin yaklaşık 1,5 katı kâr bırakır (K-0012, kaynak aranacak)"),
     _p("fiyat", "tuccar_satis", 190, "pul", 20, 2000, "tahmin", "tüccarın (zengin hane) malı kervana satışı"),
     _p("fiyat", "hirsizlik_tutar", 20, "pul", 1, 500, "tahmin", "yankesicinin bir denemede çekebildiği en çok"),
     # ── başlangıç nüfusu ve kese ──
@@ -111,8 +114,28 @@ TANIM: Tuple[Param, ...] = (
     _p("olasilik", "kervan_ise_alma", 0.6, "olasilik", 0, 1, "tahmin", "handa iş arayana kervanın iş verme olasılığı"),
     _p("olasilik", "hirsizlik_basari", 0.5, "olasilik", 0, 1, "tahmin", "yankesicinin keseye ulaşma olasılığı"),
     _p("olasilik", "hirsiz_yakalanma", 0.8, "olasilik", 0, 1, "tahmin", "mağdurun faili fark etme olasılığı"),
-    _p("is", "kervan_isi_alt", 4, "adet", 0, 50, "tahmin", "handa günlük kervan işi sayısının alt sınırı"),
-    _p("is", "kervan_isi_ust", 10, "adet", 0, 50, "tahmin", "handa günlük kervan işi sayısının üst sınırı"),
+    _p("is", "kervan_isi_alt", 4, "adet", 0, 50, "tahmin", "bir kervanın handa günlük hamal işinin alt sınırı"),
+    _p("is", "kervan_isi_ust", 10, "adet", 0, 50, "tahmin", "bir kervanın handa günlük hamal işinin üst sınırı"),
+    # ── dış dünya (K-0012): köy ve kervan gerçek hesaplardır ──
+    _p("dis", "baslangic_ayi", 7, "adet", 1, 12, "tasarim", "oyunun başladığı ay (Temmuz 1211)"),
+    _p("dis", "koy_kese", 50000, "pul", 0, 10000000, "tahmin", "çevre köylerin şehirle alışverişe ayırdığı açılış kesesi"),
+    _p("dis", "koy_harcama_binde", 20, "binde", 0, 1000, "tahmin", "köyün kesesinden her gün şehir malına harcadığı pay"),
+    _p("dis", "kervan_mevsim_bas", 4, "adet", 1, 12, "tahmin", "kervan mevsiminin ilk ayı (Gemini: Kayseri mevsimlik kavşak)"),
+    _p("dis", "kervan_mevsim_son", 10, "adet", 1, 12, "tahmin", "kervan mevsiminin son ayı"),
+    _p("dis", "kervan_gelis_yaz_binde", 250, "binde", 0, 1000, "tahmin", "mevsimde bir günde kervan gelme olasılığı"),
+    _p("dis", "kervan_gelis_kis_binde", 30, "binde", 0, 1000, "tahmin", "mevsim dışında bir günde kervan gelme olasılığı"),
+    _p("dis", "kervan_butce_alt", 3000, "pul", 0, 1000000, "tahmin", "bir kervanın şehirde harcayabileceği en az para"),
+    _p("dis", "kervan_butce_ust", 12000, "pul", 0, 1000000, "tahmin", "bir kervanın şehirde harcayabileceği en çok para"),
+    _p("dis", "kervan_kalis_alt", 2, "gun", 1, 60, "tahmin", "kervanın handa en az kalışı"),
+    _p("dis", "kervan_kalis_ust", 5, "gun", 1, 60, "tahmin", "kervanın handa en çok kalışı"),
+    _p("dis", "kervan_is_payi_binde", 400, "binde", 0, 1000, "tahmin", "kervan bütçesinin hamal işine ayrılan payı (Fable, Codex: ayrı bütçe)"),
+    _p("dis", "luks_esik", 4000, "pul", 0, 1000000, "tahmin", "zengin hanenin lüks almaya başladığı kese"),
+    _p("dis", "luks_payi_binde", 20, "binde", 0, 1000, "tahmin", "eşik üstü kesenin günde lükse giden payı"),
+    _p("dis", "luks_fiyat", 200, "pul", 1, 100000, "tahmin", "kervanın getirdiği bir birim lüks malın fiyatı"),
+    _p("dis", "odun_somun_binde", 50, "binde", 0, 1000, "tahmin", "bir somun pişirmek için yakılan odun (binde yük)"),
+    _p("dis", "odun_koy_fiyat", 40, "pul", 1, 1000, "tahmin", "fırının köyden aldığı bir yük odunun fiyatı"),
+    _p("dis", "zanaat_stok_siniri", 5, "adet", 0, 100, "tahmin", "zanaatkârın satılmamış mal stoğu bu kadarsa ham mal almaz"),
+    _p("dis", "odun_stok_siniri", 3, "adet", 1, 100, "tahmin", "hamal elinde bu kadar satılmamış odun varken yenisini toplamaz"),
     _p("is", "isci_alma_kat", 3, "kat", 1, 30, "tahmin", "esnaf, kesesi bu kadar gündeliğe yetiyorsa işçi alır"),
     # ── gün planı (saat) ──
     _p("takvim", "gun_basi", 5, "saat", 0, 12, "tasarim", "günün ilk turunun saati; kayıt da bu saatte alınır"),
@@ -132,11 +155,12 @@ TANIM: Tuple[Param, ...] = (
     _p("mekan", "bag_kapanis", 19, "saat", 1, 24, "tahmin", "bağlardan dönüş saati"),
 )
 
-TANIM_SURUMU = "P3"   # tanım kümesi (adlar, birimler) değişince artar; değerler değişince artmaz
+TANIM_SURUMU = "P4"   # tanım kümesi (adlar, birimler) değişince artar; değerler değişince artmaz
 # eski tanım → (yeni tanım, {eski_ad: yeni_ad ya da None = silindi}); D2
 TANIM_GOCLERI: Dict[str, Tuple[str, dict]] = {
     "P1": ("P2", {"firinci_bekleme": None, "mal_satis_saati": None}),   # K-0010: saati bilen planlayıcı
     "P2": ("P3", {"kisi_basi_ekmek": ("kisi_basi_ekmek_binde", BINDE)}),  # K-0011: binde birimine (değer × BINDE)
+    "P3": ("P4", {}),                                                      # K-0012: yalnız yeni parametreler
 }
 
 def tur_saatleri(d) -> list:
@@ -166,6 +190,9 @@ TUTARLILIK = (
     (lambda d: d["katik_toptan"] < d["katik_fiyat"], "bakkal açılışta her payda zarar ediyor"),
     (lambda d: d["uyum_alt_binde"] <= d["uyum_ust_binde"], "uyum hızı aralığı ters"),
     (lambda d: d["sadakat_alt_binde"] <= d["sadakat_ust_binde"], "sadakat aralığı ters"),
+    (lambda d: d["kervan_butce_alt"] <= d["kervan_butce_ust"], "kervan bütçesi aralığı ters"),
+    (lambda d: d["kervan_kalis_alt"] <= d["kervan_kalis_ust"], "kervan kalışı aralığı ters"),
+    (lambda d: d["kervan_mevsim_bas"] <= d["kervan_mevsim_son"], "kervan mevsimi ters"),
 )
 
 
