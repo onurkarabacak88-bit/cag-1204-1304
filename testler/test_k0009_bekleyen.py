@@ -8,7 +8,7 @@ from cekirdek import Dunya
 from cekirdek.parametreler import KAYNAKLAR, TANIM
 
 KOK = pathlib.Path(__file__).resolve().parent.parent
-BEKLE = pytest.mark.xfail(strict=True, reason="dilim 3: K-0009 piyasa")
+BEKLE = pytest.mark.xfail(strict=True, reason="dilim 3: K-0009 piyasa; kalanlar 3b (ambar, hasat) ve 3c (kervan, köy, ücret)")
 
 
 def _sok(**k):
@@ -16,7 +16,6 @@ def _sok(**k):
     return kitlik_soku(**k)
 
 
-@BEKLE
 def test_maliyet_alti_satis_gerekceli():
     """Codex: maliyet altı satış yasak değil (nakit sıkışması, vade, stok eritme); ama her birinin kayıtlı nedeni var."""
     from cekirdek.piyasa import GEREKCELER, maliyet_alti_satislar
@@ -25,7 +24,6 @@ def test_maliyet_alti_satis_gerekceli():
     assert all(s.gerekce in GEREKCELER for s in maliyet_alti_satislar(d))
 
 
-@BEKLE
 def test_kitlikta_ekmek_pahalanir():
     from cekirdek.piyasa import ekmek_fiyat_ortalamasi, reel_gundelik
     a, b = Dunya(1), Dunya(1, olaylar=[_sok(gun=5, carpan=4)])
@@ -35,7 +33,6 @@ def test_kitlikta_ekmek_pahalanir():
     assert reel_gundelik(b, 20, 35) < reel_gundelik(a, 20, 35)
 
 
-@BEKLE
 def test_fiyat_yapiskan():
     from cekirdek.piyasa import gunluk_fiyat_degisimleri
     d = Dunya(2)
@@ -43,7 +40,6 @@ def test_fiyat_yapiskan():
     assert all(abs(x) <= d.p.fiyat_adim_binde for x in gunluk_fiyat_degisimleri(d))
 
 
-@BEKLE
 def test_narh_tavan():
     from cekirdek.piyasa import narh_ustu_acik_satislar
     d = Dunya(3)
@@ -68,7 +64,6 @@ def test_etkisiz_parametre_yok():
     assert set(etkisiz) <= set(ETKISIZ_GEREKCE)
 
 
-@BEKLE
 def test_kaynak_kiyas_atifli():
     assert "kiyas" in KAYNAKLAR
     tablo = (KOK / "kaynaklar" / "parametre-dayanaklari.md").read_text(encoding="utf-8")
@@ -77,7 +72,6 @@ def test_kaynak_kiyas_atifli():
             assert f"`{p.ad}`" in tablo and p.atif, p.ad
 
 
-@BEKLE
 def test_fiyat_kurali_saf_ve_kilitsiz():
     """Fable: kural yalnız görünümden; 9 pulda 1 pulluk hareket mümkün; adım aşılmaz."""
     from cekirdek.piyasa import yeni_fiyat

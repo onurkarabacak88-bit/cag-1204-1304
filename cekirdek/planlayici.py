@@ -54,7 +54,9 @@ def karar(aktor, gorunum: Dict) -> List[dict]:
 
     son_cagri = carsi[-1] if carsi else None
     if gorunum.get("firin"):
-        # fırıncı evinin ekmeğini tezgâhı kurarken ayırır (dünya yapar); çarşı kapanınca eve döner
+        # fırıncı evinin ekmeğini tezgâhı kurarken ayırır (dünya yapar); yetmezse son çağrıda başka fırından alır
+        if son_cagri is not None and son_cagri != carsi[0]:
+            plan[son_cagri] = {"e": "ekmek_al", "son_cagri": True}
         if son_cagri is not None and son_cagri + 1 < n:
             plan[son_cagri + 1] = {"e": "git", "yer": "ev"}
         return plan

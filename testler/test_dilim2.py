@@ -45,13 +45,15 @@ def test_kapasite():
     for tohum in range(10):
         d = Dunya(tohum)
         for _ in range(15):
-            once = len(d.defter.hareketler)
-            k0 = len(d.gunluk_kayit)
+            m0 = len(d.mal.hareketler)
             d.gun_isle()
-            for f in [x for x in d.haneler if x.firin]:
-                pisen = sum(r["adet"] for r in d.gunluk_kayit[k0:] if r["hane"] == f.id and r["sonuc"] == "pisirdi")
-                satilan = sum(x.pul for x in d.defter.hareketler[once:] if x.hedef == f.hesap and x.tur == "ekmek") // f.firin["fiyat"]
-                assert satilan <= pisen and d.tezgah(f) >= 0   # K-0007: tezgâh mal defterinden
+            bugun = d.mal.hareketler[m0:]
+            # K-0011: fiyat günden güne ve akşam değiştiği için satış paradan değil mal defterinden sayılır
+            for pis in [x for x in bugun if x.tur == "pisirme" and x.cins == "donusum_cikti"]:
+                satilan = sum(x.miktar for x in bugun if x.tur in ("ekmek", "kendi_tezgahi") and x.cins == "bolme"
+                              and x.aciklama.startswith(f"{pis.parti} →"))
+                assert satilan <= pis.miktar
+            assert all(d.tezgah(f) >= 0 for f in d.haneler if f.firin)   # K-0007: tezgâh mal defterinden
 
 
 def test_mekan_tutarliligi():

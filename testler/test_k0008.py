@@ -7,7 +7,7 @@ import re
 import pytest
 
 from cekirdek import Dunya
-from cekirdek.parametreler import BIRIMLER, KAYNAKLAR, TANIM, VARSAYILAN, Parametreler
+from cekirdek.parametreler import BIRIMLER, KAYNAKLAR, TANIM, TANIM_SURUMU, VARSAYILAN, Parametreler
 
 KOK = pathlib.Path(__file__).resolve().parent.parent
 TAM_SAYI_BIRIM = {"pul", "adet", "kisi", "saat", "tur", "binde", "kat"}
@@ -112,7 +112,7 @@ def test_parametre_etkili_ve_kayitta():
     c = Dunya(7, p=p)
     c.calistir(4)
     k = json.loads(json.dumps(c.kaydet()))
-    assert k["parametreler"] == {"tanim": "P2", "degisen": {"ekmek_fiyat": 12, "gundelik": 150}}
+    assert k["parametreler"] == {"tanim": TANIM_SURUMU, "degisen": {"ekmek_fiyat": 12, "gundelik": 150}}
     d = Dunya.yukle(k)
     assert d.p.gundelik == 150 and d.mekan.p.gundelik == 150
     d.calistir(6)

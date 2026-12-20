@@ -1,0 +1,148 @@
+"""Piyasa (K-0011): fiyat bir satıcının kararıdır; narh yalnız kıtlıkta ve suistimalde (K-0009).
+
+Saf işlevler: girdi yalnız satıcının görünümü (kendi maliyeti, dünkü satışı, eli boş dönen müşteri, gördüğü rakip
+fiyatları) ve parametreler. Dünya bu işlevleri çağırır; sonucu teklife yazar. Fiyatlar binde-pul tutulur
+(Fable: tam sayı kilidi), ödeme pul ile yapılır (yukarı yuvarlanmaz, en yakın pula).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Dict, List, Sequence
+
+from .parametreler import BINDE, VARSAYILAN, Parametreler
+
+GEREKCELER = ("bayatlama", "nakit_sikisikligi", "stok_eritme", "narh")
+
+
+def pul(binde: int) -> int:
+    """Binde-pul fiyatı ödenebilir pula çevirir (en yakın; en az 1)."""
+    q, r = divmod(binde, BINDE)
+    return max(1, q + (r + r >= BINDE))
+
+
+def ortalama(xs: Sequence[int]) -> int:
+    return sum(xs) // len(xs) if xs else 0
+
+
+def yeni_fiyat(g: Dict, p: Parametreler = VARSAYILAN) -> int:
+    """Satıcının yarınki fiyatı (binde-pul). g: fiyat_binde, maliyet_binde, satildi, pisirildi, mal_kalmadi,
+    pahali_buldu, rakip_binde (liste). Sayılar son günlerin ortalamasıdır (dünya hesaplar).
+
+    Kural (K-0009 tartışması):
+      · mal kalmadığı için eli boş dönen varsa fiyat yükselir (Codex: iki ayrı sinyal);
+      · pahalı bulup başka satıcıya giden müşteri varsa düşer (satılamayan mal fiyatı değil miktarı azaltır);
+      · fiyat maliyet × (1 + kâr payı) hedefine doğru çekilir, rakip ortalamasından çok uzaklaşmaz;
+      · küçük sinyale tepki yok (ölü bant), adım satıcının uyum hızıyla sınırlı, asla üst adımı aşmaz.
+    """
+    f, maliyet = g["fiyat_binde"], g["maliyet_binde"]
+    uyum = g.get("uyum_binde", p.uyum_ust_binde)
+    if not g["pisirildi"]:                                     # satacak malı olmayanın fiyatı anlamsız: değişmez
+        return max(f, maliyet)
+    pisen = max(1, g["pisirildi"])
+    talep_fazlasi = g["mal_kalmadi"] * BINDE // pisen          # binde: pişenin yüzde kaçı kadar eli boş döndü
+    arz_fazlasi = g["pahali_buldu"] * BINDE // pisen   # satılamayan mal miktarı azaltır, fiyatı değil (Fable, Codex)
+    sinyal = talep_fazlasi - arz_fazlasi
+    hedef = maliyet * (BINDE + p.kar_payi_binde) // BINDE
+    if f < maliyet:                                            # maliyet bir gecede arttıysa (kıtlık) fiyat hemen maliyete çıkar
+        f = maliyet
+    if abs(sinyal) <= p.olu_bant_binde:                        # ölü bant: yalnız hedefe ve rakibe doğru hafif çekim
+        sinyal = (hedef - f) * BINDE // max(1, f)
+        rakipler = g.get("rakip_binde") or []
+        if rakipler:
+            sinyal = ortalama([sinyal, (ortalama(rakipler) - f) * BINDE // max(1, f)])
+        if abs(sinyal) <= p.olu_bant_binde:
+            return f
+    adim = f * min(uyum, p.fiyat_adim_binde) // BINDE
+    adim = max(1, adim)
+    yeni = f + adim if sinyal > 0 else f - adim
+    return max(1, yeni, maliyet)   # girdi maliyeti hemen yansır; yavaş uyum yalnız kâr payında (akşam indirimi ve narh ayrı)
+
+
+def aksam_fiyati(fiyat_binde: int, p: Parametreler = VARSAYILAN) -> int:
+    """Kapanış turunda bayatlayacak mal ucuzlar (yalnız kapanış turunda; Fable: yoksa herkes akşamı bekler)."""
+    return max(1, fiyat_binde * p.aksam_indirim_binde // BINDE)
+
+
+def pisirilecek(gecmis: List[Dict], pay: int, p: Parametreler = VARSAYILAN) -> int:
+    """Miktar kararı satışa ve eli boş dönen müşteriye bağlı; fiyatla aynı sinyale bağlanmaz (Fable)."""
+    if not gecmis:
+        return pay
+    talep = ortalama([x["satildi"] + x["mal_kalmadi"] for x in gecmis])
+    hedef = talep + talep * p.firin_tampon_binde // BINDE
+    onceki = gecmis[-1]["pisirildi"] or pay
+    if hedef <= onceki:
+        return max(1, hedef)                   # zararı gören hemen keser
+    return max(1, ortalama([onceki, hedef]))   # büyümeye yarı yolda: miktarda örümcek ağı salınımı olmasın (Fable)
+
+
+def narh_gerekli_mi(koy_bugday: int, olagan_bugday: int, fiyatlar: Sequence[int], maliyet_binde: int,
+                    p: Parametreler = VARSAYILAN) -> str:
+    """Muhtesip yalnız kıtlıkta ve suistimalde müdahale eder (tasarımcı kararı, K-0009).
+    Suistimal: açık bir satıcının fiyatı maliyetin eşik katını aşıyor (AI Studio, Gemini: 'maliyetin çok üstü')."""
+    if koy_bugday * BINDE >= olagan_bugday * p.kitlik_esik_binde:
+        return "kitlik"
+    if fiyatlar and max(fiyatlar) * BINDE > maliyet_binde * p.suistimal_esik_binde:
+        return "suistimal"
+    return ""
+
+
+def narh_tavani(maliyet_binde: int, p: Parametreler = VARSAYILAN) -> int:
+    return maliyet_binde * (BINDE + p.narh_kar_binde) // BINDE
+
+
+def kitlik_soku(gun: int, carpan: int, sure: int = 0) -> Dict:
+    """Dışarıdan verilen hasat şoku: köy buğday fiyatı `carpan` katına çıkar (dilim 3b'de hasat motoru gelecek)."""
+    return {"tur": "kitlik", "gun": gun, "carpan": carpan, "sure": sure}
+
+
+# ── ölçüm işlevleri (testler ve rapor için) ──
+@dataclass(frozen=True)
+class MaliyetAlti:
+    gun: int
+    satici: int
+    fiyat_binde: int
+    maliyet_binde: int
+    gerekce: str
+
+
+def maliyet_alti_satislar(d) -> List[MaliyetAlti]:
+    return [MaliyetAlti(o.gun, o.aktor, o.veri["fiyat"], o.veri["maliyet"], o.veri["gerekce"])
+            for o in d.saat.gunluk if o.tur == "maliyet_alti"]
+
+
+def ekmek_fiyat_serisi(d, g1: int, g2: int) -> List[int]:
+    return [f for g, f in d.fiyat_gecmisi if g1 <= g < g2]
+
+
+def ekmek_fiyat_ortalamasi(d, g1: int, g2: int) -> int:
+    return ortalama(ekmek_fiyat_serisi(d, g1, g2))
+
+
+def reel_gundelik(d, g1: int, g2: int) -> int:
+    """Bir gündelik kaç binde somun eder."""
+    return d.p.gundelik * BINDE * BINDE // max(1, ekmek_fiyat_ortalamasi(d, g1, g2))
+
+
+def gunluk_fiyat_degisimleri(d) -> List[int]:
+    """Sabah fiyatlarının günden güne binde değişimi; narh ilan edilen gün istisnadır (Codex)."""
+    narh_gunleri = {o.gun for o in d.saat.gunluk if o.tur == "narh" and o.veri.get("basladi")}
+    out = []
+    for f in d.haneler:
+        if not f.firin:
+            continue
+        seri = f.firin.get("sabah_gecmisi", [])
+        for (g0, a), (g1, b) in zip(seri, seri[1:]):
+            if g1 not in narh_gunleri and a:
+                out.append((b - a) * BINDE // a)
+    return out
+
+
+def narh_ustu_acik_satislar(d) -> List:
+    return [o for o in d.saat.gunluk if o.tur == "narh_ihlali"]
+
+
+def tepe_cukur_genlikleri(seri: Sequence[int]) -> List[int]:
+    """Ardışık tepe ve çukurlar arasındaki genlikler (salınımın sönümlenip sönümlenmediği)."""
+    uc = [seri[i] for i in range(1, len(seri) - 1)
+          if (seri[i] - seri[i - 1]) * (seri[i + 1] - seri[i]) < 0]
+    return [abs(b - a) for a, b in zip(uc, uc[1:])]

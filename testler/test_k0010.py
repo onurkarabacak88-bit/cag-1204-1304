@@ -31,7 +31,7 @@ def test_yedek_son_cagriyi_ezmez():
     assert odun                                                            # yedek plan gerçekten çalıştı
     assert d.haksiz_aclik() == 0
     bos_kalan = {(r["hane"]) for r in d.gunluk_kayit if r["e"] == "is_ara" and r["sonuc"] == "bos"}
-    son = [o for o in d.saat.gunluk if o.tur == "aclik" and o.hane in bos_kalan and o.veri.get("haksiz")]
+    son = [o for o in d.saat.gunluk if o.tur == "aclik" and o.aktor in bos_kalan and o.veri.get("haksiz")]
     assert not son
 
 
