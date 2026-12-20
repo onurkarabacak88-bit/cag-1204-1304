@@ -1,0 +1,61 @@
+"""Saat ve günlük: tek zaman adımı, tohumlu rastgelelik, eklemeli olay günlüğü.
+
+Kural:
+  · Simülasyonun içinde `random` modülü ya da `Math.random` kullanılmaz; yalnız `Zar`.
+  · Aynı tohum + aynı niyet listesi = aynı dünya (yeniden oynatma bunun üstüne kurulur).
+  · Günlük yalnız eklenir; geçmiş kayıt değiştirilmez.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Sequence, TypeVar
+
+T = TypeVar("T")
+
+
+class Zar:
+    """mulberry32 — prototiptekiyle aynı aile; hızlı, tohumlu, taşınabilir."""
+
+    def __init__(self, tohum: int):
+        self.d = tohum & 0xFFFFFFFF
+
+    def __call__(self) -> float:
+        self.d = (self.d + 0x6D2B79F5) & 0xFFFFFFFF
+        t = self.d
+        t = ((t ^ (t >> 15)) * (t | 1)) & 0xFFFFFFFF
+        t ^= (t + (((t ^ (t >> 7)) * (t | 61)) & 0xFFFFFFFF)) & 0xFFFFFFFF
+        return ((t ^ (t >> 14)) & 0xFFFFFFFF) / 4294967296
+
+    def aralik(self, a: int, b: int) -> int:
+        return a + int(self() * (b - a + 1))
+
+    def sec(self, dizi: Sequence[T]) -> T:
+        return dizi[int(self() * len(dizi))]
+
+    def karistir(self, dizi: List[T]) -> List[T]:
+        d = list(dizi)
+        for i in range(len(d) - 1, 0, -1):
+            j = int(self() * (i + 1))
+            d[i], d[j] = d[j], d[i]
+        return d
+
+
+@dataclass
+class Olay:
+    gun: int
+    saat: int
+    tur: str
+    aktor: Any
+    veri: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class Saat:
+    gun: int = 0
+    saat: int = 5
+    gunluk: List[Olay] = field(default_factory=list)
+
+    def yaz(self, tur: str, aktor: Any, **veri: Any) -> Olay:
+        o = Olay(self.gun, self.saat, tur, aktor, veri)
+        self.gunluk.append(o)
+        return o
