@@ -91,13 +91,11 @@ TANIM: Tuple[Param, ...] = (
     _p("takvim", "firin_saati", 4, "saat", 0, 23, "tasarim", "fırınların gece pişirdiği saat"),
     _p("takvim", "ham_alim_saati", 7, "saat", 0, 23, "tasarim", "zanaatkârın ham mal aldığı saat"),
     _p("takvim", "isleme_saati", 10, "saat", 0, 23, "tasarim", "ham malın işlendiği saat"),
-    _p("takvim", "mal_satis_saati", 12, "saat", 0, 23, "tasarim", "işlenmiş malın kervana satıldığı saat"),
     _p("takvim", "isci_pazari_saati", 17, "saat", 0, 23, "tasarim", "gündeliğin ödendiği saat"),
     _p("takvim", "sofra_saati", 20, "saat", 0, 23, "tasarim", "akşam sofrası; teklifler de bu saatte düşer"),
     _p("takvim", "eve_donus_saati", 21, "saat", 0, 23, "tasarim", "hanelerin eve döndüğü saat"),
-    _p("takvim", "tur_sayisi", 9, "tur", 1, 24, "tasarim", "günlük niyet turu sayısı"),
-    _p("takvim", "ek_tur", 3, "tur", 0, 12, "tasarim", "yedek plan için tur sonrasına eklenen tur"),
-    _p("takvim", "firinci_bekleme", 5, "tur", 0, 12, "tasarim", "fırıncının tezgâhta beklediği tur"),
+    _p("takvim", "tur_sayisi", 9, "tur", 1, 24, "tasarim", "günlük niyet turu sayısı; turlar gün başından sofraya eşit yayılır (K-0010)"),
+    _p("takvim", "ek_tur", 3, "tur", 0, 12, "tasarim", "yedek plan ve son çağrı için eklenen tur"),
     _p("mekan", "carsi_acilis", 6, "saat", 0, 23, "tahmin", "çarşının açıldığı saat"),
     _p("mekan", "carsi_kapanis", 20, "saat", 1, 24, "tahmin", "çarşının kapandığı saat"),
     _p("mekan", "han_acilis", 5, "saat", 0, 23, "tahmin", "hanın açıldığı saat"),
@@ -106,8 +104,21 @@ TANIM: Tuple[Param, ...] = (
     _p("mekan", "bag_kapanis", 19, "saat", 1, 24, "tahmin", "bağlardan dönüş saati"),
 )
 
-TANIM_SURUMU = "P1"   # tanım kümesi (adlar, birimler) değişince artar; değerler değişince artmaz
-TANIM_GOCLERI: Dict[str, Tuple[str, dict]] = {}   # eski tanım → (yeni tanım, {eski_ad: yeni_ad}); D2
+TANIM_SURUMU = "P2"   # tanım kümesi (adlar, birimler) değişince artar; değerler değişince artmaz
+# eski tanım → (yeni tanım, {eski_ad: yeni_ad ya da None = silindi}); D2
+TANIM_GOCLERI: Dict[str, Tuple[str, dict]] = {
+    "P1": ("P2", {"firinci_bekleme": None, "mal_satis_saati": None}),   # K-0010: saati bilen planlayıcı
+}
+
+def tur_saatleri(d) -> list:
+    """K-0010: turlar gün başından sofraya eşit yayılır. Tek kaynak: dünya da buradan okur."""
+    n = d["tur_sayisi"] + d["ek_tur"]
+    return [d["gun_basi"] + t * (d["sofra_saati"] - d["gun_basi"]) // n for t in range(n)]
+
+
+def _turda_acik(d, yer) -> bool:
+    return any(d[f"{yer}_acilis"] <= s < d[f"{yer}_kapanis"] for s in tur_saatleri(d))
+
 
 # Parametreler arası tutarlılık (K-0008, AI Studio): tek tek aralıkta olup birlikte çelişen kümeler reddedilir.
 # Fiyat koşulları sabit fiyat dönemi içindir: fiyat piyasadan doğunca (dilim 3) marj kuralı motorun işi olur.
@@ -119,6 +130,8 @@ TUTARLILIK = (
     (lambda d: d["bag_acilis"] < d["bag_kapanis"], "bağ açılmadan kapanıyor"),
     (lambda d: d["gun_basi"] + d["tur_sayisi"] + d["ek_tur"] <= d["sofra_saati"], "turlar sofradan sonra bitiyor"),
     (lambda d: d["sofra_saati"] <= d["eve_donus_saati"] < GUN_SAAT, "eve dönüş sofradan önce ya da gün dışında"),
+    (lambda d: _turda_acik(d, "carsi"), "çarşı hiçbir turda açık değil: kimse ekmek alamaz (K-0010)"),
+    (lambda d: _turda_acik(d, "han"), "han hiçbir turda açık değil: işçi pazarı kurulamaz (K-0010)"),
     (lambda d: d["bugday_fiyat"] < d["un_fiyat"], "değirmenci her somunda zarar ediyor (sabit fiyat döneminde çöküş)"),
     (lambda d: d["un_fiyat"] < d["ekmek_fiyat"], "fırıncı her somunda zarar ediyor (sabit fiyat döneminde çöküş)"),
 )
@@ -173,7 +186,7 @@ class Parametreler:
             if tanim not in TANIM_GOCLERI:
                 raise ValueError(f"bilinmeyen parametre tanımı: {tanim} (D2)")
             tanim, ad_haritasi = TANIM_GOCLERI[tanim]
-            degisen = {ad_haritasi.get(a, a): v for a, v in degisen.items()}
+            degisen = {ad_haritasi.get(a, a): v for a, v in degisen.items() if ad_haritasi.get(a, a) is not None}
         return cls(**degisen)
 
 

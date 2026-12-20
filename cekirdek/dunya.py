@@ -15,8 +15,8 @@ from typing import Dict, List, Optional, Tuple
 
 from . import planlayici
 from .defter import DIS, Defter
-from .mekan import YERLER, Mekan, konum, yapabilir_mi
-from .parametreler import BINDE, EN_ESKI_KAYIT, GUN_SAAT, IZ_UZUNLUK, KAYIT_SURUMU, VARSAYILAN, Parametreler
+from .mekan import EYLEM_YERI, YERLER, Mekan, acik_saatler, konum, yapabilir_mi
+from .parametreler import BINDE, EN_ESKI_KAYIT, tur_saatleri, GUN_SAAT, IZ_UZUNLUK, KAYIT_SURUMU, VARSAYILAN, Parametreler
 from .saat import Olay, Saat, Zar, alt_zar
 from .mal import MalDefteri
 from .teklif import Teklif, kabul
@@ -94,8 +94,13 @@ class Dunya:
             "konum": konum(self.mekan, h.id),
             "kapilar_kapali": self.mekan.kapilar_kapali,
             "bildikleri": {k: list(v) for k, v in self.inanc.get(h.id, {}).items()},
-            "aliskanlik": {"firinci_bekleme": self.p.firinci_bekleme},
+            "saatler": self.tur_saatleri(),                                         # K-0010: herkesin bildiği gün düzeni
+            "acik": {y: acik_saatler(self.p, y) for y in ("carsi", "han", "bag")},
         }
+
+    def tur_saatleri(self) -> List[int]:
+        """K-0010: turlar gün başından sofraya eşit yayılır (P4 tutarlılığı her turun ayrı saat almasını sağlar)."""
+        return tur_saatleri({a: getattr(self.p, a) for a in ("tur_sayisi", "ek_tur", "gun_basi", "sofra_saati")})
 
     def ihtiyac(self, h: Hane) -> int:
         return h.kisi * self.p.kisi_basi_ekmek
@@ -197,23 +202,26 @@ class Dunya:
                     ham = self.mal.uret({h.hesap: BINDE}, "ham", 1, "ham_alim", g, p.ham_alim_saati)
                     urun = self.mal.donustur([(ham, 1)], "zanaat_mali", 1, "isleme", g, p.isleme_saati)
                     fiyat = p.zanaat_satis if h.tur == "zanaat" else p.tuccar_satis
-                    satis(self.defter, self.mal, h.hesap, DIS, urun, 1, fiyat, g, p.mal_satis_saati, "mal_satisi")
+                    satis(self.defter, self.mal, h.hesap, DIS, urun, 1, fiyat, g, p.isleme_saati, "mal_satisi")
 
         listeler: Dict[int, List[dict]] = {}
         for h in self.haneler:  # niyet kimden gelirse gelsin aynı yol: dışarıdan verilmişse o, yoksa planlayıcı (M5)
             verilen = self.niyetler.get((g, h.id))
             listeler[h.id] = list(verilen) if verilen is not None else self.bot_niyeti(h)
 
-        for tur in range(p.tur_sayisi + p.ek_tur):
-            self.saat.saat = p.gun_basi + tur
+        for tur, saat in enumerate(self.tur_saatleri()):
+            self.saat.saat = saat
             self._pazar = {"isci": [], "isveren": []}
-            for i in self.zar.karistir(list(range(len(self.haneler)))):
-                h = self.haneler[i]
-                if tur < len(listeler[h.id]):
-                    self._uygula(h, listeler[h.id][tur], firinlar)
+            sira = self.zar.karistir(list(range(len(self.haneler))))
+            for kurulum in (True, False):   # K-0010: önce tezgâhlar kurulur, sonra alışveriş (aynı turdaki müşteri kaçırmaz)
+                for i in sira:
+                    h = self.haneler[i]
+                    if tur < len(listeler[h.id]) and (listeler[h.id][tur]["e"] == "firin_isle") == kurulum:
+                        self._uygula(h, listeler[h.id][tur], firinlar)
             for h, _ in self._isci_pazari():
-                kalan = listeler[h.id][tur + 1:]
-                listeler[h.id] = listeler[h.id][:tur + 1] + planlayici.yedek(h.id, self.gorunum(h)) + kalan
+                bos = [j for j in range(tur + 1, len(listeler[h.id])) if listeler[h.id][j]["e"] in planlayici.SERBEST]
+                for j, adim in zip(bos, planlayici.yedek(h.id, self.gorunum(h))):   # yedek boş turlara yazılır, eklenmez
+                    listeler[h.id][j] = adim
 
         # akşam: sofra
         for h in self.haneler:
@@ -277,6 +285,13 @@ class Dunya:
             return
         if e == "bekle":
             return
+        if e == "ekmek_al" and not h.firin and self.ihtiyac(h) <= self.ev_ekmegi(h):
+            return                                                    # eksik yoksa çarşıya yürümez
+        izinli = EYLEM_YERI.get(e)
+        if izinli and konum(self.mekan, h.id) not in izinli:          # K-0010: eylem kendi yerine kendisi gider
+            hedef_yer = sorted(izinli)[0] if e != "is_ara" and e != "isci_al" else "han"
+            if yapabilir_mi(self.mekan, h.id, "git", an, yer=hedef_yer)[0]:
+                self.mekan.tasi(h.id, hedef_yer)
         ok, neden = yapabilir_mi(self.mekan, h.id, e, an)
         if not ok:
             self._kayit(h, e, "olmadi", neden=neden)
@@ -291,6 +306,10 @@ class Dunya:
             self._kayit(h, "odun", "sattı")
         elif e == "firin_isle":
             if h.firin:
+                eksik = self.ihtiyac(h) - self.ev_ekmegi(h)          # fırıncı önce evinin ekmeğini ayırır
+                q = min(max(0, eksik), self.tezgah(h))
+                if q > 0:
+                    self.mal.bol(h.firin["tezgah"], q, {h.hesap: BINDE}, "kendi_tezgahi", g, an)
                 self.teklifler[h.id] = Teklif(h.id, h.hesap, "ekmek", h.firin["fiyat"], self.tezgah(h), 1, g * GUN_SAAT + p.sofra_saati,
                                               parti=h.firin["tezgah"])
         elif e == "cebe_el":

@@ -85,11 +85,12 @@ def test_rutin_guncel_isyeri():
     """İşyeri değişen aktörün ertesi günkü planı yeni işyerine gider; iş bulamayınca yedek plan çalışır."""
     d = Dunya(9)
     h = d.haneler[0]                      # hamal
-    assert karar(h.id, d.gorunum(h))[0] == {"e": "git", "yer": "han"}
+    ilk = lambda plan: next(a for a in plan if a["e"] != "bekle")   # K-0010: plan saat çizelgesidir, boş turlar "bekle"
+    assert ilk(karar(h.id, d.gorunum(h))) == {"e": "is_ara"}       # hamalın ilk işi handa iş aramak
     h.isyeri = "bag"                      # yalnız işyeri değişir; meslek türetilir (AI Studio itirazı)
     assert d.meslek(h) == "esnaf"
     plan = karar(h.id, d.gorunum(h))
-    assert {"e": "git", "yer": "bag"} in plan and {"e": "git", "yer": "carsi"} not in plan[:3]
+    assert {"e": "git", "yer": "bag"} in plan and {"e": "is_ara"} not in plan   # esnaf işyerine gider, iş aramaz
     d2 = Dunya(9)
     d2.calistir(10)
     bos = [r for r in d2.gunluk_kayit if r["e"] == "is_ara" and r["sonuc"] == "bos"]

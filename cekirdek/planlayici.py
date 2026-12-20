@@ -1,38 +1,77 @@
 """Planlayıcı: oyuncunun rutini de botun kararı da buradan çıkar (A4, A5).
 
-`karar(aktor, gorunum)` dünyayı değil, aktörün görünümünü alır: kendi hanesi, kendi işyeri, kendi bildikleri.
-Gün eşzamanlı turlarla işler; aynı sıradaki niyetler aynı turda yürür (işçi pazarı 1. turda kapanır).
+`karar(aktor, gorunum)` dünyayı değil, aktörün görünümünü alır: kendi hanesi, kendi işyeri, kendi bildikleri,
+herkesin bildiği gün çizelgesi (`saatler`) ve yerlerin açık saatleri (`acik`).
+K-0010: planlayıcı saat bilir. Sabit uzunlukta bir çizelge döner; her tur bir saate denk gelir. Boş tur "bekle"dir.
+Ekmek, işten sonraki ilk açık çarşı turunda alınır; çarşının son açık turunda bir "son çağrı" daha yapılır.
 """
 from __future__ import annotations
 
-from typing import Dict, List
+from typing import Dict, List, Optional
 
-from .parametreler import VARSAYILAN
+BEKLE = {"e": "bekle"}
+SERBEST = ("bekle",)   # yedek planın üzerine yazabileceği adımlar
 
-TUR = VARSAYILAN.tur_sayisi  # geriye uyum; dünya kendi parametresinden okur
+
+def acik_turlar(gorunum: Dict, yer: str) -> List[int]:
+    acilis, kapanis = gorunum["acik"].get(yer, (0, max(gorunum["saatler"]) + 1))
+    return [i for i, s in enumerate(gorunum["saatler"]) if acilis <= s < kapanis]
+
+
+def _ilk(turlar: List[int], sonra: int = -1) -> Optional[int]:
+    return next((t for t in turlar if t > sonra), None)
 
 
 def karar(aktor, gorunum: Dict) -> List[dict]:
-    """Planlayıcı yalnız görünümü bilir (S7); alışkanlık sayıları da görünümün 'aliskanlik' alanından gelir."""
-    aliskanlik = gorunum.get("aliskanlik", {})
+    """Planlayıcı yalnız görünümü bilir (S7)."""
+    n = len(gorunum["saatler"])
+    plan: List[dict] = [dict(BEKLE) for _ in range(n)]
+    carsi = acik_turlar(gorunum, "carsi")
+    han = acik_turlar(gorunum, "han")
     tur = gorunum["tur"]
     isyeri = gorunum.get("isyeri")
-    if tur == "hamal":
-        n = [{"e": "git", "yer": "han"}, {"e": "is_ara"}, {"e": "git", "yer": "carsi"}, {"e": "ekmek_al"}, {"e": "git", "yer": "ev"}]
+    is_bitti = -1   # işin bittiği tur; ekmek ondan sonra alınır
+
+    if gorunum.get("firin"):
+        if carsi:
+            plan[carsi[0]] = {"e": "firin_isle"}       # tezgâh açılır, çarşı kapanana kadar fırıncı orada
+            is_bitti = carsi[0]
+    elif tur == "hamal":
+        t = _ilk(han)
+        if t is not None:
+            plan[t] = {"e": "is_ara"}
+            is_bitti = t
     elif gorunum.get("isci_alir"):
-        n = [{"e": "git", "yer": "han"}, {"e": "isci_al"}, {"e": "git", "yer": isyeri or "carsi"}, {"e": "bekle"},
-             {"e": "git", "yer": "carsi"}, {"e": "ekmek_al"}, {"e": "git", "yer": "ev"}]
-    elif gorunum.get("firin"):
-        n = [{"e": "git", "yer": "carsi"}, {"e": "firin_isle"}] + [{"e": "bekle"}] * aliskanlik.get("firinci_bekleme", VARSAYILAN.firinci_bekleme) + [{"e": "ekmek_al"}, {"e": "git", "yer": "ev"}]
+        t = _ilk(han)
+        if t is not None:
+            plan[t] = {"e": "isci_al"}
+            if t + 1 < n:
+                plan[t + 1] = {"e": "git", "yer": isyeri or "carsi"}
+            is_bitti = t + 1
     else:
-        n = [{"e": "git", "yer": isyeri or "carsi"}, {"e": "bekle"}, {"e": "git", "yer": "carsi"}, {"e": "ekmek_al"}, {"e": "git", "yer": "ev"}]
-    return n
+        plan[0] = {"e": "git", "yer": isyeri or "carsi"}
+        is_bitti = 0
+
+    son_cagri = carsi[-1] if carsi else None
+    if gorunum.get("firin"):
+        # fırıncı evinin ekmeğini tezgâhı kurarken ayırır (dünya yapar); çarşı kapanınca eve döner
+        if son_cagri is not None and son_cagri + 1 < n:
+            plan[son_cagri + 1] = {"e": "git", "yer": "ev"}
+        return plan
+    ilk_alim = _ilk(carsi, is_bitti)
+    if ilk_alim is not None and ilk_alim != son_cagri:
+        plan[ilk_alim] = {"e": "ekmek_al"}
+    if son_cagri is not None:
+        plan[son_cagri] = {"e": "ekmek_al", "son_cagri": True}   # ekmek işten önce gelir (G3)
+        if son_cagri + 1 < n:
+            plan[son_cagri + 1] = {"e": "git", "yer": "ev"}
+    return plan
 
 
 def yedek(aktor, gorunum: Dict) -> List[dict]:
-    """İş bulunamayınca: sur dışı açıksa bağlardan odun, değilse doğrudan çarşı."""
-    if not gorunum.get("kapilar_kapali"):
-        return [{"e": "git", "yer": "bag"}, {"e": "odun"}]
+    """İş bulunamayınca: sur dışı açıksa bağlardan odun, değilse bekler. Son çağrının üstüne yazılmaz (dünya yerleştirir)."""
+    if not gorunum.get("kapilar_kapali") and acik_turlar(gorunum, "bag"):
+        return [{"e": "odun"}]
     return []
 
 

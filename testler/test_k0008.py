@@ -112,7 +112,7 @@ def test_parametre_etkili_ve_kayitta():
     c = Dunya(7, p=p)
     c.calistir(4)
     k = json.loads(json.dumps(c.kaydet()))
-    assert k["parametreler"] == {"tanim": "P1", "degisen": {"ekmek_fiyat": 12, "gundelik": 150}}
+    assert k["parametreler"] == {"tanim": "P2", "degisen": {"ekmek_fiyat": 12, "gundelik": 150}}
     d = Dunya.yukle(k)
     assert d.p.gundelik == 150 and d.mekan.p.gundelik == 150
     d.calistir(6)
@@ -142,8 +142,12 @@ def test_eski_kayit_goc_eder(surum):
     assert d.defter.denetle(d.baslangic) == 0
     assert all(v == 0 for v in d.mal.denetle().values())
     assert d.haksiz_aclik() == 0
-    if surum == 5:   # v5 ile bugünkü kod aynı davranır: aynı iz (K-0007 sonrası v5 kodunda ölçüldü)
-        assert d.ozet_izi() == "1fc25ddc709ed8ff"
+    # göç kararlıdır: göçle yüklenip kaydedilen kayıt yeniden yüklenince aynı izi sürdürür (K-0010'da davranış değişti)
+    e = Dunya.yukle(k)
+    f = Dunya.yukle(json.loads(json.dumps(e.kaydet())))
+    e.calistir(5)
+    f.calistir(5)
+    assert e.ozet_izi() == f.ozet_izi() == d.ozet_izi()
 
 
 @pytest.mark.xfail(strict=True, reason="dilim 6: tarih verisi dönem değerleri sürer (K-0008)")
@@ -166,12 +170,11 @@ def test_gerceklik_bantlari():
     assert bant["dusme_alt"] < olc["iflas_ya_da_esaret"] < bant["dusme_ust"]
 
 
-@pytest.mark.xfail(strict=True, reason="dilim 2: planlayıcı saatleri bilmiyor, fiyat sabit (K-0008 duyarlılık bulgusu)")
 def test_haksiz_aclik_her_gecerli_parametrede():
     """G3 yalnız varsayılan sayılarda değil, sicilin izin verdiği her kümede tutmalı.
     Duyarlılık ölçümü (raporlar/2026-12-20-duyarlilik.md) şu kümelerde haksız açlık buldu."""
-    kumeler = [{"gun_basi": 2}, {"tur_sayisi": 4}, {"firinci_bekleme": 2},
-               {"firinci_bekleme": 10}, {"carsi_acilis": 12}, {"carsi_kapanis": 10}]
+    kumeler = [{"gun_basi": 2}, {"tur_sayisi": 4}, {"tur_sayisi": 12}, {"ek_tur": 0}, {"carsi_acilis": 12},
+               {"carsi_kapanis": 10}, {"han_acilis": 10}, {"carsi_acilis": 17}, {"sofra_saati": 23, "eve_donus_saati": 23}]
     for k in kumeler:
         for tohum in range(3):
             d = Dunya(tohum, p=Parametreler(**k))
@@ -180,8 +183,16 @@ def test_haksiz_aclik_her_gecerli_parametrede():
 
 
 @pytest.mark.parametrize("celiski", [{"kisi_alt": 7}, {"carsi_acilis": 21}, {"kervan_isi_alt": 11},
-                                      {"sofra_saati": 10}, {"eve_donus_saati": 19}, {"un_fiyat": 2}, {"ekmek_fiyat": 4}])
+                                      {"sofra_saati": 10}, {"eve_donus_saati": 19}, {"un_fiyat": 2}, {"ekmek_fiyat": 4},
+                                      {"carsi_acilis": 6, "carsi_kapanis": 7, "gun_basi": 1}])
 def test_parametreler_arasi_tutarlilik(celiski):
     """P4 (AI Studio): tek tek aralıkta ama birlikte çelişen kümeler reddedilir."""
     with pytest.raises(ValueError):
         Parametreler(**celiski)
+
+
+
+def test_eski_parametre_tanimi_goc_eder():
+    """D2: P1 tanımıyla kaydedilmiş, sonradan silinen parametreyi içeren kayıt yüklenir (K-0010)."""
+    p = Parametreler.yukle({"tanim": "P1", "degisen": {"firinci_bekleme": 7, "gundelik": 120}})
+    assert p.gundelik == 120 and p.degisen() == {"gundelik": 120}
