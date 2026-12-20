@@ -124,3 +124,36 @@ def test_bekleyen_testler_dilimli():
 def test_esikler_tek_dosyada():
     esik = tomllib.loads((KOK / "esikler.toml").read_text(encoding="utf-8"))
     assert esik["olcum"]["en_az_kosu"] >= 200
+
+
+def test_kayit_yalniz_gun_basinda_ve_gunlukle():
+    d = Dunya(6)
+    d.calistir(5)
+    k = json.loads(json.dumps(d.kaydet()))
+    e = Dunya.yukle(k)
+    assert e.haksiz_aclik() == d.haksiz_aclik() and len(e.gunluk_kayit) == len(d.gunluk_kayit)
+    d.saat.saat = 11
+    with pytest.raises(ValueError):
+        d.kaydet()
+
+
+def test_niyet_hedefi_dogrulanir():
+    d = Dunya(2)
+    for kotu in ([{"e": "cebe_el", "hedef": 999}], [{"e": "cebe_el", "hedef": 2}], [{"e": "git", "yer": "istanbul"}]):
+        with pytest.raises(ValueError):
+            d.niyet_ver(0, 2, kotu, aktor=2)
+
+
+def test_firinda_yoktan_mal_ve_artik_pul_yok():
+    """AI Studio: değirmenci buğdayı ödeyemese de ekmek çıkıyordu; kısmi un ödemesinde artık pul kalıyordu."""
+    for tohum in range(20):
+        d = Dunya(tohum)
+        d.calistir(10)
+        ayaklar = [x for x in d.defter.hareketler if x.tur == "un_bugday"]
+        assert len(ayaklar) % 2 == 0
+        for un, bugday in zip(ayaklar[::2], ayaklar[1::2]):
+            adet = int(un.aciklama.split()[0])
+            assert un.pul == adet * 5 and bugday.pul == adet * 3 and bugday.hedef == "dis"
+        for r in d.gunluk_kayit:
+            if r["sonuc"] == "pisirdi":
+                assert r["adet"] > 0

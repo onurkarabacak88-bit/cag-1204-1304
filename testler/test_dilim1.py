@@ -40,7 +40,6 @@ def test_defter_aktarimi_yetmezse_reddeder():
 
 def test_oyuncu_niyeti_bot_ile_ayni_eylemleri_kullanir():
     d = Dunya(5)
-    d.oyuncu = 0
     h = d.haneler[0]
     assert set(e["e"] for e in d.bot_niyeti(h)) <= set(d.yapilabilir(h))
     d.niyet_ver(0, 0, [{"e": "bekle"}])
@@ -52,7 +51,6 @@ def test_oyuncu_niyeti_bot_ile_ayni_eylemleri_kullanir():
 def test_oyuncunun_niyeti_yeniden_oynatilir():
     def kur():
         d = Dunya(9)
-        d.oyuncu = 3
         for g in range(20):
             d.niyet_ver(g, 3, [{"e": "is_ara"}] if g % 2 else [{"e": "ekmek_al"}])
         d.calistir(20)

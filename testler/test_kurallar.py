@@ -75,18 +75,16 @@ def test_motor_ic_cagri_yok():
                         assert not a.name.startswith("_"), f"{p.name}: başka motorun iç işlevi '{a.name}' (M2)"
 
 
-# M5
+# M5 (AI Studio: yorum muafiyeti kılıftı; artık yok)
 def test_oyuncu_ozel_dal_yok():
     for p in py_dosyalari(CEKIRDEK, MOTORLAR):
         agac = ast.parse(p.read_text(encoding="utf-8"))
-        belge = {id(d.body[0].value) for d in ast.walk(agac)
-                 if isinstance(d, (ast.Module, ast.FunctionDef, ast.ClassDef)) and d.body
-                 and isinstance(d.body[0], ast.Expr) and isinstance(getattr(d.body[0], "value", None), ast.Constant)}
-        satirlar = p.read_text(encoding="utf-8").splitlines()
-        for i, s in enumerate(satirlar, 1):
-            kod = s.split("#")[0]
-            if "oyuncu" in kod and '"""' not in s and "# niyet-kaynagi" not in s and not s.strip().startswith(("#", '"', "'")):
-                pytest.fail(f"{p.name}:{i} oyuncuya özel kod; yalnız niyet kaynağı olabilir (M5): {s.strip()}")
+        for d in ast.walk(agac):
+            ad = getattr(d, "id", None) or getattr(d, "attr", None) or getattr(d, "arg", None)
+            if isinstance(ad, str) and "oyuncu" in ad.lower():
+                pytest.fail(f"{p.name}:{getattr(d, 'lineno', '?')} oyuncuya özel ad '{ad}' (M5)")
+            if isinstance(d, ast.Subscript) and isinstance(d.slice, ast.Constant) and "oyuncu" in str(d.slice.value).lower():
+                pytest.fail(f"{p.name}:{d.lineno} 'oyuncu' anahtar olarak kullanılıyor (M5)")
 
 
 # M7

@@ -29,6 +29,10 @@ class Teklif:
 
 def kabul(defter: Defter, alici: str, t: Teklif, istenen: int, an: int, gun: int, saat: int) -> Tuple[int, str]:
     """(satılan adet, sebep) döner. Para ve mal aynı işlemde el değiştirir (D4)."""
+    if istenen <= 0:
+        return 0, "istenen miktar yok"
+    if t.fiyat < 0 or t.miktar < 0:
+        raise ValueError("geçersiz teklif")
     if an > t.son_an:
         return 0, "teklifin süresi doldu"
     if t.miktar <= 0:

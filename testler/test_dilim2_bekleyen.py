@@ -23,3 +23,10 @@ def test_o2_olcum():
     """O2: gün başına gerçek karar sayısı ve rutinin baskın olduğu gün oranı ölçülür, eşik esikler.toml'dan."""
     from araclar.olcum import rutin_baskinligi  # noqa: F401
     raise NotImplementedError
+
+
+@BEKLE
+def test_dis_akisi_mal_karsiligi():
+    """G8/E1 (AI Studio): dış dünyadan gelen her pul bir malın ya da hizmetin karşılığıdır (mal_satisi, odun, kervan)."""
+    from cekirdek.defter import MalDefteri  # noqa: F401
+    raise NotImplementedError

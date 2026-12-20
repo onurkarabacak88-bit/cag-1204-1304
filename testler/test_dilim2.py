@@ -41,6 +41,17 @@ def test_kapasite():
     m.tasi(1, "han")
     m.tasi(1, "carsi")
     assert konum(m, 1) == "carsi" and list(m.konum.values()).count("han") == 0
+    # dünyada: hiçbir gün bir fırın pişirdiğinden fazlasını satamaz
+    for tohum in range(10):
+        d = Dunya(tohum)
+        for _ in range(15):
+            once = len(d.defter.hareketler)
+            k0 = len(d.gunluk_kayit)
+            d.gun_isle()
+            for f in [x for x in d.haneler if x.firin]:
+                pisen = sum(r["adet"] for r in d.gunluk_kayit[k0:] if r["hane"] == f.id and r["sonuc"] == "pisirdi")
+                satilan = sum(x.pul for x in d.defter.hareketler[once:] if x.hedef == f.hesap and x.tur == "ekmek") // f.firin["fiyat"]
+                assert satilan <= pisen and f.firin["taze"] >= 0
 
 
 def test_mekan_tutarliligi():
@@ -54,10 +65,20 @@ def test_mekan_tutarliligi():
     assert yapabilir_mi(m, 2, "cebe_el", 10, karsi=3)[0] is False
     assert yapabilir_mi(m, 2, "ekmek_al", 10)[0] is False          # ekmek çarşıda
     assert yapabilir_mi(m, 3, "ekmek_al", 22)[0] is False          # çarşı kapalı
-    # dünyada: 60 gün boyunca hiçbir aktör bulunmadığı yerde ekmek almadı ya da işe girmedi
+    # dünyada (AI Studio itirazı: izole nesne yetmez): sur dışındayken kapılar kapanan hamal içeri giremez,
+    # o gün iş ve ekmek alamaz, gece dışarıda kalır ve açlığı "haksız" sayılmaz
     d = Dunya(5)
-    d.calistir(20)
-    assert not [r for r in d.gunluk_kayit if r["sonuc"] in ("isverene",) and r.get("veren") is None]
+    d.calistir(2)
+    h = d.haneler[0]
+    d.mekan.tasi(h.id, "bag")
+    d.mekan.kapilar_kapali = True
+    once = len(d.defter.hareketler)
+    d.gun_isle()
+    bugun = [x for x in d.defter.hareketler[once:] if h.hesap in (x.kaynak, x.hedef)]
+    assert not bugun
+    assert konum(d.mekan, h.id) == "bag"
+    assert any(r["hane"] == h.id and r["sonuc"] == "disarida_kaldi" for r in d.gunluk_kayit)
+    assert d.haksiz_aclik() == 0
 
 
 def test_rutin_guncel_isyeri():
@@ -65,8 +86,8 @@ def test_rutin_guncel_isyeri():
     d = Dunya(9)
     h = d.haneler[0]                      # hamal
     assert karar(h.id, d.gorunum(h))[0] == {"e": "git", "yer": "han"}
-    h.isyeri = "bag"
-    h.tur = "zanaat"
+    h.isyeri = "bag"                      # yalnız işyeri değişir; meslek türetilir (AI Studio itirazı)
+    assert d.meslek(h) == "esnaf"
     plan = karar(h.id, d.gorunum(h))
     assert {"e": "git", "yer": "bag"} in plan and {"e": "git", "yer": "carsi"} not in plan[:3]
     d2 = Dunya(9)
@@ -82,7 +103,7 @@ def _isveren_isciyi_aldi_mi(d, isveren, isci, gun0):
 
 
 def test_magdur_ikiz_tohum():
-    """G7 ikiz tohum: işçi bir işverenin kesesine el atıp yakalanırsa o işveren onu bir daha almaz; olaysız ikizde alır."""
+    """G7 ikiz tohum (hırsızlığın zarı ayrı olay zarıdır; ana akışı kaydırmaz): işçi bir işverenin kesesine el atıp yakalanırsa o işveren onu bir daha almaz; olaysız ikizde alır."""
     olayli_alan, olaysiz_alan, deneme = 0, 0, 0
     for tohum in range(40):
         a = Dunya(tohum)
@@ -91,7 +112,6 @@ def test_magdur_ikiz_tohum():
         if not alimlar:
             continue
         isci, isveren = alimlar[0]["hane"], alimlar[0]["veren"]
-        a.oyuncu = isci  # niyet-kaynagi
         a.niyet_ver(3, isci, [{"e": "git", "yer": "han"}, {"e": "cebe_el", "hedef": isveren},
                               {"e": "git", "yer": "carsi"}, {"e": "ekmek_al"}, {"e": "git", "yer": "ev"}], aktor=isci)
         a.calistir(1)

@@ -16,7 +16,7 @@ Her yapay zekâ ve her insan bu depoda bu kurallarla çalışır.
 |---|---|---|
 | S1 | `cekirdek/`, `motorlar/`, `anlatim/`, `esikler.toml` ya da `KURALLAR.md`'ye dokunan her commit mesajında bir karar numarası (`K-0001`) bulunur. Karar dosyası `kararlar/` altında vardır. | CI: `araclar/commit_denetimi.py` |
 | S2 | Her karar dosyasında şu başlıklar zorunludur: **Sorun**, **Seçenekler**, **Karar**, **Neden**, **Ölçüt** (nasıl anlaşılacak ki işe yaradı), **İtirazlar** (en az bir yapay zekânın ya da insanın itirazı ve cevabı). | `test_kurallar.py::test_karar_dosyalari_tam` |
-| S3 | Önce test, sonra kod. Yeni bir motor ya da kural, önce kırmızı bir testle gelir. | İnceleme: karar dosyasının "Ölçüt" bölümü test adını verir; `test_karar_olcutleri_var` |
+| S3 | Önce test, sonra kod. Yeni bir motor ya da kural, önce kırmızı (`xfail`) bir testle gelir. | Kısmi: karar ölçütü var olan bir test adını vermeli (`test_karar_olcutleri_var`); testin koddan önce yazıldığı otomatik denetlenmiyor (süreç ilkesi, AI Studio itirazı) |
 | S4 | Testler kırmızıyken hiçbir şey ana dala girmez ve yayına çıkmaz. | GitHub Actions + Railway "Wait for CI" |
 | S5 | Deneme serbesttir ama yalnız `deneme/` klasöründe. Ana kod oradan import edemez, yayına çıkmaz; deneme kendi testlerini kendi klasöründe çalıştırabilir. | `test_deneme_izole` ve Dockerfile'da `deneme/` kopyalanmaz |
 | S6 | Prototip (`prototip/`) donmuştur: yalnız oyunu kıran hata düzeltilir, yeni özellik eklenmez. Yeni her şey yeni çekirdekte yapılır. Kırmayan hatalar README'de "bilinen hatalar" listesindedir. | CI: prototip değişen commit `[prototip-hata]` etiketi taşır |
@@ -30,7 +30,7 @@ Her yapay zekâ ve her insan bu depoda bu kurallarla çalışır.
 | M2 | `motorlar/` birbirinin iç (`_` ile başlayan) işlevini kullanamaz; yalnız çekirdeği ve diğer motorların dışa açık işlevini kullanır. | `test_motor_ic_cagri_yok` |
 | M3 | Para (ve dilim 2'den itibaren mal) yalnız defterden hareket eder; tam sayı pul. `bakiye` yalnız `defter.py` içinde yazılır. Malın sahibi parti düzeyinde tutulur. | `test_bakiye_yalniz_defterde` + `test_para_sapmasi_sifir` |
 | M4 | Simülasyonda rastgelelik ve zaman yalnız `Zar` ve `Saat` üzerinden. `random`, `time`, `datetime.now`, `uuid` çekirdekte ve motorlarda yasak. | `test_yasakli_modul_yok` |
-| M5 | Oyuncuya özel alan ya da dal yok. `oyuncu` kelimesi motor kodunda yalnız "niyetin kaynağı" olarak geçer. | `test_oyuncu_ozel_dal_yok` |
+| M5 | Oyuncuya özel alan ya da dal yok. Dışarıdan verilen niyet her hane için aynı yoldan okunur; çekirdek ve motor kodunda `oyuncu` adında değişken, alan, parametre ya da anahtar bulunmaz (muafiyet yorumu yok). | `test_oyuncu_ozel_dal_yok` (AST) |
 | M6 | Anlatım saf işlevdir: durum okur, durum yazmaz. `anlatim/` hiçbir şeyi değiştiremez. | `test_anlatim_saf` (anlatımdan önce ve sonra dünya izi aynı) |
 | M7 | Her motorun klasöründe dört şey bulunur: `KURAL.md` (ne yapar, ne yapmaz), veri tablosu, değişmez testleri, ölçümü (eşikleriyle). | `test_motor_dort_parca` |
 | M8 | Tarih sabittir. Tarihî olaylar `tarih/` altında veridir; hiçbir motor bir tarihî olayı iptal edemez ya da kaydıramaz. | `test_tarih_degismez` (dilim 5'te yazılacak) |
@@ -45,10 +45,10 @@ Her yapay zekâ ve her insan bu depoda bu kurallarla çalışır.
 | G4 | Her fırsat durumdan türer (bir hanenin gerçek borcu, gerçek malı). Yoktan fırsat üretilmez. | `test_firsat_kaynakli` (dilim 3) |
 | G5 | Tek itibar sayısı yok. Görüş, her hanenin inancından hesaplanır. | Kod incelemesi + `test_rep_yok` |
 | G6 | Sohbet oyuncu adına karar vermez, söz veremez, borçlanamaz; her bağlayıcı karar bir seçimdir. Hane talimatı yalnız kendi sınırında uygulanır. | `test_sohbet_karar_vermez` (dilim 4) |
-| G7 | Mağdurun hafızası: bir olayın doğrudan mağduru, faili tanıyabildiyse, failin sonraki teklifine (iş, borç, kefalet, ortaklık) kendi inancına göre cevap verir. Anlatım ve karar aynı inanç kaydından okur. | `test_magdur_ikiz_tohum` (ikiz tohum, dilim 2) |
+| G7 | Mağdurun hafızası: bir olayın doğrudan mağduru, faili tanıyabildiyse, failin sonraki teklifine (iş, borç, kefalet, ortaklık) kendi inancına göre cevap verir. Anlatım ve karar aynı inanç kaydından okur. Olayın kendi zarı ana akışı kaydırmaz. | `test_magdur_ikiz_tohum` (iş için; borç ve kefalet dilim 4) |
 | G8 | Her hareketin kimliği ve neden kodu vardır; gün sonu hesabı defterden türetilir; açıklanmayan pul ve mal sıfırdır. Hane, işletme ve kurum kasaları dahil. | `test_her_hareketin_nedeni_var` + `test_gun_sonu_hesabi_defterden` |
-| G9 | Görünen = gerçek: teklif bir nesnedir (kimlik, fiyat, miktar, asgari miktar, son geçerlilik anı). Kabul edilen nesne aynen icra edilir; koşul değişirse teklif düşer ve söylenir; para yetmezse karşılanabilen en büyük miktar satılır. | `test_teklif_nesnesi` (dilim 2) |
-| G10 | Mekân tutarlılığı: her niyet `yapabilir_mi(aktor, yer, eylem, an)`'dan geçer; bulunmayan karşı tarafla işlem ve kapalı kapıdan geçiş sıfırdır. | `test_mekan_tutarliligi` (dilim 2) |
+| G9 | Görünen = gerçek: teklif bir nesnedir (kimlik, fiyat, miktar, asgari miktar, son geçerlilik anı). Kabul edilen nesne aynen icra edilir; koşul değişirse teklif düşer ve söylenir; para yetmezse karşılanabilen en büyük miktar satılır. | `test_teklif_nesnesi` |
+| G10 | Mekân tutarlılığı: her niyet ve işçi pazarı `yapabilir_mi`'den geçer; bulunmayan karşı tarafla işlem ve kapalı kapıdan geçiş sıfırdır; kapılar kapanınca dışarıdaki dışarıda kalır. | `test_mekan_tutarliligi` |
 
 ## D. Dünyanın bütünlüğü
 
@@ -58,7 +58,7 @@ Her yapay zekâ ve her insan bu depoda bu kurallarla çalışır.
 | D2 | Kayıt şeması sürümlüdür; bilinmeyen sürüm reddedilir. İlk şema değişikliğinden itibaren göç işlevi zorunludur. | `test_bilinmeyen_surum_reddedilir` |
 | D3 | Yetki: aktör yalnız kendi hanesi ya da işletmesi adına, yalnız katalogdaki eylemlerle niyet verir. Vekâlet ve ortaklık payı dilim 4'te. | `test_yetki_yalniz_kendi_hanesi` |
 | D4 | İşlem bütünlüğü: başarısız işlem yarım para, mal ya da hak aktarımı bırakmaz. | `test_islem_butunlugu` |
-| D5 | Kapasite: bir kişi aynı anda iki yerde olamaz; aynı mal iki alıcıya satılamaz; aynı araç aynı anda iki üretimde kullanılamaz. | `test_kapasite` (dilim 2) |
+| D5 | Kapasite: bir kişi aynı anda iki yerde olamaz; aynı mal iki alıcıya satılamaz; bir fırın pişirdiğinden fazlasını satamaz. Araç kapasitesi dilim 3'te. | `test_kapasite` |
 | E1 | Para pompası yok: kredi durumdan türer; dış dünyaya dokunmayan hiçbir kapalı al-sat ya da borç döngüsü toplam serveti artırmaz. Keyfî işlem sayısı sınırı konmaz. | `test_para_pompasi_yok` |
 
 ## E. Ölçüm: hiçbir şey hisle onaylanmaz
@@ -85,4 +85,4 @@ Her yapay zekâ ve her insan bu depoda bu kurallarla çalışır.
 
 Kural eklemek kolaydır; asıl iş denetimini yazmaktır. Henüz yazılmamış denetimler `xfail(strict=True, reason="dilim N")` olarak durur (S7); ilgili dilim kapanmadan kapanamaz.
 
-Son değişiklik: K-0002 (oyun testlerinden sonra revizyon).
+Son değişiklik: K-0004 (Google AI Studio denetimi).
