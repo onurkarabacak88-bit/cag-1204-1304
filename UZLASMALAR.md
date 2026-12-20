@@ -78,7 +78,13 @@ Son güncelleme: 2026-12-20 (K-0011 sonrası).
 | Ürün ve işçi kararı `tur`'dan değil işletmeden türer | AI Studio | Açık (dilim 4) |
 | Etkisiz parametrelerin gerekçesi sicilde | Fable, Codex (P5) | Uygulandı (K-0013), 10 parametre |
 | Açılış keseleri dengenin altıda biri: düzeltilsin mi? | 10 yıllık ölçüm | Açık (kaynakla) |
-| Kışın hamal açlığı %9–20 | 10 yıllık ölçüm; AI Studio: en büyük tehlike | Açık. Tartışmada (K-0014): yakacak mı, fazlanın kışa taşınması mı? Fable: önce üç kollu ölçüm |
+| Kışın hamal açlığı %9–20 | 10 yıllık ölçüm; AI Studio: en büyük tehlike | Açık. Kök neden ölçüldü: her haneye tek kazanç sahibi; 7 boğazlı hanenin ekmeği hamalın yıllık gelirini aşıyor. Öneri: emek arzı hanedeki çalışabilir kişiden türesin; önce dört kollu ölçüm |
+| Yakacak ölçülmeden eklenmez | Fable, Codex, Gemini (K-0014) | Uzlaşıldı |
+| Yükümlülük nesnesi türlü (para, mal, emanet, hizmet); kalan miktar; kefil onaylı ve rücu | Fable, Codex, AI Studio (K-0014) | Uzlaşıldı, dilim 4 |
+| "Zor kullan", gasp, yaralanma dilim 5'e | Dördü de (K-0014) | Uzlaşıldı |
+| Pazarlık: tek karşı teklif, fiyat ve vade; tezgâh ekmeği hariç | Dördü de (K-0014) | Uzlaşıldı, dilim 4 |
+| "Planlayıcı yalnız görünümden" kuralı anayasada yok (S7 sanılıyordu) | Codex | Açık: anayasaya eklenecek |
+| İlk adım: gündelik sözü mü (Codex), emanet mi (Fable, Gemini), kefil mi (AI Studio)? | K-0014 | Açık: tasarımcı kararı |
 | Katık alım kararı planlayıcıya taşınır | Claude (S7 borcu) | Açık |
 
 ## Ertelenenler (bilerek)
