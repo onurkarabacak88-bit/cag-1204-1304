@@ -53,15 +53,18 @@ Oranlar kota değil bozukluk bandıdır (KURALLAR O1). Bütün sayılar `esikler
 |---|---|---|
 | 1 | Saat, defter, yeniden oynatma | **Kapandı.** Aynı tohum aynı iz; kaydet-yükle aynı iz; sapma 0; haksız açlık 0 |
 | 2 | Tek sokak, gerçek geçim: kişi/hane/işletme, mekân, mal defteri, işçi pazarı, fırın, gündelik ve kira sözleşmesi, teklif nesnesi, planlayıcı, gün sonu hesabı, mağdurun en küçük hafızası | K-0003'teki on ölçüt; `test_dilim2_bekleyen.py` tamamen yeşil |
-| 3 | Yaşayan işletme: araç, stok, üretim, çalışan, açılış saati, müşteri; sahip ve kiracı ayrımı | Usta yoksa ve çalışan bırakmadıysa satış yok; kapalı günlerin müşteri kaybı işlemlerle açıklanır; sahip ve işletme kasası karışmaz |
-| 4 | Anlatım modülü (Y2 yarışması: Google AI Studio, Claude, Codex aynı testlerle) ve meslek değişimi ve sözleşmeler: hamal → çırak → kalfa → kiracı usta → işveren, sonra düşüş; borç, rehin, kefalet, ortaklık, vekâlet | Eski ve yeni işyeri doğru; eski malların akıbeti belli; bot aynı yükselişi yapabiliyor; iflas eden yeniden geçim arıyor |
+| 3a0 | Birimler ve kaynaklı değerler, katık (K-0011) | **Kapandı.** `test_kaynak_kiyas_atifli` |
+| 3a | Fiyat satıcının kararı, müşteri seçimi, yalnız kıtlıkta ve suistimalde narh, iflas (K-0009, K-0011) | **Kapandı (kısa vade).** Kıtlıkta fiyat yükselir, şok sonrası iner, haksız açlık 0. Açık: `test_sok_sonumlenir_ve_geri_doner`, narhta ağırlık standardı |
+| 3c | **Öncelik 1.** Sınırlı dış dünya: kervan bütçesi, kapasitesi ve mevsimi; köy de alıcı; dış ticaret hesabı; işçi pazarından ücret | `test_para_stogu_uzun_kosu` (10 yıl, şehir kesesi bantta), `test_dis_ticaret_hesabi`, `test_dis_dunya_sinirli`. 10 yıllık koşuda şehir kesesi 47 katına çıkıyor (raporlar/2026-12-20-uzun-kosu.md) |
+| 3b | Ambar ve hasat, ihtikâr maliyetleri; yaşayan işletme: araç, stok, çalışan, sahip ve kiracı ayrımı | Hasat şoku dışarıdan verilmez, hasattan doğar; ambar kaybı ve bağlı sermaye defterde |
+| 4 | **Öncelik 2: yeni dükkân açma ve devralma** (10 yıllık koşuda şehir ilk yıl tek fırına iniyor). Anlatım modülü (Y2 yarışması: Google AI Studio, Claude, Codex aynı testlerle) ve meslek değişimi ve sözleşmeler: hamal → çırak → kalfa → kiracı usta → işveren, sonra düşüş; borç, rehin, kefalet, ortaklık, vekâlet | Eski ve yeni işyeri doğru; eski malların akıbeti belli; bot aynı yükselişi yapabiliyor; iflas eden yeniden geçim arıyor |
 | 5 | İlişki, bilgi, hukuk: tanıklık, kaynaklı haber, husumet, arabuluculuk, kadı; fırsat sinyalleri (bir hanenin dara düşmesi, ortak araması, botların yükselip düşmesi görünüme dedikodu ve pazar sinyali olarak sızar) | Görmediği ve duymadığı olaya tepki 0; aynı halkadan gelen dedikodu bağımsız kanıt sayılmaz; iki tarafla dostluk mümkün; 60 günde oyuncunun duyduğu yükseliş/düşüş haberi > 0 |
 | 6 | Kuşatma ve sonrası | Kapı kapanınca dışarıdaki içeride belirmez; fiyat stok, talep, korku ve narhtan doğar; tarih sabit, kişisel sonuç değişir. Kuşatma sonrası baskı döngüsü: vadesi gelen borç ve kefaletler, kira yenileme, narh denetimi, mevsimlik kervan şokları (AI Studio: oyuncular 35–40. günde bırakıyor) |
 | 7 | 35 hane, 200 tohum, oyuncu paneli | Açıklanmayan para ve mal 0; aşırı zenginleşen her hanenin servet kaynağı incelenebilir; O2 ölçüleri |
 | 8 | İkinci nesil: miras, vasi, hane bölünmesi, kurucusuz işletme | 20 yıllık hızlı koşuda nüfus ve ekonomi teknik nedenle çökmez; hayatın gerçekliği bantları (H1) içinde |
 | 9 | 100 yıl: çözünürlük (oyuncunun sokağı saat saat, şehir gün gün, köyler ay ay; para ve mal korunur), dönem parametreleri, kuşaklar | 100 yıllık koşu bir makinede makul sürede biter; çözünürlük değişiminde sapma 0; H1 bantları 100 yıl boyunca |
 
-Sonra (ölçütleri henüz bağlayıcı değil): Sivas ve şehirler arası ticaret; ortak dünya ve 100 yıl.
+Uzlaşmaların durumu: `UZLASMALAR.md`. Sonra (ölçütleri henüz bağlayıcı değil): Sivas ve şehirler arası ticaret; ortak dünya ve 100 yıl.
 
 ## Tuzaklar
 

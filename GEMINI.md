@@ -12,3 +12,7 @@
   mantıksızsa itiraz et, itirazı karar dosyasına yaz. Pohpohlama yok.
 - Para yalnız `Defter.aktar`, rastgelelik yalnız `Zar`, oyuncuya özel dal yok, anlatım durumu değiştirmez.
 - Şifre, anahtar, kimlik bilgisi girme ve depoya koyma.
+- Üzerinde uzlaşılan her şeyin durumu `UZLASMALAR.md`'de; yeni bir uzlaşma oraya da yazılır.
+- Her sayı `cekirdek/parametreler.py` sicilinde (P1–P6). Kaynak türü dürüst yazılır: tarih, kıyas, ölçüm, tahmin, tasarım.
+- Piyasa ya da ekonomi değişikliği 30 günle değil, 10 yıllık koşuyla ve aynı tohumla sakin/kıtlık karşılaştırmasıyla ölçülür.
+- Roller (K-0005): Google AI Studio denetçidir. Yapay zekâların verdiği tarihsel künye ve sayılar birincil metin görülmeden kullanılmaz.

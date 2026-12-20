@@ -1,0 +1,80 @@
+# Uzlaşmalar kaydı
+
+Bu dosya tasarımcının ve yapay zekâların (Claude, Fable, Codex, Gemini, Google AI Studio) **üzerinde uzlaştığı** her şeyin tek listesidir: kim önerdi, kim itiraz etti, ne kararlaştırıldı, bugün durumu ne. Kararın tam metni ilgili `kararlar/K-xxxx` dosyasındadır.
+
+Kural: bir uzlaşma ancak ölçütündeki test yeşile dönünce **uygulandı** sayılır. Uygulanmamış uzlaşmanın bir dilimi ya da bekleyen testi vardır.
+
+Son güncelleme: 2026-12-20 (K-0011 sonrası).
+
+## Çalışma biçimi
+| Uzlaşma | Kaynak | Durum |
+|---|---|---|
+| Tasarımcının ya da bir yapay zekânın fikri doğru kabul edilmez; mantıklıysa geliştirilir, değilse itiraz edilir, itiraz karar dosyasına yazılır | Tasarımcı, K-0001 | Kuralda (Y1) |
+| Yama yok, karar var: önce karar dosyası, önce kırmızı test, sonra kod | Tasarımcı, K-0001 | Kuralda, CI zorluyor |
+| Bir yapay zekâ "daha iyi yaparsa" o işe o kurgulanır; ölçerek karar verilir | Tasarımcı | K-0005'te ölçüldü |
+| **Google AI Studio denetçidir, uygulayıcı değildir** (kodu çalıştıramadığı ortamda) | K-0005 sonucu, AI Studio'nun kendi önerisi | Geçerli |
+| Yapay zekâların verdiği tarihsel künye ve sayılar birincil metin görülmeden kullanılmaz (AI Studio iki kez uydurdu) | K-0005, K-0009 | Geçerli |
+| Her büyük karar en az bir başka yapay zekâya denetletilir (Y4) | K-0001 | K-0008, K-0009'da yapıldı |
+| Her piyasa değişikliği uzun koşuyla (10 yıl) ve aynı tohumla sakin/kıtlık karşılaştırmasıyla ölçülür | Fable, Gemini, Codex (K-0009) | Geçerli; 10 yıllık rapor var |
+
+## Mal ve para
+| Uzlaşma | Öneren / itiraz | Durum |
+|---|---|---|
+| Mal da para gibi defterde; parti bazlı, paylı sahiplik | K-0005 | Uygulandı (K-0006) |
+| Haciz: önce nakit, sonra mal satılıp bedeli alacaklıya; ortağın hakkı küsuratına kadar korunur | Gemini (sıra), Fable ve Codex (ortak payı), AI Studio (ayrıştırma fikri) | Uygulandı (K-0006) |
+| Bölünemeyen ortak mal: yalnız tam sayı pay satılır, küsurat hakkı payda kalır; ortaklığın feshi ayrı eylem | Codex itiraz etti (hepsini sat), kısmen kabul | Uygulandı; fesih dilim 4 |
+| Her işlem önce doğrular, sonra yazar; yarım işlem yok | Codex, Fable | Uygulandı (K-0006) |
+| Ekmek zinciri tek kaynak: mal defteri; çift sayaç yok | Codex, Fable | Uygulandı (K-0007) |
+| Teklif partiye bağlı; görünen = gerçek | K-0007 | Uygulandı |
+
+## Sayılar ve dayanak
+| Uzlaşma | Öneren / itiraz | Durum |
+|---|---|---|
+| Kodda gömülü sayı yok; her sayı sicilde, birimi, aralığı, kaynağıyla | Tasarımcı ("100 yıllık, çok parametreli"), K-0008 | Uygulandı, test zorluyor |
+| Kaynak türleri: tarih, kıyas, ölçüm, tahmin, tasarım; sahte "tarih" yazılamaz | K-0008, K-0009 (kıyas) | Uygulandı |
+| Parametreler arası tutarlılık (çelişen küme reddedilir) | AI Studio | Uygulandı |
+| Somun = 0,42 kg buğday girdisi (Karatay vakfiyesi) | Claude; Codex (girdi, pişmiş değil); AI Studio (müdd 100–120 kg itirazı) | Uygulandı, **birincil metinle doğrulanacak** |
+| Kişi başı ekmek 1,12 somun, katık ayrı mal | Fable (hesap düzeltmesi), tasarımcı (katık şimdi) | Uygulandı (K-0011) |
+| Buğday 5 pul (aralık 5–8), un 6, ekmek 9 açılış değeri | Claude; Fable (5–8 aralığı) | Uygulandı; ekmek/buğday oranı (1,8'e karşı tarihî 1–1,3) **açık** |
+| Etkisiz parametreye sahte etki eklenmez; etki gerçek mekanizmadan gelir, yoksa silinir ya da "dilim N bekliyor" | Tasarımcı (etkisi olmalı) + Codex ve Fable (sahte olmasın) uzlaşması | Kısmen: `mal_satis_saati` silindi, saatler etkili oldu; kalanlar senaryo ölçümünü bekliyor |
+| 100 yılda parametre yalnız tarih kaydıyla değişir (dönem değeri) | K-0008 (P6) | Dilim 6 |
+| Hayatın gerçekliği bantları (yükselme, düşme, servet devri, kıtlığın yoksulu vurması) ölçülür | Tasarımcı, AI Studio (ek ölçütler) | Dilim 8 |
+
+## Gün ve planlayıcı
+| Uzlaşma | Öneren | Durum |
+|---|---|---|
+| Planlayıcı saat bilir; turlar gün başından sofraya yayılır | Fable, Codex, AI Studio (kapanışlar sınanmıyordu) | Uygulandı (K-0010) |
+| "Son çağrı": çarşının son açık turunda eksik ekmek alınır | Claude | Uygulandı |
+| Parası olan aç kalmaz, her geçerli parametrede | Tasarımcı, K-0008 bulgusu | Uygulandı; 60 rastgele kümede 0 |
+| Gerçek eylem süreleri (pişirmek saatler sürer) | Codex | Dilim 3a devamı / kapasite |
+| İşçi pazarı: sabah tutma, akşam ödeme | Fable, Codex | Açık (dilim 3c) |
+
+## Piyasa
+| Uzlaşma | Öneren / itiraz | Durum |
+|---|---|---|
+| Fiyat satıcının kararı (C), merkezî denge değil | Dördü de | Uygulandı (K-0011) |
+| Eli boş dönmek fiyatı yükseltir, pahalı bulup gitmek düşürür; satılamayan mal miktarı azaltır | Codex, Fable | Uygulandı |
+| Ölü bant, 3 günlük ortalama, satıcıya göre farklı uyum hızı | Fable | Uygulandı |
+| Fiyat binde-pul (tam sayı kilidi yok) | Fable | Uygulandı |
+| Girdi maliyeti hemen yansır; yenileme maliyeti esas | Fable, Codex, AI Studio (maliyet tabanı) | Uygulandı |
+| Müşteri alıştığı satıcıya gider; bağlılık kişiden kişiye değişir | Fable | Uygulandı |
+| Maliyet altı satış yasak değil, gerekçeli | Codex | Uygulandı |
+| Akşam indirimi yalnız kapanış turunda | Fable | Uygulandı |
+| Narh yalnız kıtlıkta ve suistimalde | Tasarımcı kararı (AI Studio, Gemini önerisi) | Uygulandı |
+| Una da narh; narh yenilenir | Fable | Uygulandı |
+| Narh somun ağırlığını da kapsar | Codex | Açık |
+| 10× tavan değil, inceleme eşiği; şok iki kez sayılmaz | Codex | Uygulandı (tavan yok, şok yalnız köy fiyatında) |
+| Değirmenci buğdayı kendi sermayesiyle alır | Ölçümde bulundu | Uygulandı |
+| Batan fırıncı gündelikçiliğe düşer (düşüş yolu) | Tasarımcının "düşme de olmalı" isteği | Uygulandı |
+| **Yeni dükkân açılması / devralınması (yükseliş yolu)** | 10 yıllık koşu bulgusu | **Açık, öncelik 2** (dilim 4) |
+| Ambar, hasat, ihtikâr maliyetleri | Codex, Fable | Açık (dilim 3b) |
+| **Sınırlı dış dünya: kervan bütçesi, kapasite, mevsim; köy de alıcı; dış ticaret hesabı** | Dördü de; 10 yıllık koşu (para 47 kat) | **Açık, öncelik 1** (dilim 3c) |
+| Katık alım kararı planlayıcıya taşınır | Claude (S7 borcu) | Açık |
+
+## Ertelenenler (bilerek)
+| Konu | Neden | Dilim |
+|---|---|---|
+| Botların hırsızlığı | Tasarımcı kararı: kadı ve itibarla birlikte | 5 |
+| Kaçak satış (narh altında gizli satış) | Hukuk motoru gerekir | 5 |
+| Açlığın sonucu (ölüm, göç), katıksızlığın sağlığa etkisi | Nesil ve sağlık motoru | 8 |
+| Veresiye, borç, kira | Sözleşme motoru | 2 (kira), 4 |
