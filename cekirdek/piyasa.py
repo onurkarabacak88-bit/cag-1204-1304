@@ -170,6 +170,16 @@ def dis_hesap(d) -> Dict[str, int]:
     from .defter import DIS
     aciklamasiz = sum(1 for x in d.defter.hareketler
                       if (x.kaynak == DIS and x.tur != "kervan_gelisi") or (x.hedef == DIS and x.tur != "kervan_gidisi"))
+    # AI Studio: her kervan hesabı bir kez gelir, en çok bir kez gider; gittiyse kesesi sıfırdır (kese yenilenmez)
+    gelis: Dict[str, int] = {}
+    gidis: Dict[str, int] = {}
+    for x in d.defter.hareketler:
+        if x.tur == "kervan_gelisi":
+            gelis[x.hedef] = gelis.get(x.hedef, 0) + 1
+        elif x.tur == "kervan_gidisi":
+            gidis[x.kaynak] = gidis.get(x.kaynak, 0) + 1
+    aciklamasiz += sum(1 for n in gelis.values() if n > 1) + sum(1 for n in gidis.values() if n > 1)
+    aciklamasiz += sum(1 for k in gidis if d.defter.bakiye[k] != 0 or k not in gelis)
     return {
         "aciklamasiz_yenilenme": aciklamasiz,
         "kervan_gelisi": sum(x.pul for x in d.defter.hareketler if x.tur == "kervan_gelisi"),

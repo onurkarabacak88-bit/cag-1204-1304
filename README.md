@@ -36,3 +36,4 @@ ortak dünya dilimine gelince Postgres eklenecek.
 - Attar olduktan sonra "dükkân günü" eski tabakhaneye gidiyor (planlayıcı, dilim 2).
 - Kapılar kapanınca sur dışındaki oyuncunun engelsiz eve dönmesi; pazarda olmayandan alım (G10).
 - Doğrudan mağdurun failden habersiz davranması (G7).
+- Zindan (3–7 gün) ortak dünya saatiyle birleşince oyuncu gerçek zamanda saatlerce kilitli kalıyor: 8–31. günler kriz günü, her biri yaklaşık 10 saat. Geçici çare: "Ortak dünya saati" kutusunu kapatmak. Yeni çekirdekte kapalı kalınan günler özetle geçmeli (tasarımcı gözlemi, 24 Temmuz 1211).

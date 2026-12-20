@@ -72,9 +72,13 @@ Son güncelleme: 2026-12-20 (K-0011 sonrası).
 | Gündelik ve mal alımı ayrı bütçeler | Fable, Codex | Uygulandı (K-0012) |
 | İşçi yalnız gerekince tutulur ve üretir | Ölçümde bulundu | Uygulandı (K-0012) |
 | Batan değirmen de kapanır | Ölçümde bulundu | Uygulandı (K-0012) |
-| Para stoğu ölçütü: ilk yıl ısınma, deflasyon yok | Claude, Fable'ın ölçütüne itiraz | Uygulandı; denetim bekliyor |
+| Para stoğu ölçütü | Fable; Claude ısınmayla gevşetti; AI Studio itiraz etti (K-0013) | Fable'ın ölçütü geri kondu (bekliyor, dilim 4); ayrıca `test_para_stogu_kacmaz` |
+| AI Studio denetimindeki iki kod hatası (lüks adedi, son çağrı tekrarı) | AI Studio | Uygulandı (K-0013) |
+| Köy sınırsız mal kuyusu | AI Studio | Açık (dilim 3b) |
+| Ürün ve işçi kararı `tur`'dan değil işletmeden türer | AI Studio | Açık (dilim 4) |
+| Etkisiz parametrelerin gerekçesi sicilde | Fable, Codex (P5) | Uygulandı (K-0013), 10 parametre |
 | Açılış keseleri dengenin altıda biri: düzeltilsin mi? | 10 yıllık ölçüm | Açık (kaynakla) |
-| Kışın hamal açlığı %9–20 | 10 yıllık ölçüm | Açık (dilim 3b) |
+| Kışın hamal açlığı %9–20 | 10 yıllık ölçüm; AI Studio: en büyük tehlike | Açık. Tartışmada (K-0014): yakacak mı, fazlanın kışa taşınması mı? Fable: önce üç kollu ölçüm |
 | Katık alım kararı planlayıcıya taşınır | Claude (S7 borcu) | Açık |
 
 ## Ertelenenler (bilerek)

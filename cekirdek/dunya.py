@@ -426,11 +426,12 @@ class Dunya:
                 fazla = self.defter.bakiye[h.hesap] - p.luks_esik
                 q = max(0, fazla) * p.luks_payi_binde // BINDE // p.luks_fiyat
                 for x in self.mal.tek_sahipli(k["hesap"], "luks"):
-                    if q > 0 and satis(self.defter, self.mal, k["hesap"], h.hesap, x.no, min(q, x.miktar), p.luks_fiyat, g, an, "luks_alimi"):
-                        alinan = min(q, x.miktar)
-                        q -= alinan
-                        y = self.mal.tek_sahipli(h.hesap, "luks")[-1]
-                        self.mal.tuket(y.no, y.miktar, "luks_tuketimi", g, an)
+                    if q <= 0:
+                        break
+                    alinan = satis(self.defter, self.mal, k["hesap"], h.hesap, x.no, min(q, x.miktar), p.luks_fiyat, g, an, "luks_alimi")
+                    q -= alinan   # AI Studio: satılan adet satışın kendi dönüşünden okunur (parti yerinde küçülür)
+                for y in self.mal.tek_sahipli(h.hesap, "luks"):   # alınan lüks o gün tüketilir
+                    self.mal.tuket(y.no, y.miktar, "luks_tuketimi", g, an)
 
     def _yakit(self, f: Hane, somun: int, g: int, an: int) -> None:
         """Fırın odunu önce hamalların stoğundan, kalanını köyden alır ve yakar (K-0012: odun şehrin içinde)."""
@@ -564,6 +565,7 @@ class Dunya:
             sira = self.zar.karistir(list(range(len(self.haneler))))
             # K-0010: önce tezgâhlar kurulur; K-0012: sonra müşteriler, en son dükkâncılar (müşterisine baktıktan sonra
             # kendi alışverişini yapar; yoksa aynı turda eline geçen para sofrada boşa kalır)
+            kese_sonra: Dict[int, int] = {}
             for evre in ("kurulum", "musteri", "dukkanci"):
                 for i in sira:
                     h = self.haneler[i]
@@ -573,11 +575,14 @@ class Dunya:
                     bu = "kurulum" if adim["e"] == "firin_isle" else ("dukkanci" if (h.firin or h.bakkal) else "musteri")
                     if bu == evre:
                         self._uygula(h, adim, firinlar)
+                        kese_sonra[h.id] = self.defter.bakiye[h.hesap]
             if carsi_turlari and tur == carsi_turlari[-1]:
-                # K-0012: son çağrıdan sonra elinde parası artan (aynı turda satış yapan dükkâncı) bir kez daha dener
+                # K-0012 kapanış alt evresi: kendi alışverişinden SONRA aynı turda eline para geçen (satış yapan dükkâncı)
+                # ekmeği eksikse bir kez daha dener. Parası artmayan tekrar etmez (AI Studio: çift eylem ve çift kayıt yok).
                 for i in sira:
                     h = self.haneler[i]
                     if (tur < len(listeler[h.id]) and listeler[h.id][tur]["e"] == "ekmek_al"
+                            and self.defter.bakiye[h.hesap] > kese_sonra.get(h.id, self.defter.bakiye[h.hesap])
                             and self.ev_ekmegi(h) < self.ihtiyac(h)):
                         self._uygula(h, listeler[h.id][tur], firinlar)
             for h, _ in self._isci_pazari():

@@ -175,6 +175,21 @@ def _turda_acik(d, yer) -> bool:
 
 # Parametreler arası tutarlılık (K-0008, AI Studio): tek tek aralıkta olup birlikte çelişen kümeler reddedilir.
 # Fiyat koşulları sabit fiyat dönemi içindir: fiyat piyasadan doğunca (dilim 3) marj kuralı motorun işi olur.
+# P5 (K-0013): duyarlılık ölçümünde hiçbir ölçütü oynatmayan parametreler ve neden durdukları. Gerekçesiz etkisiz
+# parametre kalmaz (`test_etkisiz_parametre_yok`); motor gelince gerekçe silinir, parametre etkili olmalı.
+ETKISIZ_GEREKCE = {
+    "hirsizlik_tutar": "botların hırsızlığı dilim 5'e ertelendi (tasarımcı kararı); yalnız oyuncu niyetiyle çalışır",
+    "hirsizlik_basari": "aynı: hırsızlık motoru dilim 5'te kadıyla",
+    "hirsiz_yakalanma": "aynı: hırsızlık motoru dilim 5'te kadıyla",
+    "isci_alma_kat": "bağlayıcı değil: işçi gereken esnafın kesesi ölçülen aralıkta hep eşiğin üstünde",
+    "firin_saati": "yalnız defter ve mal hareketinin zaman damgası; davranış değiştirmez",
+    "ham_alim_saati": "yalnız zaman damgası",
+    "isleme_saati": "yalnız zaman damgası",
+    "isci_pazari_saati": "yalnız gündelik ödemesinin zaman damgası",
+    "han_kapanis": "bağlayıcı değil: han işi sabah turlarında aranır; ölçülen aralıkta (10–24) kapanıştan önce biter",
+    "bag_kapanis": "bağlayıcı değil: odun yedeği gün ortası turlarına yazılır; ölçülen aralıkta kapanıştan önce biter",
+}
+
 TUTARLILIK = (
     (lambda d: d["kisi_alt"] <= d["kisi_ust"], "hane büyüklüğü aralığı ters"),
     (lambda d: d["kervan_isi_alt"] <= d["kervan_isi_ust"], "kervan işi aralığı ters"),

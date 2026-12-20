@@ -54,7 +54,6 @@ def test_dis_dunya_sinirli():
     assert kervansiz_dis_satislar(d) == []
 
 
-@BEKLE
 def test_etkisiz_parametre_yok():
     from cekirdek.parametreler import ETKISIZ_GEREKCE   # gerekçeli istisnalar; gerisi ölçümle etkili olmalı
     rapor = (KOK / "raporlar").glob("*-duyarlilik.md")
@@ -91,19 +90,29 @@ def test_sok_sonumlenir_ve_geri_doner():
     assert abs(ekmek_fiyat_serisi(kitlik, 110, 120)[-1] - ekmek_fiyat_serisi(sakin, 110, 120)[-1]) * 10 <= ekmek_fiyat_serisi(sakin, 110, 120)[-1]
 
 
+@pytest.mark.xfail(strict=True, reason="dilim 4: açılış keseleri dengenin altında; kış geliri ve tüccar düzelince yeni dengeye çekilecek (AI Studio sırası)")
 def test_para_stogu_uzun_kosu():
-    """Fable: 10 yıl, köye para sızıntısıyla deflasyon yok; şehrin toplam kesesi bantta.
-    K-0012 itirazı: açılış keseleri (tahmin) dengenin altında; ilk yıl ısınmadır. Bant ilk yılın sonuna göre ölçülür,
-    ve kese hiçbir yıl açılışın altına düşmez (deflasyon yok)."""
+    """Fable: 10 yıl, köye para sızıntısıyla deflasyon yok; şehrin toplam kesesi açılışın yarısı ile iki katı arasında.
+    AI Studio denetimi: ölçüt gevşetilmez; açılış dengeye çekilene kadar bekler."""
     from cekirdek.piyasa import sehir_kesesi
     for tohum in range(5):
         d = Dunya(tohum)
         bas = sehir_kesesi(d)
+        d.calistir(3650)
+        assert bas // 2 <= sehir_kesesi(d) <= bas * 2
+
+
+def test_para_stogu_kacmaz():
+    """K-0012 (ek ölçüt, Fable'ınkinin yerine değil): ilk yıldan sonra şehir kesesi kaçmaz ve çökmez; 9 yıl boyunca
+    ilk yıl sonundaki değerin yarısı ile iki katı arasında kalır. Açılış sorunu ayrı testte bekliyor."""
+    from cekirdek.piyasa import sehir_kesesi
+    for tohum in range(5):
+        d = Dunya(tohum)
         d.calistir(365)
         isinmis = sehir_kesesi(d)
         for _ in range(9):
             d.calistir(365)
-            assert bas <= sehir_kesesi(d) and isinmis // 2 <= sehir_kesesi(d) <= isinmis * 2, tohum
+            assert isinmis // 2 <= sehir_kesesi(d) <= isinmis * 2, tohum
         assert d.defter.denetle(d.baslangic) == 0
 
 
@@ -114,3 +123,4 @@ def test_dis_ticaret_hesabi():
     d.calistir(90)
     h = dis_hesap(d)
     assert h["aciklamasiz_yenilenme"] == 0 and h["koy_alimi"] > 0
+    assert h["kervan_gelisi"] > 0 and h["kervan_gidisi"] > 0   # en az bir kervan gelip gitti (ölçüt boş geçmesin)
