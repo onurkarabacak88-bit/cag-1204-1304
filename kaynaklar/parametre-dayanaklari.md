@@ -29,9 +29,9 @@ Bu dosya `cekirdek/parametreler.py`'deki sayıların nereden geldiğini gösteri
 | Parametre | Bugün | Dayanak | Hesap | Önerilen | Kaynak türü | Güven |
 |---|---|---|---|---|---|---|
 | `kisi_alt`, `kisi_ust` | 2–6 | Barkan 5, Göyünç 4; P&Ş aileyi 4 kişi alıyor | Ortalama 4 | 2–6 (değişmez) | kiyas | orta |
-| `kisi_basi_ekmek` | 2 somun | P&Ş: 4 kişilik aile yılda yaklaşık 860 kg buğday karşılığı tüketir | Kişi başı günde 0,59 kg ≈ 1,4 somun | **1,4 somun** (binde 1400; tam sayı birim değişikliği ister) | kiyas | orta |
+| `kisi_basi_ekmek` | 2 somun | P&Ş: kişi başı yılda 172 kg buğday (yalnız tahıl); bütün sepetin buğday karşılığıyla 4 kişilik aile yılda yaklaşık 860 kg | Yalnız ekmek: 0,47 kg/gün ≈ **1,12 somun**. Ekmek bütün geçimi temsil ederse 1,4 somun (Fable düzeltmesi: ilk taslakta bu ikisi karıştırılmıştı) | **1,12** (katık ayrı mal olursa) ya da **1,4** (ekmek tek mal kalırsa); tasarımcı kararı | kiyas | orta |
 | `gundelik` | 100 pul | P&Ş: 1–2 dirhem/gün (9–11. yy); Karatay: ödeme dirhemle | 1 G = 1 dirhem kabulüyle gündelik 1 G. Mutlak değer önemsiz, oranlar önemli | 100 (değişmez) | kiyas | düşük–orta |
-| `bugday_fiyat` | 3 pul/somun | Shatzmiller: ücret, ailenin geçiminin 2–3 katı; P&Ş: aile geçimi 3,2–3,7 kg | Ücretin yaklaşık 2,4 kat geçim etmesi için 1 gündelik ≈ 8,3 kg buğday ≈ 20 somunluk buğday → somunluk buğday ≈ 5 pul | **5** | kiyas | orta |
+| `bugday_fiyat` | 3 pul/somun (öneri aralığı 5–8; Fable: M&C sağlaması 7–8 veriyor) | Shatzmiller: ücret, ailenin geçiminin 2–3 katı; P&Ş: aile geçimi 3,2–3,7 kg | Ücretin yaklaşık 2,4 kat geçim etmesi için 1 gündelik ≈ 8,3 kg buğday ≈ 20 somunluk buğday → somunluk buğday ≈ 5 pul | **5** | kiyas | orta |
 | `un_fiyat` | 5 pul/somun | Balta: değirmenci payı %15–17; buna nakliye ve kâr eklenir | 5 × 1,2 ≈ 6 | **6** | kiyas | düşük–orta |
 | `ekmek_fiyat` | 9 pul | Ö&P: 16. yy'da gündelik ≈ 8 kg ekmek; fırın emeği ve odun | 100 / 9 ≈ 11 somun ≈ 5,5 kg ekmek | 9 (değişmez) | kiyas | düşük |
 | `hane_*`, `kese_*` | tasarım | 35 hanelik sokak örneği, tarih değil | — | değişmez | tasarim | — |
@@ -50,6 +50,11 @@ Bu dosya `cekirdek/parametreler.py`'deki sayıların nereden geldiğini gösteri
 | + kişi başı 2 somun | 0,103 | 8,31 G | 0 | 0,30 |
 
 Okuma: Önerilen 1,4 somun bu iki uç arasında kalır. Buğday ve un fiyatının kaynaklı değere çekilmesi açlığı neredeyse değiştirmiyor, ama serveti değirmenciden yeniden dağıtıyor (üst onda pay 0,35'ten 0,30'a iniyor). Kişi başı tüketim en güçlü parametre. Asıl belirsizlik orada ve kaynak taraması da en çok oraya yapılmalı.
+
+## Tartışmadan sonra eklenenler
+- 0,42 kg somunun buğday girdisidir, pişmiş ağırlığı değil (Codex).
+- AI Studio'ya göre Turan'da Anadolu müddü 100–120 kg ve Karatay vakfiyesinde "24 müd buğday ≈ 200 dirhem" hesabı var. Bu, buğdayın dirhem fiyatını doğrudan verirdi (somun başına yaklaşık 3,6 pul). **Doğrulanmadı;** AI Studio aynı yanıtta başka şeyler de uydurdu. Birincil metin (Belleten XII/45) görülmeden kullanılmayacak.
+- Ekmek/buğday fiyat oranımız yaklaşık 1,5; Fable'ın bildiği tarihsel oranlar 1–1,3 (doğrulanmadı).
 
 ## Açık sorular (tartışmaya)
 1. Karatay vakfiyesinin birincil metni (Turan 1948) görülüp 230 somun ve dirhem ücretleri doğrulanmalı.
