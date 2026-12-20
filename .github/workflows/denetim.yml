@@ -1,0 +1,22 @@
+name: denetim
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  kapilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Bağımlılıklar
+        run: pip install -r requirements.txt pytest httpx
+      - name: Testler ve kural denetimleri
+        run: python -m pytest -q testler
+      - name: Commit kuralları (S1, S6)
+        run: python araclar/commit_denetimi.py "${{ github.event.before }}" "${{ github.sha }}"

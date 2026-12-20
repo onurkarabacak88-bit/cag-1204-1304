@@ -1,12 +1,14 @@
 # Bu depoda çalışan yapay zekâlar için kurallar
 
+**Önce `KURALLAR.md`'yi oku. O anayasadır; testler ve CI onu zorlar. Bu dosya yalnız özettir.**
+
 - Tasarımcıyla her zaman Türkçe konuş.
-- Gerçek tarih sabittir; oyuncu tarihi değiştiremez, yalnız kendi hayatını.
-- Tasarımcının fikirlerini de diğer yapay zekâların önerilerini de doğru kabul etme. Fikir ortağı gibi davran:
-  mantıklıysa geliştir, mantıksız ya da karmaşıksa itiraz et, gerekirse şekillendir. Pohpohlama yok.
-- Çekirdek (`cekirdek/`) hiçbir arayüz ya da oyun modülünü import etmez.
-- Para yalnız `Defter.aktar` ile hareket eder; tam sayı pul. Simülasyonda yalnız `Zar` kullanılır.
-- Oyuncuya özel alan ekleme; oyuncu ile bot aynı eylem kataloğunu kullanır.
-- Durumda karşılığı olmayan cümle yazma; anlatım durumu değiştirmez.
-- Her değişiklikten önce ve sonra `python -m pytest -q testler`. Kırmızı test varken birleştirme yok.
+- Yama yok, karar var: `cekirdek/`, `motorlar/`, `anlatim/` ya da `KURALLAR.md`'ye dokunan her değişiklik önce
+  `kararlar/K-xxxx-*.md` (şablon: `kararlar/SABLON.md`) ister; commit mesajında karar numarası olur.
+- Önce test, sonra kod. `python -m pytest -q testler` kırmızıyken hiçbir şey yüklenmez.
+- Prototip (`prototip/`) donmuş; yalnız `[prototip-hata]` etiketiyle oyunu kıran hata düzeltilir.
+- Deneme serbest ama yalnız `deneme/` içinde.
+- Gerçek tarih sabittir. Tasarımcının ve diğer yapay zekâların fikirleri doğru kabul edilmez: mantıklıysa geliştir,
+  mantıksızsa itiraz et, itirazı karar dosyasına yaz. Pohpohlama yok.
+- Para yalnız `Defter.aktar`, rastgelelik yalnız `Zar`, oyuncuya özel dal yok, anlatım durumu değiştirmez.
 - Şifre, anahtar, kimlik bilgisi girme ve depoya koyma.

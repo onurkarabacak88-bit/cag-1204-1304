@@ -52,7 +52,7 @@ class Dunya:
     defter: Defter = field(default_factory=Defter)
     haneler: List[Hane] = field(default_factory=list)
     baslangic: int = 0
-    oyuncu: Optional[int] = None
+    oyuncu: Optional[int] = None  # niyet-kaynagi
     niyetler: Dict[Tuple[int, int], List[dict]] = field(default_factory=dict)  # (gün, hane) -> niyet listesi
 
     def __post_init__(self) -> None:
@@ -115,7 +115,7 @@ class Dunya:
         sira = self.zar.karistir(list(range(len(self.haneler))))
         for i in sira:
             h = self.haneler[i]
-            liste = self.niyetler.get((g, i)) if i == self.oyuncu else None
+            liste = self.niyetler.get((g, i)) if i == self.oyuncu else None  # niyet-kaynagi
             for n in (liste if liste is not None else self.bot_niyeti(h)):
                 self._uygula(h, n, firinlar, isverenler, kervan_isi)
 
