@@ -100,7 +100,6 @@ def test_hareket_kaydi_degismez():
         md.hareketler[0].miktar = 99
 
 
-@pytest.mark.xfail(strict=True, reason="dilim 2: K-0007 ekmek zinciri mal defterine")
 def test_ekmek_yalniz_mal_defterinde():
     from cekirdek import Dunya
     d = Dunya(1)
@@ -111,3 +110,19 @@ def test_ekmek_yalniz_mal_defterinde():
     assert all(v == 0 for v in d.mal.denetle().values())
     for h in d.haneler:
         assert not hasattr(h, "ekmek")                         # çift sayaç yok: tek kaynak mal defteri
+
+
+def test_teklif_kabulu_mali_da_tasir():
+    """K-0007: teklif partiye bağlı; kabulde para ve ekmek aynı işlemde, t.miktar partinin gerçek miktarı (G9, D4)."""
+    from cekirdek.teklif import Teklif, kabul
+    df, md = _kur()
+    p = md.uret({"a": 1000}, "ekmek", 5, "pisirme", 0, 4)
+    t = Teklif(1, "a", "ekmek", 9, 5, 1, son_an=100, parti=p)
+    assert kabul(df, "c", t, 3, 10, 0, 10, md=md)[0] == 3
+    assert md.miktar("c", "ekmek") == 3 and md.partiler[p].miktar == 2 == t.miktar
+    assert df.bakiye["c"] == 500 - 27 and df.bakiye["a"] == 27
+    md.tuket(p, 1, "kendi_sofrasi", 0, 11)            # satıcı bir somunu kendi yedi
+    assert kabul(df, "c", t, 5, 12, 0, 12, md=md)[0] == 1   # teklif gerçeği gösterir: 1 kaldı
+    assert t.miktar == 0 and p not in md.partiler
+    assert kabul(df, "c", t, 1, 13, 0, 13, md=md)[0] == 0
+    assert all(v == 0 for v in md.denetle().values())

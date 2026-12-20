@@ -24,7 +24,7 @@ GUNDELIK = g_to_pul(1.00)
 UN_FIYAT = g_to_pul(0.05)         # değirmenden fırına, somun başı
 BUGDAY_FIYAT = g_to_pul(0.03)     # köyden (dış) değirmene, somun başı
 ODUN_GELIRI = g_to_pul(0.30)
-KAYIT_SURUMU = 4
+KAYIT_SURUMU = 5
 HAM_FIYAT = g_to_pul(0.30)
 EYLEMLER = {"git", "is_ara", "isci_al", "ekmek_al", "firin_isle", "cebe_el", "odun", "bekle"}
 
@@ -35,9 +35,8 @@ class Hane:
     ad: str
     tur: str                      # başlangıç sınıfı; meslek bundan değil işyeri ve sözleşmeden türetilir
     kisi: int
-    ekmek: int = 0
     aclik: int = 0
-    firin: Optional[dict] = None  # {"fiyat": pul, "taze": adet}
+    firin: Optional[dict] = None  # {"fiyat": pul, "tezgah": parti_no | None} — ekmek sayısı yalnız mal defterinde (K-0007)
     isyeri: Optional[str] = None  # sahip olunan ya da kiralanan işyerinin yeri
 
     @property
@@ -72,15 +71,16 @@ class Dunya:
         i = 0
         for tur, adet, kese in TURLER:
             for _ in range(adet):
-                h = Hane(i, f"{tur}-{i}", tur, kisi=self.zar.aralik(2, 6), ekmek=4)
+                h = Hane(i, f"{tur}-{i}", tur, kisi=self.zar.aralik(2, 6))
                 if tur == "firinci":
-                    h.firin = {"fiyat": g_to_pul(0.09), "taze": 0}
+                    h.firin = {"fiyat": g_to_pul(0.09), "tezgah": None}
                 if tur in ("zanaat", "zengin", "firinci"):
                     h.isyeri = "carsi"
                 if tur == "degirmenci":
                     h.isyeri = "han"
                 self.haneler.append(h)
                 self.defter.hesap_ac(h.hesap, g_to_pul(kese))
+                self.mal.uret({h.hesap: 1000}, "ekmek", 4, "acilis_stogu", 0, 5)   # açılış bakiyesi gibi açılış stoğu
                 i += 1
         self.baslangic = self.defter.toplam()
 
@@ -92,11 +92,32 @@ class Dunya:
             "firin": bool(h.firin),
             "isci_alir": self.meslek(h) == "esnaf" and self.defter.bakiye[h.hesap] >= GUNDELIK * 3,
             "kese": self.defter.bakiye[h.hesap],
-            "ekmek": h.ekmek,
+            "ekmek": self.ev_ekmegi(h),
             "konum": konum(self.mekan, h.id),
             "kapilar_kapali": self.mekan.kapilar_kapali,
             "bildikleri": {k: list(v) for k, v in self.inanc.get(h.id, {}).items()},
         }
+
+    # ── ekmek: tek kaynak mal defteri (K-0007) ──
+    def tezgah(self, f: Hane) -> int:
+        p = self.mal.partiler.get(f.firin["tezgah"]) if f.firin and f.firin["tezgah"] is not None else None
+        return p.miktar if p is not None and p.sahipler == {f.hesap: 1000} else 0
+
+    def _ev_partileri(self, h: Hane) -> List[int]:
+        tz = h.firin["tezgah"] if h.firin else None
+        return [p.no for p in self.mal.tek_sahipli(h.hesap, "ekmek") if p.no != tz]
+
+    def ev_ekmegi(self, h: Hane) -> int:
+        return sum(self.mal.partiler[n].miktar for n in self._ev_partileri(h))
+
+    def _ekmek_dus(self, h: Hane, adet: int, kayip: bool, tur: str, gun: int, saat: int) -> int:
+        dusen = 0
+        for n in self._ev_partileri(h):
+            if dusen >= adet:
+                break
+            m = min(adet - dusen, self.mal.partiler[n].miktar)
+            dusen += (self.mal.kayip if kayip else self.mal.tuket)(n, m, tur, gun, saat)
+        return dusen
 
     def meslek(self, h: Hane) -> str:
         """Meslek saklanmaz, işyeri ve araçtan türetilir (K-0002 A2)."""
@@ -148,8 +169,11 @@ class Dunya:
 
         # fırınlar gece pişirir: un değirmenden, buğday dıştan
         for f in firinlar:
-            if f.firin["taze"] > 0:  # dünkü ekmek bayatlar; kayda geçer (mal defteri dilim 2'de)
-                self._kayit(f, "firin", "bayatladi", adet=f.firin["taze"])
+            kalan = self.tezgah(f)
+            if kalan > 0:  # dünkü tezgâh ekmeği bayatlar (K-0007: mal defterinde kayıp)
+                self.mal.kayip(f.firin["tezgah"], kalan, "bayatladi", g, 4)
+                self._kayit(f, "firin", "bayatladi", adet=kalan)
+            f.firin["tezgah"] = None
             hedef = sum(h.ihtiyac() for h in self.haneler) // len(firinlar)
             d = self.zar.sec(degirmenler)
             # un ve buğday tek işlemde (D4): fırıncının ve değirmencinin karşılayabileceği kadar, artık pul yok
@@ -157,10 +181,11 @@ class Dunya:
                        (self.defter.bakiye[d.hesap] + hedef * UN_FIYAT) // BUGDAY_FIYAT)
             if adet > 0 and self.defter.islem([(f.hesap, d.hesap, adet * UN_FIYAT), (d.hesap, DIS, adet * BUGDAY_FIYAT)],
                                               "un_bugday", g, 4, f"{adet} somunluk"):
-                f.firin["taze"] = adet
+                bugday = self.mal.uret({d.hesap: 1000}, "bugday", adet, "un_bugday", g, 4)   # köyden, bedeli dışarı
+                un = self.mal.donustur([(bugday, adet)], "un", adet, "ogutme", g, 4)
+                un_f = self.mal.bol(un, adet, {f.hesap: 1000}, "un_bugday", g, 4)
+                f.firin["tezgah"] = self.mal.donustur([(un_f, adet)], "ekmek", adet, "pisirme", g, 4)
                 self._kayit(f, "firin", "pisirdi", adet=adet)
-            else:
-                f.firin["taze"] = 0
 
         # zanaatkâr ve tüccar: ham malı dıştan alır, işler, kervana satar (K-0005: her pulun mal karşılığı var)
         for h in self.haneler:
@@ -189,19 +214,19 @@ class Dunya:
 
         # akşam: sofra
         for h in self.haneler:
-            yenen = min(h.ekmek, h.ihtiyac())
-            h.ekmek -= yenen
+            yenen = self._ekmek_dus(h, h.ihtiyac(), False, "sofra", g, 20)
             if yenen < h.ihtiyac():
                 h.aclik += 1
-                ucuz = min((f.firin["fiyat"] for f in firinlar if f.firin["taze"] > 0), default=None)
+                ucuz = min((f.firin["fiyat"] for f in firinlar if self.tezgah(f) > 0), default=None)
                 erisir = YERLER[konum(self.mekan, h.id)][0] or not self.mekan.kapilar_kapali
                 haksiz = ucuz is not None and self.defter.bakiye[h.hesap] >= ucuz and erisir
                 self.saat.yaz("aclik", h.id, eksik=h.ihtiyac() - yenen, haksiz=haksiz)
             else:
                 h.aclik = 0
-            if h.ekmek:
-                self._kayit(h, "ekmek", "bayatladi", adet=h.ekmek - h.ekmek // 2)
-            h.ekmek = h.ekmek // 2
+            artan = self.ev_ekmegi(h)
+            if artan:
+                bayat = self._ekmek_dus(h, artan - artan // 2, True, "bayatladi", g, 20)
+                self._kayit(h, "ekmek", "bayatladi", adet=bayat)
             if yapabilir_mi(self.mekan, h.id, "git", 21, yer="ev")[0]:
                 self.mekan.tasi(h.id, "ev")
             else:
@@ -262,7 +287,8 @@ class Dunya:
             self._kayit(h, "odun", "sattı")
         elif e == "firin_isle":
             if h.firin:
-                self.teklifler[h.id] = Teklif(h.id, h.hesap, "ekmek", h.firin["fiyat"], h.firin["taze"], 1, g * 24 + 20)
+                self.teklifler[h.id] = Teklif(h.id, h.hesap, "ekmek", h.firin["fiyat"], self.tezgah(h), 1, g * 24 + 20,
+                                              parti=h.firin["tezgah"])
         elif e == "cebe_el":
             hedef = self.haneler[n["hedef"]]
             ok, neden = yapabilir_mi(self.mekan, h.id, "cebe_el", an, karsi=hedef.id)
@@ -278,25 +304,21 @@ class Dunya:
             else:
                 self._kayit(h, e, "fark_edilmedi", hedef=hedef.id)
         elif e == "ekmek_al":
-            eksik = h.ihtiyac() - h.ekmek
-            if h.firin and eksik > 0:  # fırıncı kendi tezgâhından alır
-                q = min(eksik, h.firin["taze"])
-                h.firin["taze"] -= q
-                if h.id in self.teklifler:
-                    self.teklifler[h.id].miktar = h.firin["taze"]
-                h.ekmek += q
-                eksik -= q
+            eksik = h.ihtiyac() - self.ev_ekmegi(h)
+            if h.firin and eksik > 0:  # fırıncı kendi tezgâhından alır (para yok, mal tezgâhtan evine)
+                q = min(eksik, self.tezgah(h))
+                if q > 0 and self.mal.bol(h.firin["tezgah"], q, {h.hesap: 1000}, "kendi_tezgahi", g, an) is not None:
+                    eksik -= q
+                    if h.id in self.teklifler:
+                        self.teklifler[h.id].miktar = self.tezgah(h)
             for f in sorted(firinlar, key=lambda f: f.firin["fiyat"]):
                 if eksik <= 0:
                     break
                 t = self.teklifler.get(f.id)
                 if t is None or konum(self.mekan, f.id) != konum(self.mekan, h.id):
                     continue
-                q, _ = kabul(self.defter, h.hesap, t, eksik, g * 24 + an, g, an)
-                if q:
-                    f.firin["taze"] = t.miktar
-                    h.ekmek += q
-                    eksik -= q
+                q, _ = kabul(self.defter, h.hesap, t, eksik, g * 24 + an, g, an, md=self.mal)
+                eksik -= q
 
     def calistir(self, gun: int) -> None:
         for _ in range(gun):

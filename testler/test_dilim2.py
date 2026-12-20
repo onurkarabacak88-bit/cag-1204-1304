@@ -51,7 +51,7 @@ def test_kapasite():
             for f in [x for x in d.haneler if x.firin]:
                 pisen = sum(r["adet"] for r in d.gunluk_kayit[k0:] if r["hane"] == f.id and r["sonuc"] == "pisirdi")
                 satilan = sum(x.pul for x in d.defter.hareketler[once:] if x.hedef == f.hesap and x.tur == "ekmek") // f.firin["fiyat"]
-                assert satilan <= pisen and f.firin["taze"] >= 0
+                assert satilan <= pisen and d.tezgah(f) >= 0   # K-0007: tezgâh mal defterinden
 
 
 def test_mekan_tutarliligi():
