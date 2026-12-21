@@ -187,3 +187,12 @@ Codex onay vermedi; deneyle gösterdiği bulgular Claude tarafından yeniden öl
 
 ## Grok (xAI) oyun testi (21 Aralık 2026)
 Rapor: `raporlar/2026-12-21-grok-oyun.md`. Puanlama Grok'un ücretsiz sınırı kalkınca alınacak.
+
+## K-0026: Kayseri'de Bir Hafta ve katalog (21 Aralık 2026)
+| Konu | Durum |
+|---|---|
+| Yön: oynanabilir hafta ölçüt, 100 yıl iskelet | Tasarımcı onayladı ("yeniden bağla") |
+| Genişleme: meslek, mal, bina, ihtiyaç, eylem katalogda (M9) | Tasarımcı istedi; cırcır testi yeşil, hedef dilim 4 |
+| İhtiyaç katmanları: zenginleşen hane üst katmana harcar (lüks artar) | Uzlaşıldı (tasarımcı ve beş yapay zekâ) |
+| Konut: büyütme, kira, sur içi arsa sınırı, varoş | Uzlaşıldı (tasarımcı, Codex, Fable) |
+| Süreç: yön kararına herkes, uygulamaya tek denetçi (Codex ve Fable sırayla) | Uzlaşıldı (Fable önerdi) |

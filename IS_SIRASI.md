@@ -1,6 +1,6 @@
 # Yapılacak iş sırası
 
-Son güncelleme: 2026-12-21 (K-0015: 1a–1d; K-0016: 1e, 4b ve ekler; K-0024: Codex denetimi düzeltmeleri). Kaynak: `UZLASMALAR.md` ve tartışma tutanakları.
+Son güncelleme: 2026-12-21, K-0026: "Kayseri'de Bir Hafta" ve katalog. Önceki güncellemeler: K-0015 (1a–1d), K-0016 (1e, 4b ve ekler), K-0024 (Codex denetimi düzeltmeleri). Kaynak: `UZLASMALAR.md` ve tartışma tutanakları.
 
 Sıra şu ilkeyle kuruldu:
 1. Önce 100 yılı kıracak olan.
@@ -8,6 +8,28 @@ Sıra şu ilkeyle kuruldu:
 3. Sonra büyük motorlar.
 
 Her adım önce kırmızı testle başlar. Çekirdeğe dokunan her adım bir karar dosyası ister.
+
+## K-0026: "Kayseri'de Bir Hafta" (21 Aralık 2026, tasarımcı onayıyla, yürürlükte)
+
+**Başarı tanımı (Codex):** Oyuncu yedinci gün kendiliğinden şunu diyebilmeli: "Yarın önce Vartan'ı bulmam lazım. Söz verdiği deriyi getirmezse siparişi yetiştiremem."
+
+**Genişleme kuralı (M9):** Yeni meslek, mal, bina ya da ihtiyaç kod dalı değil, katalog kaydıdır.
+
+| # | İş | Ölçüt | Kaynak |
+|---|---|---|---|
+| H0 | **Katalog:** meslek, mal, ihtiyaç katmanı, bina/konut ve eylem `cekirdek/katalog.py` içinde veri. 40 meslek dalı genel mekanizmalara taşınır. Aynı tohum aynı iz | `test_cekirdekte_meslek_dali_yok`, `test_yeni_meslek_kodsuz_eklenir` (seyyar satıcı) | Tasarımcı, K-0026 |
+| H1 | **Metin arayüzü:** durum, konum, bilinen kişiler, katalogdan kullanılabilir eylemler, verilmiş sözler, günlük hesap, her eylemin sonucu ve başarısızlık nedeni. İnsan ve her yapay zekâ aracısız oynar | Beş meslekten biriyle yardımsız 7 gün; para nereden geldi açıklanabilir | Codex, Fable |
+| H2 | **İsteyen bot:** planlayıcı sabit çizelge yerine ihtiyaç → çıkar → ilişki → bilgi → risk sırasıyla karar verir. İhtiyaç katmanları (ekmek, katık, yakacak, barınma, giysi, itibar/lüks) ve uzun hedef. Asgari işletme muhasebesi | `test_ihtiyac_katmanlari_servetle_genisler`, `test_servet_ve_firsat_maliyeti_eylem_dagilimi` | Beşi |
+| H3 | **Söz ve yükümlülük + kişiyi bulmak + ince hukuk:** gündelik sözü, borç, vade, mühlet, kefil; muhtesip, kadı, subaşı yalnız bunların üstünde. Hırsızlık, dara düşen hanenin seçeneği | `test_gundelik_karsilikli_yukumluluk`, `test_kisi_sorulur_cevap_kaynakli_ve_yanilabilir`, `test_emanet_vade_temerrut` | Codex, Fable, Gemini |
+| H4 | **Saraç zinciri:** deri, sipariş, müşteri, sabit gider, hastalıkta yerine bakan | Saraç bir haftayı kârla, zararla ya da borçla bitirir; her sonuç işlemle açıklanır | Codex |
+| H5 | **Hafta testi:** tek mahallede 7 gün, en az 5 türde durumdan doğan karar. İnsan ve en az bir başka yapay zekâ oynar | `test_hafta_testi` | Fable, Codex |
+| H6 | **Kaba 100 yıl iskeleti:** doğum, ölüm, miras, hane kurma ve bölünme, konut (kapasite, kira, büyütme, sur içi arsa sınırı, varoş). Hane bileşimi çeşitli (dul, bekâr, yaşlı, geniş aile) | `test_konut_buyutulur_ve_kira_dogar`; 100 yılda defter ve kimlik kırılmaz | Codex, Fable |
+
+**Ertelenenler:** mudarebe, açılış keseleri, 200 koşuluk kış inceliği, inşaat simülasyonu (konut büyütme dışında), çok oyunculu, görsel. Hepsi H5'ten sonra.
+
+**Katalogla eklenecek örnekler (H0 sonrası, kayıt + gerekiyorsa genel mekanizma):** seyyar satıcı, asker (kale gündeliği), yapı ustası, kasap, oduncu, kervancı, hekim, attar.
+
+## Eski iş sırası (K-0014 … K-0025; geçmiş kayıt olarak durur, yukarıdaki sıra geçerlidir)
 
 | # | İş | Kim önerdi | Ölçüt (test ya da ölçüm) | Dilim |
 |---|---|---|---|---|

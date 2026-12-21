@@ -25,6 +25,19 @@ analizlerinden çıktı (`raporlar/`). Son revizyon: K-0002. Tasarımcının fik
 5. **Anlatım saf işlevdir.** Aktörün gördüğü olaylar ve inançlarından metin üretir, durumu asla değiştirmez.
    Durumda karşılığı olmayan cümle yazılmaz.
 
+## Katalog ve genel mekanizmalar (K-0026)
+
+Çekirdek iki kısımdır:
+- **Katalog (`cekirdek/katalog.py`), *ne*:** meslekler, mallar, ihtiyaç katmanları, binalar ve konutlar, eylemler. Her kayıt kaynak türü taşır.
+- **Genel mekanizmalar, *nasıl*:** piyasa, üretim, emek pazarı, ihtiyaç ve tüketim, konut, yükümlülük, bilgi, planlayıcı. Bunlar meslek adı bilmez, kayıt okur.
+
+Yeni bir şey eklemenin üç yolu var:
+1. **Var olan mekanizmayla anlatılabiliyorsa:** yalnız kayıt. Örnek: seyyar satıcı, sabit yeri olmayan bir satıcıdır.
+2. **Yeni bir davranış gerekiyorsa:** önce o davranışı genel biçimde yazan bir karar gelir. Örnek: konut büyütme.
+3. **Tarihî bir olaysa:** `tarih/` altında veri olarak durur (M8).
+
+Çekirdekte meslek adıyla dal yazılmaz (M9). Bu kural cırcırla, yani sayı yalnız azalacak biçimde ölçülür.
+
 ## Modüller (K-0002 ile güncellendi)
 
 | Modül | Görev |

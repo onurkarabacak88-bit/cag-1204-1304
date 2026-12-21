@@ -34,6 +34,7 @@ Her yapay zekâ ve her insan bu depoda bu kurallarla çalışır.
 | M6 | Anlatım saf işlevdir: durum okur, durum yazmaz. `anlatim/` hiçbir şeyi değiştiremez. | `test_anlatim_saf` (anlatımdan önce ve sonra dünya izi aynı) |
 | M7 | Her motorun klasöründe dört şey bulunur: `KURAL.md` (ne yapar, ne yapmaz), veri tablosu, değişmez testleri, ölçümü (eşikleriyle). | `test_motor_dort_parca` |
 | M8 | Tarih sabittir. Tarihî olaylar `tarih/` altında veridir; hiçbir motor bir tarihî olayı iptal edemez ya da kaydıramaz. | `test_tarih_degismez` (dilim 5'te yazılacak) |
+| M9 | Genişleyebilirlik (K-0026): meslek, mal, bina, ihtiyaç katmanı ve eylem **veri kaydıdır** (`cekirdek/katalog.py`); çekirdekte meslek ya da mal adıyla dal yazılmaz. Yeni bir meslek (seyyar satıcı, asker), mal, bina ya da lüks katmanı çekirdeğe kod dalı olarak değil, katalog kaydı ve gerekiyorsa genel bir mekanizma (motor) olarak eklenir. Meslek adı geçen sabit sayısı yalnız azalabilir (cırcır). | `test_meslek_dali_artmaz` + `test_cekirdekte_meslek_dali_yok` (dilim 4) |
 
 ## C. Oyun gerçekliği: saçmalık yasağı
 
