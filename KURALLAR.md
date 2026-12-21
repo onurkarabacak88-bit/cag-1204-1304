@@ -46,9 +46,10 @@ Her yapay zekâ ve her insan bu depoda bu kurallarla çalışır.
 | G5 | Tek itibar sayısı yok. Görüş, her hanenin inancından hesaplanır. | Kod incelemesi + `test_rep_yok` |
 | G6 | Sohbet oyuncu adına karar vermez, söz veremez, borçlanamaz; her bağlayıcı karar bir seçimdir. Hane talimatı yalnız kendi sınırında uygulanır. | `test_sohbet_karar_vermez` (dilim 4) |
 | G7 | Mağdurun hafızası: bir olayın doğrudan mağduru, faili tanıyabildiyse, failin sonraki teklifine (iş, borç, kefalet, ortaklık) kendi inancına göre cevap verir. Anlatım ve karar aynı inanç kaydından okur. Olayın kendi zarı ana akışı kaydırmaz. | `test_magdur_ikiz_tohum` (iş için; borç ve kefalet dilim 4) |
-| G8 | Her hareketin kimliği ve neden kodu vardır; gün sonu hesabı defterden türetilir; açıklanmayan pul ve mal sıfırdır. Hane, işletme ve kurum kasaları dahil. | `test_her_hareketin_nedeni_var` + `test_gun_sonu_hesabi_defterden` |
+| G8 | Her hareketin kimliği ve neden kodu vardır; gün sonu hesabı defterden türetilir; açıklanmayan pul ve mal sıfırdır. Hane, işletme ve kurum kasaları dahil. Her hareket, ilgili hanenin gördüğü hesapta tam bir kez yer alır; gösterilmeyen hareket sıfırdır (K-0015). | `test_her_hareketin_nedeni_var` + `test_gun_sonu_hesabi_defterden` + `test_gorunum_defter_birebir` (dilim 4) |
 | G9 | Görünen = gerçek: teklif bir nesnedir (kimlik, fiyat, miktar, asgari miktar, son geçerlilik anı). Kabul edilen nesne aynen icra edilir; koşul değişirse teklif düşer ve söylenir; para yetmezse karşılanabilen en büyük miktar satılır. | `test_teklif_nesnesi` |
 | G10 | Mekân tutarlılığı: her niyet ve işçi pazarı `yapabilir_mi`'den geçer; bulunmayan karşı tarafla işlem ve kapalı kapıdan geçiş sıfırdır; kapılar kapanınca dışarıdaki dışarıda kalır. | `test_mekan_tutarliligi` |
+| G11 | Bilgi sınırı: her aktör yalnız kendi görünümünden karar verir. Görünümdeki her bilgi bir kaynak ve bir öğrenme anı taşır; öğrenme anı olayın anından önce olamaz. Söylenti ayrı bir türdür ve yanlış olabilir (K-0015). | `test_bilgi_kaynagi_ve_zamani` + `test_gorunumde_kanalsiz_bilgi_yok` (dilim 3) |
 
 ## D. Dünyanın bütünlüğü
 
@@ -57,8 +58,10 @@ Her yapay zekâ ve her insan bu depoda bu kurallarla çalışır.
 | D1 | Aynı sürüm + tohum + niyet akışı = aynı durum izi. N adım + kaydet + yükle + M adım, N+M kesintisiz koşuyla aynı izi verir; iz zar durumunu kapsar. | `test_kaydet_yukle_ayni_iz` |
 | D2 | Kayıt şeması sürümlüdür; bilinmeyen sürüm reddedilir. Her sürüm artışı bir göç adımı ister; eski kayıt örnekleri (`testler/veri/`) her zaman yüklenebilir. | `test_bilinmeyen_surum_reddedilir` + `test_eski_kayit_goc_eder` |
 | D3 | Yetki: aktör yalnız kendi hanesi ya da işletmesi adına, yalnız katalogdaki eylemlerle niyet verir. Vekâlet ve ortaklık payı dilim 4'te. | `test_yetki_yalniz_kendi_hanesi` |
-| D4 | İşlem bütünlüğü: başarısız işlem yarım para, mal ya da hak aktarımı bırakmaz. | `test_islem_butunlugu` |
+| D4 | İşlem bütünlüğü: başarısız işlem yarım para, mal ya da hak aktarımı bırakmaz. Hiçbir alacak kalanından fazla tahsil edilmez; rehin mahsup edilir, fazlası döner; borç kapanınca güvence serbest kalır (K-0015). | `test_islem_butunlugu` + `test_rehin_mahsup_ve_fazla_iadesi` (dilim 4) |
 | D5 | Kapasite: bir kişi aynı anda iki yerde olamaz; aynı mal iki alıcıya satılamaz; bir fırın pişirdiğinden fazlasını satamaz. Araç kapasitesi dilim 3'te. | `test_kapasite` |
+| D6 | Nedensel zaman sırası: bir olayın ekonomik, fiziksel ya da bilgi sonucu gerçekleşme anından önce kullanılamaz; defter ve mal hareketleri anlarına göre sırayla işlenir; aynı andaki işlemlerin sırası belirli ve açıktır (K-0015, Codex). | `test_defter_zaman_sirasi` + `test_gelecek_gelir_sabahtan_harcanamaz` + `test_ayni_anda_is_ve_uretim_yok` (dilim 3) |
+| D7 | Kişi sürekliliği: kişinin kimliği tekildir ve devredilmez; ölü kişi eylem yapamaz, yeni yükümlülük altına giremez; terekesi tasfiye edilene kadar tereke adına dava sürer (K-0015). | `test_olu_kisi_eylem_yapamaz` (dilim 3) |
 | E1 | Para pompası yok: kredi durumdan türer; dış dünyaya dokunmayan hiçbir kapalı al-sat ya da borç döngüsü toplam serveti artırmaz. Keyfî işlem sayısı sınırı konmaz. | `test_para_pompasi_yok` |
 
 ## E. Ölçüm: hiçbir şey hisle onaylanmaz

@@ -30,7 +30,7 @@ B. İş sırası `IS_SIRASI.md`'de; özeti:
 Uzlaşma dördünde de ortak: senaryo değil kural. Çöküş riski temizlenmeyen borç ve husumet grafiğinde; bu yüzden nakit ve alacak ayrı izlenir, sönme kuralları baştan planlanır. Kış açlığı önce gelir, çünkü 100 yıllık koşuda nüfusun yarısını oluşturan sınıfı kırar (AI Studio).
 
 ## Ölçüt
-- `test_kis_aclik_aile_buyuklugunden_bagimsiz`, `test_hane_emek_arzi_kisi_sayisindan` (beklemede: dilim 3)
+- `test_kis_aclik_calisan_bagimli_orani` (K-0015: Codex'in ölçütü), `test_hane_emek_arzi_kisi_sayisindan` (beklemede: dilim 3)
 - `test_gundelik_karsilikli_yukumluluk`, `test_emanet_vade_temerrut`, `test_karsi_teklif_fiyat_ve_vade`, `test_kefil_onay_ve_rucu` (beklemede: dilim 4)
 - 100 yıl bantları (`esikler.toml`, dilim 9): açık yükümlülük stoğu, kimseden kredi alamayan hane oranı, tahsil oranı, borç yaşı.
 

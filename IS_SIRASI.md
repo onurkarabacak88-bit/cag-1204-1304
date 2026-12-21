@@ -1,6 +1,6 @@
 # Yapılacak iş sırası
 
-Son güncelleme: 2026-12-20 (K-0014). Kaynak: `UZLASMALAR.md` ve tartışma tutanakları.
+Son güncelleme: 2026-12-21 (K-0015: 1a–1d eklendi, 10 genişledi, kış ölçütü değişti). Kaynak: `UZLASMALAR.md` ve tartışma tutanakları.
 
 Sıra şu ilkeyle kuruldu:
 1. Önce 100 yılı kıracak olan.
@@ -12,24 +12,39 @@ Her adım önce kırmızı testle başlar. Çekirdeğe dokunan her adım bir kar
 | # | İş | Kim önerdi | Ölçüt (test ya da ölçüm) | Dilim |
 |---|---|---|---|---|
 | 1 | **Bilgi sınırı anayasaya:** planlayıcı yalnız kendi görünümünden karar verir. S7 sanılıyordu, yazılı değildi | Codex | `KURALLAR.md`'de yeni kural ve onu zorlayan test | — |
+| 1a | **D6 nedensel zaman sırası:** ham alım, üretim ve dış alımlar günün turları içinde, kendi anında işlenir; hareketler anlarına göre sıralı | Codex (K-0015) | `test_defter_zaman_sirasi`, `test_gelecek_gelir_sabahtan_harcanamaz`, `test_ayni_anda_is_ve_uretim_yok` | 3 |
+| 1b | **G11 bilgi sınırı:** her bilgi kaynaklı ve anlı; kapı bilgisi herkese anında düşmez | Dördü (K-0015) | `test_bilgi_kaynagi_ve_zamani`, `test_gorunumde_kanalsiz_bilgi_yok` | 3 |
+| 1c | **Ekmek yaşı ve fire:** artan ekmeğin yarısı her gece silinmez; bayatlama değer düşürür, küf mevsime bağlı | Dördü (K-0015) | `test_ekmek_parti_yasi_ve_fire` | 3 |
+| 1d | **Kişi nesnesi (asgari):** kimlik, doğum anı, çalışabilirlik; D7 | Fable, Gemini, Codex (K-0015) | `test_olu_kisi_eylem_yapamaz` | 3 |
 | 2 | **Kış ölçümü:** aynı tohumlarla 10 yıl, dört kol: mevcut düzen, haneden ikinci kazanç, veresiye, yazdan kışlık ihtiyat. Ölçülenler: kış açlığı, borç, kış başı birikim, reel ücret, servet dağılımı | Fable (üç kol), Codex (dördüncü kol), Claude (kök neden) | Rapor; karar ölçüme göre | 3 |
-| 3 | **Hanenin emek arzı** çalışabilir kişi sayısından türer: karısı ip eğirir, büyük oğlu çıraktır | Claude ölçümü (7 boğaz, tek kazanç) | `test_hane_emek_arzi_kisi_sayisindan`, `test_kis_aclik_aile_buyuklugunden_bagimsiz` | 3 |
+| 3 | **Hanenin emek arzı** çalışabilir kişi sayısından türer: karısı ip eğirir, büyük oğlu çıraktır | Claude ölçümü (7 boğaz, tek kazanç) | `test_hane_emek_arzi_kisi_sayisindan`, `test_kis_aclik_calisan_bagimli_orani` (K-0015: Codex'in ölçütü) | 3 |
 | 4 | **Yükümlülük nesnesi**, ilk örneği **gündelik sözü** (sabah tutma, akşam ödeme). Türler: para, mal, emanet, hizmet. Kalan miktar tutulur. Temerrüt saatten doğar; mazeret ve kusur ayrı. Alacaklı ancak haberle ya da kendi görerek öğrenir | Claude; Fable (tür ayrımı), Codex (hizmet, iki yön, ilk adım), AI Studio (kalan miktar) | `test_gundelik_karsilikli_yukumluluk` | 4 |
 | 5 | **Emanet ve senet** (tasarımcının vakası). Zilyet ile malik ayrı; emanetçi satamaz; emanet onun haczine girmez; vade + 1 saatte temerrüt; üçüncü hane bilmez | Fable, Gemini, Codex | `test_emanet_vade_temerrut` | 4 |
 | 6 | **Tek karşı teklif**, fiyat ve vade üstünde ("8 saatte 40 pul, yarın sabaha 25"). Gündelik, taşıma, toptan; tezgâh ekmeği hariç. Botlar da kullanır | Dördü de; vade Codex'ten | `test_karsi_teklif_fiyat_ve_vade` | 4 |
 | 7 | **Veresiye ve karz; kefil.** Kefil onaysız yazılmaz, ödeyince rücu doğar; aynı alacak iki kez tahsil edilmez. İlk tepkiler: bekle, iste, mühlet, kısmi ödeme, ibra | AI Studio (onay, rücu), Codex (çift tahsil, tepkiler), Fable | `test_kefil_onay_ve_rucu` | 4 |
 | 8 | **Nakit ile alacak ayrı izlenir:** tahsil oranı, borç yaşı, kredi alamayan hane oranı. A→B→C→A zinciri herkesi kâğıt üstünde zengin, gerçekte parasız bırakmasın | Codex, Fable | `esikler.toml` bantları | 4 → 9 |
 | 9 | **Dilim 3b:** ambar ve hasat; köyün mevsimlik arz stoğu (köy artık sınırsız mal kuyusu değil); ihtikârın maliyeti | AI Studio, Codex, Fable | Hasat şoku dışarıdan verilmez, hasattan doğar; `test_sok_sonumlenir_ve_geri_doner` ölçütü yeniden yazılır | 3 |
-| 10 | **İşletme modeli:** ürün ve işçi kararı `tur`'dan değil işletmeden türer; yeni dükkân açma ve devralma; tekel izlenir | AI Studio, 10 yıllık ölçüm | Hamal dükkân açınca işçi alabilir | 4 |
+| 10 | **İşletme muhasebesi ve modeli (en öncelikli ekonomik madde):** hane ve işletme hesabı ayrı; satılan malın maliyeti; satışsız günde de sabit gider (kira, sözleşmeli); kullanıma bağlı aşınma; kaynaklı vergi. Nakit, kâr, servet ayrı ölçülür. Ürün ve işçi kararı işletmeden; planlayıcı etiketten değil getiri ve fırsat maliyetinden seçer (T18). Yük hayvanı canlı: yem, yorgunluk, ölüm (T19). Yeni dükkân ve devralma; batanın dükkânı el değiştirir (AI Studio) | Codex (sıra), Fable, AI Studio, tasarımcı (T18, T19, T22) | `test_isletme_kar_zarar_ve_nakit`, `test_servet_ve_firsat_maliyeti_eylem_dagilimi`, `test_yuk_hayvani_kapasite_ve_yem` | 4 |
 | 11 | **Mudarebe** (emek ve sermaye ortaklığı): sermaye ayrı hesap, garantili getiri yok, zarar sermayedarda. Parasız hamalın yükseliş yolu. Şirket ondan sonra | Fable, Codex, Gemini | Zarar eden girişimde hayalî kâr dağıtılmaz | 4 |
 | 12 | **Açılış keseleri** yeni dengeye. Eksik harcamalar (kira, giysi, vergi) eklenip kış düzelince yapılır | AI Studio (sıra), Fable (ölçüt) | `test_para_stogu_uzun_kosu` | 4 |
 | 13 | **Hukuk:** kadı hükmeder, subaşı icra eder, muhtesip çarşıya bakar; tanıklık. "Zor kullanma", gasp (alacağı aşan haraç) ayrı fiil; yaralanma iş imkânını değiştirir, keseden para silmez | Dördü de; AI Studio (hüküm/icra), Codex (yaralanma) | Görmediği olaya tepki 0 | 5 |
 | 14 | **Sönme:** husumet ve inanç zamanla ve kuşakla söner; ibra, sulh | Fable, Gemini, AI Studio | 100 yılda ağ kilitlenmez | 5 → 8 |
 | 15 | **Ölüm ve miras:** borç terekeden önce ödenir; açık yükümlülükler tasfiye edilir; kısas, diyet, af bir yükümlülük olarak; borç yüzünden kölelik yok (H1'deki "esaret" borca bağlanmaz) | Fable, Gemini | Defter korunumu hane silinince bozulmaz | 8 |
 
+## K-0015'ten diğer maddelere eklenenler
+- **Madde 3 (emek arzı):** aile üyeleri kendi ihtiyacı, emeği ve önceliğiyle aktör olur; "karın 'su gelecek' der" böyle doğar (T17, Codex). Tek mutluluk sayısı yok.
+- **Madde 4 (yükümlülük):** kararlar serbest nakit üzerinden (kese eksi yaklaşan vadeler) verilir (T12). Rutin bağlayıcı seçimde, tehlikede ve süreli fırsatta kesilir (T14: `test_rutin_karar_gerektiginde_durur`).
+- **Madde 6 (pazarlık):** sepet de bir teklif nesnesidir (T2: `test_sepet_teklif_tahsilat_ayni`).
+- **Madde 7 (kefil):** rehin mahsubu, fazlası döner (D4 eki: `test_rehin_mahsup_ve_fazla_iadesi`).
+- **Madde 8 (ölçüm):** nakit, kâr ve servet ayrı; net varlık (nakit + stok + mülk − borç) (AI Studio); görünen hesap = defter (G8 eki: `test_gorunum_defter_birebir`).
+- **Madde 9 (3b):** şok sönümü stok yenilenmesi ve mevsimle (T10, Codex).
+- **Madde 13 (hukuk):** fırsat sinyali kanaldan, ret mümkün, söylenti yanlış olabilir (T20). Başlangıç ilişkileri komşuluk, akrabalık, iş ve sözleşmeden (T5). Topluluk farkı kaynaklı kurum kuralıyla (T16).
+- **Madde 15 (ölüm, miras):** ebeveyn yaşı bant, akrabalık kronolojisi değişmez (T4). Düşme yolları sınıf başına ölçülür, kota yok (T9). Tereke, mülk ve borç tasfiyesi (AI Studio).
+- **Ölçüm bantları:** tekrar oranı (O2; olay kotası yok, T6). Servet büyümesi ve varlık fiyatının getiriye oranı (T8, kural değil).
+
 ## Yan işler (sırayı beklemez)
 - **Tarih doğrulaması:** Hanefi doktrini maddeleri ve Karatay vakfiyesi (Turan 1948) birincil metinden. O zamana kadar `tahmin` ya da `kiyas`.
 - **Kapalı geçen günler özetle geçer:** zindan, esaret ve hastalık oyuncuyu gerçek zamanda kilitlemez (tasarımcının zindan gözlemi).
 - **Narhta ağırlık standardı** (Codex, K-0009).
 - **Katık kararı planlayıcıya** taşınır.
-- **Y4:** her kararı AI Studio denetler. Bundan sonra cevabı alıntıyla soru metnine karşı sınanır (K-0014'te uydurdu).
+- **Y4:** her kararı AI Studio denetler. Metin her zaman yapıştırılır, URL'ye güvenilmez; cevap alıntıyla soru metnine karşı sınanır (K-0014 ve K-0015'te uydurdu).

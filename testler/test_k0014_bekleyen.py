@@ -9,17 +9,6 @@ YUK = pytest.mark.xfail(strict=True, reason="dilim 4: yükümlülük nesnesi (K-
 
 
 @KIS
-def test_kis_aclik_aile_buyuklugunden_bagimsiz():
-    """Claude ölçümü: tek kazanç sahibi yüzünden 7 boğazlı hamal kışın 60 günün 31–47'sinde aç. Emek arzı hanedeki
-    çalışabilir kişiden türeyince büyük ailenin kış açlığı küçük ailenin iki katını aşmaz."""
-    from cekirdek.piyasa import kis_aclik_aile_boyuna_gore
-    d = Dunya(1)
-    d.calistir(730)
-    oran = kis_aclik_aile_boyuna_gore(d)
-    assert oran["buyuk"] <= 2 * oran["kucuk"] + 0.02
-
-
-@KIS
 def test_hane_emek_arzi_kisi_sayisindan():
     """Hanenin günlük iş arayan kişi sayısı çalışabilir üyelerinden türer (sabit tek kişi değil)."""
     d = Dunya(0)

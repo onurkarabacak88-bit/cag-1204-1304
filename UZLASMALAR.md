@@ -94,3 +94,22 @@ Son güncelleme: 2026-12-20 (K-0011 sonrası).
 | Kaçak satış (narh altında gizli satış) | Hukuk motoru gerekir | 5 |
 | Açlığın sonucu (ölüm, göç), katıksızlığın sağlığa etkisi | Nesil ve sağlık motoru | 8 |
 | Veresiye, borç, kira | Sözleşme motoru | 2 (kira), 4 |
+
+## K-0015 (21 Aralık 2026): Fable'ın 81 ölçümü ve tasarımcının 6 gözlemi
+Tutanak: raporlar/2026-12-21-k0015-tartisma.md (22 madde, her birinde dört görüş).
+
+| Konu | Kim | Durum |
+|---|---|---|
+| G8 eki: her hareket görünen hesapta tam bir kez | Dördü | Anayasada; test dilim 4 |
+| G11 bilgi sınırı: kaynaklı ve anlı bilgi | Dördü | Anayasada; test dilim 3 |
+| D4 eki: rehin mahsubu, çifte tahsil yok | Dördü | Anayasada; test dilim 4 |
+| D6 nedensel zaman sırası | Codex; Claude ölçtü (5 günde 7 ihlal) | Anayasada; test dilim 3, iş sırası 1a |
+| D7 kişi sürekliliği | Dördü | Anayasada; test dilim 3 |
+| Varlık fiyatı getiriden türer | Fable önerdi; Codex, AI Studio itiraz | Kural değil, bant |
+| Olay kotası | Dördü karşı | Yok; yalnız tekrar oranı |
+| İşletme muhasebesi en öncelikli ekonomik madde | Dördü; sıra Codex'ten | İş sırası 10 |
+| Usta hamallığı etiketle değil getiriyle seçer | Tasarımcı sordu; Codex uyardı | İş sırası 10 |
+| Kış ölçütü çalışan/bağımlı oranıyla | Codex | K-0014 ölçütünün yerine |
+| Mutluluk puanı yok; aile üyesi kendi ihtiyacı ve emeğiyle aktör | Dördü; Codex geliştirdi | İş sırası 3 |
+| AI Studio'ya metin yapıştırılır, URL'ye güvenilmez | Claude (üçüncü uydurma) | Uygulanıyor |
+
