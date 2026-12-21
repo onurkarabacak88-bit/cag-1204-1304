@@ -109,3 +109,42 @@ Bildiğin: fırında un kıt. Görmediğin: kervan neden gecikti.
 - Zincir testi: kervan gecikmesi tek girdi; beş hayatın defterinde hasat gününde kesişen en az üç borç kaydı görülmeli.
 - İstek testi: botun karar sırasının ilk üç adımı (açlık, vade, komşu) her gün en az bir kez tetiklenmiş olmalı; 7. gün akşamı "yarın ne yapacağım" sorusu boş dönmemeli.
 - Sığlık testi: bir gözlemci oyuncunun ekran kaydından "ne istediğini" 2 cümlede yazabilmeli; yazamıyorsa hafta sığ demektir.
+
+---
+
+# Ek: üç yeni hayat (tasarımcı: başlangıç hayatı sekiz olsun)
+
+Kaynak: kimi.ai, 2026-12-21 ~17:45. Aynen; biçim sadeleştirildi.
+
+**6) Değirmenci**
+- Pzt: Değirmende taş dönüyor, hazne boş. Hasada 20 gün; elde öğütülecek buğday yok, ama kışlık bakım borcu var. İstek: taşın boş dönmemesi.
+- Sal: Fırıncının kuyruğu uzun — okur: tahıl kıt, hasat değerli olacak. Fırıncı ileride öğütme işi getirir ama şimdi değil.
+- Çar: Küçük tüccara gider: "Kervan gelince az buğday al, bana bırak, öğütmeyi indirimli yaparım." Teklif = gelecek senedi. Tüccarın karşılık isteği: köylü avansları tüccar üzerinden dönsün.
+- Per: Kervan gelir; tüccar buğdayı tutar, değirmenciye bırakır. İlk un makul fiyattan fırına gidecek — ama değirmenci tüccarın emrine girmiştir.
+- Cum: Fırıncı gelir: "Unu bugün öğüt, yarına kuyruk dayanmaz." Fırıncıya tam verirse tüccarın payı eksilir. Karar: fırına bir, tüccara bir çuval. İkisi de yarım memnun — ve ikisi de bunu hatırlar.
+- Cmt: Köylüye fısıldar: "Buğdayını tüccardan değil bana getir, öğütme payını azaltırım." Köylü kabul etmez — fırıncı avansıyla bağlı.
+- Paz: Plan: "Hasat günü köylünün buğdayını önce öğütüp fırıncının avansını karşılayacak unu aynı gün yetiştirmek; çünkü fırının kuyruğu dönerse değirmenin taşı döner, taş dönerse kış borcu ödenir." Kişi: fırıncı. Yükümlülük: tüccarın bıraktığı buğday.
+
+**7) Debbağ (deri tabakçısı)**
+- Pzt: Çukurda bekleyen deri yok, kireç ve tabaklama maddesi (madde adı doğrulanmadı) hazır. İstek: kış öncesi ilk parti.
+- Sal: Saraçla konuşur: "Derin nereden gelecek?" Saraç: tüccardan. İkisi de kervanı görmemiş, varsayım üzerine konuşuyor.
+- Çar: Köylüden koyun kesiminin kış işi olduğunu öğrenir. Boşluk korkutur: çukur kuru kalırsa usta işi unutulur.
+- Per: Kervanı kendisi görür; deri var ama az. Saraç önceliği alır; debbağa parça kalmaz. Gerginlik: saracın vadesi, debbağın boş çukuru.
+- Cum: Saraçla pazarlık: "Bu deriyi geç teslim etme, ben işlerim; senin gecikmen benim kışımı yer." İlk ortaklık teklifi.
+- Cmt: Hamala çukuru temizletir, ücreti yarına. Sert davranan ustayı kimse işlemez — itibarın sessiz kuralı.
+- Paz: Plan: "Hasat günü köylüyü değirmenci düşünmeden önce bulup kış koyunu kesimini konuşmak; çünkü deri kışın gelir, tabaklama bir ay sürer ve geç başlarsam saraç vadesine yetişemem." Kişi: köylü. Yükümlülük: saraçla sözleşme.
+
+**8) Dul — ip eğiren, tek yetişkinli hane**
+- Pzt: Elinde iplik, evde çocuk. Gündelik iş pazarına giremez (durum kuralı, tarih iddiası değil). İstek: ipliğin alıcısı.
+- Sal: Hamala ipliğin alıcısını sorar. Yok. Kumaş gelirse iplik değerlenir.
+- Çar: Komşu kadınla (komşu S.) iplik takası: ona yün, ondan ekmek. Mahalle içi emek ağı.
+- Per: Kervan gelir, kumaş az ve pahalı. İpliğini satar ama fiyat kırılır. Satış yapıldı, konum zayıfladı.
+- Cum: Fırıncının porsiyon kuralını söylentiden duyar. Kuyruğa çocuğuyla gider; fırıncı porsiyonu artırır. İyilik doğar — deftere yazılması gerekir.
+- Cmt: İyiliği borç saymaz (kural gereği saymalı mı, tartışılır). Hasat günü fırının önünden geçip selam verirse, bu selam ödeme sayılır. "Yüzün parası: selam."
+- Paz: Plan: "Hasat günü ipliğimi fırıncı kuyruğunun yanında komşu S.'ye pazarlamak; çünkü kuyruk kalabalıkken iplik görülür ve fırıncının iyiliği kuyruğun dilinde anlatılır — iplik değil, anlatı satılır." Kişi: komşu S. Yükümlülük: fırıncıya selam-borç.
+
+**Beş hayat nasıl değişir:** Hamal debbağın çukurunu da bilir. Saracın borcu iki uçlu olur (tüccar avansı + debbağ sözleşmesi). Fırıncının un hattına değirmenci girer; un pazarlığı üç kişilik olur. Tüccar hasat günü unu dağıtan değil yönlendiren olur. Köylü üç yeni talep alır; artık kime hayır diyeceğini seçer.
+
+**Zincir (sekiz hayat):** Kervan gecikmesi → hamal boş, dulun ipliğinin alıcısı yok → fırıncının unu kıt → fiyat çıkar → tüccar fırına un vadesi, saraca avans verir → değirmenci taşı boşa çevirir → saraç tüccara bağlanıp debbağla sözleşir → köylü herkese senet verir → hasat günü tek buğday, tek değirmen taşı, tek fırın kuyruğu üzerinde sekiz plan kesişir. Yeni düğüm: buğday değirmene varmadan fırına gidemez.
+
+**Katalog ve ölçüt:** Yeni alan yok; mal kaydına "durum" (çiğ deri → tabaklanmış deri) eklenmeli. İlişki kaydına "sözleşme" alt türü eklenmeli. Zincir testi: hasatta kesişen borç kaydı üçten dörde çıkar. Plan cümlesinde para geçmeme kuralı üç yeni hayatta da geçerli.

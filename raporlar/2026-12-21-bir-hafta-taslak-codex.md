@@ -203,3 +203,81 @@ Tasarımcı ve bağımsız bir oyuncu, bu örnek haftayı ve başarı cümleleri
 Oyuncunun ekrandaki borç listesini tekrar etmesi yeterli sayılmamalı.
 
 Benim için en güçlü başarı işareti, oyuncunun yedinci gün sonunda oyunu kapatmak istememesidir. Çünkü bugün verdiği bir sözün yarın neye mal olacağını henüz bilmiyordur.
+
+---
+
+# Ek: sekiz başlangıç hayatı (tasarımcı: başlangıç hayatı sekiz olsun)
+
+Kaynak: ChatGPT (Codex), 2026-12-21 17:42. Aynen; tablolar listeye döndü.
+
+Üç yeni hayatın üç ayrı oyun deneyimi getirmesini istiyorum. Değirmenci kapasiteyi, debbağ zamanı, dul hane ise kendi emeğini yönetmek zorunda kalacak. İsimler kurgu, süreler ve ekonomik koşullar tahmindir. Tabaklama sürelerinin 1211 Kayseri'sindeki karşılıkları doğrulanmadı.
+
+### F. Yakub — değirmenci
+Başlangıç: Buğdayı sınırlı, öğütülmeyi bekleyen emanet tahılı var. Yusuf düzenli müşterisi. Uzun isteği: Kendi sermayesiyle tahıl alabilecek duruma gelmek.
+1. Yusuf un ister. Yakub kendi tahılıyla müşterilerin emanet tahılını ayırır.
+2. Öğütme kapasitesi doludur. Peşin ödeme öneren Yusuf'u öne alırsa eski sözünü bozacaktır. Bekletir.
+3. İlyas köyünde satılık buğday olduğunu söyler. Yakub fiyat öğrenmesini ister.
+4. Tahıl alabilecek parası vardır fakat taşıma masrafı yüksektir. Hasan'dan fiyat alır.
+5. Yusuf'un yakacak sıkıntısı un talebini azaltır. Yakub bütün parasını tahıla bağlamaktan vazgeçer.
+6. Yusuf yeniden üretime başlayınca un ister. Yakub bir bölümünü vadeli vermeyi kabul eder.
+7. İlyas'ın getireceği tahıl için ödeme yaklaşır. Yusuf'tan alacağı henüz gelmemiştir.
+
+Planım: "Yarın Yusuf'tan un parasını alıp İlyas'ın getireceği buğdayı karşılamalıyım."
+
+### G. Mihran — debbağ
+Başlangıç: İşlenmekte olan iki farklı deri partisi, az miktarda hazır deri ve sınırlı nakit. Uzun isteği: Satıştan gelecek parayı beklemeden yeni üretime başlayabilmek.
+1. Yeni ham deri almak ister. İşlemdeki malları henüz satılabilir değildir.
+2. Vartan hazır deri sorar. Mevcut partinin bir bölümü Meryem'e söz verilmiştir.
+3. Meryem'den erken ödeme ister. Karşılığında sonraki partiden mal ayırmayı teklif eder.
+4. Ham deri satıcısı başka alıcı bulmuştur. Mihran daha az miktar satın alır.
+5. Önceden işleme alınmış parti hazır olur. Meryem'in payını teslim eder.
+6. Vartan doğrudan alım teklif eder. Mihran kalan hazır derisini ona teklif eder.
+7. Yeni siparişlerin toplamı mevcut üretimini aşar. Vartan'a teslim süresi vererek peşinat kabul eder.
+
+Planım: "Yarın Vartan'ın peşinatıyla ham deri almalıyım, yoksa söz verdiğim tarihe yetişemem."
+
+Buradaki önemli ayrım, üretimin haftadan önce başlamış olmasıdır. Yedi günlük oyun uğruna uzun üretim süreçleri hızlandırılmamalı.
+
+### H. Hatice — dul, ip eğiren hane
+Başlangıç: Tek yetişkin, bakmakla yükümlü iki çocuk, az yün ve küçük bir kese. Uzun isteği: Gelecek haftanın yününü borçlanmadan alabilmek.
+1. İplik üretmek ister. Ev işleri ve çocukların bakımı çalışma süresini sınırlar.
+2. Meryem ipliklerini topluca almak ister. Hatice daha iyi fiyat umarak yarısını satar.
+3. Yünü azalır. İlyas'tan köyden yün getirmesini ister.
+4. Yün henüz gelmemiştir. Hatice komşusunun yününü ücret karşılığında eğirmeyi kabul eder.
+5. Ekmek almak için dışarı çıktığında üretimi durur. Siparişini tamamlayamayacağını fark eder.
+6. Komşusunun çocuklara bakma yardımını kabul eder. Karşılığında onun için bir miktar iplik eğirmeye söz verir.
+7. İlyas yün getirir. Hatice ancak Meryem kalan iplikleri alırsa tamamını satın alabilecektir.
+
+Planım: "Yarın Meryem'e iplikleri götürüp İlyas'ın parasını vermeliyim; sonra komşumun sözünü tamamlayacağım."
+
+Hatice'nin sıkıntısı zorunlu bir kadınlık cezasından doğmamalı. Aynı koşullardaki dul bir baba da bakım ve zaman maliyetini taşımalıdır.
+
+### Mevcut beş hayat nasıl değişir?
+- Hasan: Yakub'un tahıl taşıma işi, İlyas'a verdiği sözle gerçekten yarışır.
+- Vartan: Meryem'den hazır deri almakla Mihran'a sipariş vermek arasında seçim yapabilir.
+- Yusuf: Yakacak bulsa bile un teslimatındaki gecikme üretimini durdurabilir.
+- Meryem: Mihran'dan aldığı deriyle Hatice'nin iplikleri arasında sermaye dağıtır. Vartan doğrudan üreticiye ulaşabilir.
+- İlyas: Odun, tahıl ve yün aynı taşıma kapasitesi için yarışır. Bir müşteriye yetişmek diğerini bekletebilir.
+
+### Tek koşulu değiştir — sekiz hayat
+Her sınamada diğer başlangıç koşulları ve tohum sabit tutulmalı.
+- Hasan'ın kira vadesi uzar → Vadeli gündeliğe razı olma ihtiyacı azalabilir.
+- Vartan'ın hazır derisi artar → Acil kredi ihtiyacı azalır.
+- Yusuf'un yakacağı yeterlidir → Pahalı odun arayışı ortadan kalkar.
+- Meryem eski alacağını tahsil etmiştir → Yeni mal alma imkânı genişler.
+- İlyas'ın koşumu sağlamdır → Onarım talebi doğmaz.
+- Yakub'un boş öğütme kapasitesi vardır → Siparişler arasındaki sıra çatışması kalkar.
+- Mihran'ın partisi henüz hazır değildir → Vartan'a doğrudan teslim gerçekleşemez.
+- Hatice'nin hanesinde çalışabilir ikinci yetişkin vardır → Bakım ve üretim aynı anda yürütülebilir.
+
+### Katalog ve bitti ölçütü ekleri
+- Üretim partisi: Başlangıç zamanı, tamamlanma zamanı, ayrılmış girdiler, kalan emek ve sahibi.
+- Emanet: Mal sahibi ile fiilen elinde bulunduran kişi ayrı tutulur.
+- Bakım: Hanenin bakım ihtiyacı, karşılayan kişi ve harcanan zaman.
+- Kapasite: Üretim, taşıma ve depolama için eşzamanlı kullanım sınırı.
+
+test_bes_hayat → test_sekiz_hayat. Ek testler: test_emanet_satilamaz, test_bekleyen_uretim_erken_satilamaz, test_bakim_emegi_cifte_sayilmaz, test_yerel_deri_saraca_ulasir.
+
+İlk oyuncu testi eşiğini sekiz hayatın altısında kendiliğinden kişisel plan oluşması olarak öneriyorum. Başarısız kalan iki hayat ayrıca incelenmeli.
+
+Özellikle Hatice'yi oyunun tasarım sınavı sayıyorum. Dükkânı, hayvanı ve sermayesi olmayan bir insanın haftası da tüccarınki kadar ilginç olabiliyorsa hayat simülasyonu kurmaya başlamışız demektir.
