@@ -38,6 +38,9 @@ EYLEM_YERI: Dict[str, Optional[set]] = {
     "odun": {"bag"},
     "bekle": None,
     "git": None,
+    # K-0028: hayat eylemleri. Söz ve kabul karşı tarafla aynı yerde olur (eylemin içinde denetlenir).
+    "al": {"carsi"}, "tezgah_ac": {"carsi"}, "topla": {"carsi"}, "onarim_birak": {"carsi"},
+    "ode": None, "talep": None, "kabul": None, "uret": None, "kulak_ver": None,
 }
 
 

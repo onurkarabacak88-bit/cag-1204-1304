@@ -44,13 +44,13 @@ def test_kismi_ifa_kalan_kadar_kapatir():
 def test_emanet_satilamaz():
     """AI Studio + Codex: emanet malda sahip ile elinde bulunduran ayrıdır; bulunduran onu satamaz ya da tüketemez."""
     d = Dunya(0)
-    sahip, emanetci = d.haneler[0], d.haneler[1]
-    parti = d.emanet_birak(sahip=sahip.id, elinde=emanetci.id, mal="ekmek", miktar=1)
+    sahip, emanetci = d.hayat("Vartan"), d.hayat("Hatice")   # açılış ekmeği yok (K-0028); saracın açılış derisi var
+    parti = d.emanet_birak(sahip=sahip.id, elinde=emanetci.id, mal="deri", miktar=1)
     assert parti.sahip == sahip.id and parti.elinde == emanetci.id
-    assert parti.no not in {x.no for x in d.satilabilir_partiler(sahip.id, "ekmek")}
-    assert parti.no not in {x.no for x in d.satilabilir_partiler(emanetci.id, "ekmek")}
+    assert parti.no not in {x.no for x in d.satilabilir_partiler(sahip.id, "deri")}
+    assert parti.no not in {x.no for x in d.satilabilir_partiler(emanetci.id, "deri")}
     d.calistir(1)
-    assert d.mal.partiler[parti.no].miktar == 1, "emanet ekmeği ne sahibi ne bulunduran yer"
+    assert d.mal.partiler[parti.no].miktar == 1, "emanet deri ne sahibinin işine girer ne bulunduran satar"
 
 
 @D4_
@@ -88,7 +88,20 @@ def test_kredi_kanaatten_turur():
                         dayanak="veresiye")
     d.calistir(3)
     assert y.durum == "gecikti"
+    # Fable (denetim): açık borç zaten sınırı düşürür; ölçülen, borç KAPANDIKTAN sonra bozulan sözün izinin kalması
+    d.defter.aktar("koy", a.hesap, y.kalan, "test_bagisi", d.saat.gun, d.saat.saat)   # borçluya para gelir (defterle)
+    d.ode(y, y.kalan)
+    assert y.durum == "kapandi"
     assert d.kredi_siniri(alacakli=b.id, borclu=a.id) < once
+    from cekirdek.parametreler import Parametreler
+    e = Dunya(0, p=Parametreler(kredi_dusus=0))   # bozulan söz cezasız olsaydı sınır geri gelirdi (test boş değil)
+    a2, b2 = e.haneler[0], e.haneler[1]
+    y2 = e.yukumluluk_ac(borclu=a2.id, alacakli=b2.id, edim="pul", miktar=e.defter.bakiye[a2.hesap] + 1000, vade=1,
+                         dayanak="veresiye")
+    e.calistir(3)
+    e.defter.aktar("koy", a2.hesap, y2.kalan, "test_bagisi", e.saat.gun, e.saat.saat)
+    e.ode(y2, y2.kalan)
+    assert e.kredi_siniri(alacakli=b2.id, borclu=a2.id) == once
 
 
 @D4_

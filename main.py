@@ -59,16 +59,16 @@ def hafta_plan(oyun: str, anahtar: str, komutlar: str = Body(..., embed=True)):
 
 
 @app.post("/api/hafta/{oyun}/baslat/oyun")
-def hafta_baslat(oyun: str):
-    if not sunucu.baslat(oyun):
-        raise HTTPException(404, "oyun yok")
+def hafta_baslat(oyun: str, kurucu: str):
+    if not sunucu.baslat(oyun, kurucu):
+        raise HTTPException(403, "oyun yok ya da kurucu anahtarı yanlış")
     return sunucu.durum(oyun)
 
 
 @app.post("/api/hafta/{oyun}/zorla/gun")
-def hafta_zorla(oyun: str):
-    if not sunucu.gunu_zorla(oyun):
-        raise HTTPException(404, "oyun yok")
+def hafta_zorla(oyun: str, kurucu: str):
+    if not sunucu.gunu_zorla(oyun, kurucu):
+        raise HTTPException(403, "oyun yok ya da kurucu anahtarı yanlış")
     return sunucu.durum(oyun)
 
 
@@ -79,7 +79,9 @@ def hafta_metin(oyun: str, anahtar: str, k: str = ""):
         s = sunucu.plan_yolla(oyun, anahtar, k)
         if s is None:
             raise HTTPException(404, "oyun ya da anahtar yok")
-        bas = "Gün işledi.\n\n" if s["gun_isledi"] else "Plan alındı; öbür oyuncular bekleniyor.\n\n"
+        hatali = any(not h.startswith("uyarı") for h in s["hatalar"])
+        bas = ("Plan ALINMADI: hatalı satırları düzeltip yeniden yolla.\n\n" if hatali else
+               "Gün işledi.\n\n" if s["gun_isledi"] else "Plan alındı; öbür oyuncular bekleniyor.\n\n")
         return ("\n".join(s["hatalar"]) + "\n\n" if s["hatalar"] else "") + bas + s["ekran"]
     e = sunucu.ekran(oyun, anahtar)
     if e is None:

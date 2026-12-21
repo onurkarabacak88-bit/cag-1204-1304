@@ -139,3 +139,44 @@ Sonrasında 4 tohumla 30 günde sekiz hayatın sekizi de geçiniyor. Hatice sın
 - Haftalık oyun için yeterli, 100 yıl için değil. Açık bulgu: uzun koşu ayarı (dış talep, tüccarın pazarı) sıradaki ekonomi işi.
 
 **Prototipten taşınmayanlar (sıradaki adım):** kefillik, pazarlık, bulunan kese ve şahitlik, misafir ağırlama.
+
+## Denetim (Fable, d648eab) ve cevaplar
+
+Tam metin: `raporlar/2026-12-21-k0028-fable-denetim.md`. Hüküm: "Açılış ekmek çöküşü, rızasız sözler ve sahte-yeşil kredi testi düzelmeden 'oynanır' diye onaylanamaz; insan deneyi başlatılmamalı."
+
+**1. Açılış ekmek çöküşü** (2. gün 40 haneden 31'i aç; K-0028 öncesinde de vardı). Kabul.
+- Herkes 4 açılış ekmeğiyle başlıyordu. 1. gün kimse almıyor, fırın 2. gün pişirmiyordu.
+- `acilis_ekmek` 4'ten 0'a indi. Şimdi ilk hafta günde 0–2 hane aç (tohum 1211 ve 0).
+- Karardaki "aç kaldığı gün 1" cümlesi yalnız Hatice içindi ve yanıltıcıydı. Düzeltildi.
+
+**2. Rızasız söz ve satış (G6).** Kabul.
+- Sipariş ve onarım artık **öneridir**. Karşı taraf aynı yerde `kabul` ederse doğar; bot girdisi yoksa siparişi, girdisi varsa onarımı kabul eder.
+- Tüccar artık üreticinin gizli stoğunu okumuyor. Satıcı olduğunu bildiği (gördüğü), bugün tezgâhı boş olan üreticiye öneri yapıyor.
+- Katalog hanesinin ipini dokumacı yalnız o hane tezgâh açtıysa, onun fiyatından alabiliyor. Eski ev emeği hanelerinin davranışı (K-0022) değişmedi.
+
+**3. Sahte yeşil kredi testi.** Kabul.
+- Test artık borç kapandıktan sonra ölçüyor.
+- Ayrıca `kredi_dusus=0` ile aynı senaryoda sınırın eski değerine döndüğünü de doğruluyor; böylece testin boş olmadığı görülüyor.
+
+**Küçükler:**
+- Düzeltilenler:
+  - İz (D1) artık alt zarları, emaneti, üretimi, aleti ve önerileri kapsıyor (`_hayat_ozeti`).
+  - `öde` ve `iste` yalnız kendi açık sözünde çalışıyor; başkasının söz numarası kabul edilmiyor.
+  - Ekranda paranın nereden geldiği neden koduna göre gösteriliyor (G8).
+  - Açlığın nedeni yazılıyor; çevrilmemiş kayıtlar çevrildi.
+  - Yıl ekrana dinamik yazılıyor.
+  - Plan içindeki `yardım` planı bozmuyor.
+  - `baslat` ve `zorla` kurucu anahtarı istiyor.
+  - Hatalı plan "ALINMADI" diye dönüyor.
+- **Kalanlar:**
+  - "kendi_tarlasi" ekmeği **geçicidir, hasat motoruna kadar**. Kıtlık çarpanı ona uygulanmıyor; köylü bu yüzden hiç aç kalmıyor ve H1'i çarpıtıyor. Bu bir açık bulgu.
+  - `ekmek al` sonucunun kaydı (dunya.py cırcırı).
+  - Haftalık ekmek stoklama.
+  - M9 kokuları: mal adlı fiyat sözlüğü, `egirme`.
+
+**10 yıllık gerileme.** Kabul. Fable haklı:
+- Ayarı 30 günlük koşuya göre yaptım; CLAUDE.md bunu yasaklıyor.
+- `koy_alet_binde` için üç değer deneyip birini seçtim; bu O1'in yasakladığı elle ayar.
+- Bu ayar **geçici** sayılır.
+- `/hafta` bir deney olarak yayında. Ekonominin eşdeğer olduğu iddia edilmiyor.
+- Uzun koşu ayarı 200 koşu ve O1 ile yapılacak.

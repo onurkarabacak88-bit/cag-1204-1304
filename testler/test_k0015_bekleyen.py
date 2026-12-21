@@ -210,7 +210,8 @@ def test_kuf_esigindeki_ekmek_sofraya_giremez():
     d = Dunya(0)
     h = d.haneler[0]
     kuf = d.ekmek_kuf_gun()
-    d.mal.uret({h.hesap: 1000}, "ekmek", 3, "deneme", 0, d.p.firin_saati)
+    # K-0028: açılış ekmeği 0; eşiğe varacak parti için evin her günkü ihtiyacından fazlası üretilir
+    d.mal.uret({h.hesap: 1000}, "ekmek", d.ihtiyac(h) * (kuf + 1) + 3, "deneme", 0, d.p.firin_saati)
     for hh in d.haneler:
         d.niyet_ver(kuf, hh.id, [])
     d.calistir(kuf + 1)

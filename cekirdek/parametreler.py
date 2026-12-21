@@ -103,7 +103,8 @@ TANIM: Tuple[Param, ...] = (
     _p("nufus", "ev_emegi_stok", 5, "adet", 1, 100, "tasarim", "evde satılmamış bu kadar ip varken yenisi eğrilmez"),
     _p("fiyat", "yun_fiyat", 15, "pul", 1, 300, "tahmin",
        "bir günlük eğirmeye yetecek yünün köydeki fiyatı; ev emeğinin getirisi ip ile yün arasındaki fark (Fable; doğrulanmadı)"),
-    _p("nufus", "acilis_ekmek", 4, "adet", 0, 40, "tasarim", "her hanenin açılış ekmek stoğu"),
+    _p("nufus", "acilis_ekmek", 0, "adet", 0, 40, "tasarim",
+       "her hanenin açılış ekmek stoğu (K-0028, Fable: 4 iken 1. gün kimse almıyor, fırın 2. gün pişirmiyor, 31 hane aç)"),
     # ── tüketim ──
     _p("tuketim", "kisi_basi_ekmek_binde", 1120, "binde", 500, 3000, "kiyas", "kişi başı günlük somun ihtiyacı (binde somun)",
        "kaynaklar/parametre-dayanaklari.md: kisi_basi_ekmek (P&Ş 2014: yılda 172 kg buğday)"),

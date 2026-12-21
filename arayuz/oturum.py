@@ -35,6 +35,7 @@ YARDIM = """Komutlar (her satır ya da ';' ile ayrılan her komut, günün sıra
   topla                                      (tüccar) tezgâhlardan mal topla, üreticiye avans ver
   onarıma bırak                              yıpranmış aletini ustaya emanet bırak
   kulak ver                                  çevrende konuşulanı dinle
+  kabul <öneri no>                           sana yapılan sipariş ya da onarım önerisini kabul et
   bekle                                      bu turu boş geç
   rutin                                      kalan turları hanenin olağan düzeniyle doldur (botun planlayıcısı)"""
 
@@ -78,7 +79,8 @@ class Oturum:
         uyeler = d.yasayan_uyeler(h)
         yetiskin = sum(1 for k in uyeler if k.yas(an, ys) >= d.p.yetiskin_yasi)
         sat = []
-        sat.append(f"══ Kayseri · {d.saat.gun + 1}. gün · {AYLAR[d.ay()]} 1211 · {self._ad(h.id)} ══")
+        yil = 1211 + (d.p.baslangic_ayi - 1 + d.saat.gun // 30) // 12
+        sat.append(f"══ Kayseri · {d.saat.gun + 1}. gün · {AYLAR[d.ay()]} {yil} · {self._ad(h.id)} ══")
         sat.append(f"Hane: {len(uyeler)} kişi ({yetiskin} yetişkin, {len(uyeler) - yetiskin} çocuk) · "
                    f"Kese: {pul_metni(g['kese'])} · Evde ekmek: {g['ekmek']} (günde {d.ihtiyac(h)} gerek) · Katık: {g['katik']}")
         if g.get("meslek"):
@@ -103,6 +105,10 @@ class Oturum:
                 yon = f"borcun: {ne} → {self._ad(y['karsi'])}" if y["ben_borclu"] else f"alacağın: {ne} ← {self._ad(y['karsi'])}"
                 durum = " — VADESİ GEÇTİ" if y["durum"] == "gecikti" else ""
                 sat.append(f"  #{y['no']} {yon} ({y['dayanak']}), vade: {y['vade'] + 1}. gün akşamı{durum}")
+        for o in g.get("oneriler", []):
+            ne = (f"sipariş: 1 {_mal(o['mal'])}, {o['avans']} pul peşin, kalan {o['bakiye']} pul teslimde"
+                  if o["tur"] == "siparis" else f"onarım: {_mal(o['mal'])} sende emanet kalsın, onar")
+            sat.append(f"Öneri #{o['no']} ({self._ad(o['veren'])}): {ne} — kabul için: kabul {o['no']} (aynı yerde olmalısınız)")
         dun = self._dun()
         if dun:
             sat.append("Dün:")
@@ -124,13 +130,18 @@ class Oturum:
             if k["gun"] != gun or k["hane"] != self.hane or k["e"] in ("kulak_ver",) and k["sonuc"] != "duydu":
                 continue
             cik.append(self._kayit_metni(k))
-        gelen = sum(x.pul for x in d.defter.hareketler if x.gun == gun and x.hedef == self.h.hesap)
-        giden = sum(x.pul for x in d.defter.hareketler if x.gun == gun and x.kaynak == self.h.hesap)
-        if gelen or giden:
-            cik.append(f"kesene {pul_metni(gelen)} girdi, {pul_metni(giden)} çıktı")
+        hesap: Dict[str, int] = {}   # G8: her para hareketi görünen hesapta (neden koduna göre)
+        for x in d.defter.hareketler:
+            if x.gun == gun and self.h.hesap in (x.kaynak, x.hedef):
+                hesap[x.tur] = hesap.get(x.tur, 0) + (x.pul if x.hedef == self.h.hesap else -x.pul)
+        if hesap:
+            cik.append("kese: " + ", ".join(f"{k.replace('_', ' ')} {'+' if v >= 0 else '−'}{pul_metni(abs(v))}"
+                                            for k, v in hesap.items()))
         ac = [o for o in d.saat.gunluk if o.gun == gun and o.tur == "aclik" and o.aktor == self.hane]
         if ac:
-            cik.append(f"akşam sofrada {ac[0].veri.get('eksik')} ekmek eksik kaldı: hane aç yattı")
+            neden = ("fırında ekmek vardı ve paran yetiyordu" if ac[0].veri.get("haksiz")
+                     else "çarşıda ekmek bulamadın ya da paran yetmedi")
+            cik.append(f"akşam sofrada {ac[0].veri.get('eksik')} ekmek eksik kaldı, hane aç yattı ({neden})")
         return [c for c in cik if c]
 
     def _kayit_metni(self, k: dict) -> str:
@@ -154,6 +165,12 @@ class Oturum:
             ("uret", "yerinde_degil"): "işyerinde değildin, üretemedin",
             ("ode", "odedi"): f"söz #{k.get('y')} için ödedin, kalan {k.get('kalan')}",
             ("ode", "teslim_etti"): f"emanet aleti sahibine teslim ettin (#{k.get('y')})",
+            ("ode", "olmadi"): f"ödeyemedin ({k.get('neden', '')})",
+            ("talep", "olmadi"): f"isteyemedin ({k.get('neden', '')})",
+            ("kabul", "etti"): f"öneriyi kabul ettin ({k.get('tur')}, {kim('muhatap')})",
+            ("kabul", "bulamadi"): f"öneriyi kabul edemedin: {kim('muhatap')} orada değildi",
+            ("kabul", "olmadi"): f"öneri kabul edilemedi ({k.get('neden', '')})",
+            ("oneri", "yapti"): f"öneri yaptın: {k.get('tur')} → {kim('muhatap')} (#{k.get('no')})",
             ("ode", "bulamadi"): f"ödemek istedin ama alacaklın ({kim('muhatap')}) orada değildi",
             ("talep", "istedi"): f"alacağını istedin (borçlu: {kim('muhatap')})",
             ("talep", "bulamadi"): f"borçlunu bulamadın ({kim('muhatap')})",
@@ -273,13 +290,21 @@ class Oturum:
             no = next((int(x.strip("#")) for x in k[1:] if x.strip("#").isdigit()), None)
             if no is None:
                 return None, "hangi söz? (ör. öde 7)"
-            y = next((y for y in self.d.yukumlulukler if y.no == no), None)
+            y = next((y for y in self.d.acik_yukumlulukler(self.hane) if y.no == no), None)   # yalnız kendi sözlerin
             if y is None:
-                return None, f"#{no} diye bir söz yok"
+                return None, f"#{no} diye açık bir sözün yok"
+            if (bas == "ode") != (y.borclu == self.hane):
+                return None, f"#{no} için {'borçlu değilsin' if bas == 'ode' else 'alacaklı değilsin'}"
             if bas == "ode":
                 miktar = next((int(x) for x in k[2:] if x.isdigit()), None)
                 return {"e": "ode", "y": no, "muhatap": y.karsi_taraf(self.hane), **({"miktar": miktar} if miktar else {})}, ""
             return {"e": "talep", "y": no, "muhatap": y.karsi_taraf(self.hane)}, ""
+        if bas == "kabul":
+            no = next((int(x.strip("#")) for x in k[1:] if x.strip("#").isdigit()), None)
+            o = next((o for o in self.d.oneriler if o["no"] == no and o["alan"] == self.hane), None)
+            if o is None:
+                return None, "hangi öneri? (ekranda 'Öneri #' ile görünür)"
+            return {"e": "kabul", "oneri": no, "muhatap": o["veren"]}, ""
         if bas == "topla":
             return {"e": "topla"}, ""
         if bas.startswith("onarim"):
@@ -287,7 +312,7 @@ class Oturum:
         if k[:2] == ["kulak", "ver"]:
             return {"e": "kulak_ver"}, ""
         if bas in ("yardim", "?"):
-            return None, YARDIM
+            return None, ""   # plan içindeki yardım isteği planı bozmaz; yardım ayrıca istenir
         return None, "bilinmeyen komut (yardım için: yardım)"
 
     @staticmethod

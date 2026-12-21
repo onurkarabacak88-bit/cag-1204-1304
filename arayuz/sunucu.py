@@ -29,9 +29,10 @@ def oyun_kur(tohum: int) -> dict:
         d = Dunya(tohum)
         oyun = secrets.token_hex(4)
         anahtarlar = {secrets.token_hex(6): ad for ad in d.hayat_haneleri}
-        OYUNLAR[oyun] = {"d": d, "anahtar": anahtarlar, "katilan": set(), "hazir": set(), "sira": len(OYUNLAR),
+        kurucu = secrets.token_hex(6)
+        OYUNLAR[oyun] = {"d": d, "anahtar": anahtarlar, "kurucu": kurucu, "katilan": set(), "hazir": set(), "sira": len(OYUNLAR),
                          "tohum": tohum, "basladi": False}
-        return {"oyun": oyun, "tohum": tohum, "hayatlar": {ad: a for a, ad in anahtarlar.items()}}
+        return {"oyun": oyun, "tohum": tohum, "kurucu": kurucu, "hayatlar": {ad: a for a, ad in anahtarlar.items()}}
 
 
 def _bul(oyun: str, anahtar: str):
@@ -97,11 +98,11 @@ def plan_yolla(oyun: str, anahtar: str, metin: str) -> Optional[dict]:
         return {"hatalar": hatalar, "gun_isledi": isledi, "ekran": ot.ekran()}
 
 
-def baslat(oyun: str) -> bool:
-    """Oyunu kuran, bekleyen hayatları botlara bırakıp oyunu başlatır; hazırsa ilk gün işler."""
+def baslat(oyun: str, kurucu: str) -> bool:
+    """Oyunu kuran (kurucu anahtarıyla), bekleyen hayatları botlara bırakıp oyunu başlatır; hazırsa ilk gün işler."""
     with KILIT:
         o = OYUNLAR.get(oyun)
-        if o is None:
+        if o is None or kurucu != o["kurucu"]:
             return False
         o["basladi"] = True
         if o["katilan"] and o["katilan"] <= o["hazir"]:
@@ -110,11 +111,11 @@ def baslat(oyun: str) -> bool:
         return True
 
 
-def gunu_zorla(oyun: str) -> bool:
-    """Plan yollamayanları beklemeden gün işler; onların hanesini o gün kendi talimatları (bot) yürütür."""
+def gunu_zorla(oyun: str, kurucu: str) -> bool:
+    """Plan yollamayanları beklemeden gün işler (yalnız kurucu); onların hanesini o gün kendi talimatları yürütür."""
     with KILIT:
         o = OYUNLAR.get(oyun)
-        if o is None:
+        if o is None or kurucu != o["kurucu"]:
             return False
         o["basladi"] = True
         o["d"].calistir(1)

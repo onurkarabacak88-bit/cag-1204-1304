@@ -27,7 +27,7 @@ from .hayat import HayatMixin
 from .katalog import Katalog
 
 EYLEMLER = {"git", "is_ara", "isci_al", "ekmek_al", "firin_isle", "cebe_el", "odun", "bekle",
-            "ode", "talep", "uret", "tezgah_ac", "al", "topla", "onarim_birak", "kulak_ver"}   # ikinci satır: K-0028
+            "ode", "talep", "uret", "tezgah_ac", "al", "topla", "onarim_birak", "kulak_ver", "kabul"}   # K-0028
 
 
 @dataclass
@@ -139,7 +139,7 @@ class Dunya(BilgiMixin, HayatMixin):
     # G11 (K-0024, Fable 2.3): görünümün her alanı ya aktörün KENDİ durumudur, ya herkesin bildiği KAMUSAL düzendir,
     # ya da kaynaklı bir bilgiden gelir. Yeni alan eklenirken bu sınıflardan birine yazılır.
     GORUNUM_KENDI = ("tur", "isyeri", "firin", "isci_alir", "odun_dolu", "kese", "ekmek", "katik", "konum",
-                     "yukumlulukler", "meslek", "stok", "uretimde", "emanet_bende", "emanet_onda")   # ikinci satır: K-0028
+                     "yukumlulukler", "meslek", "stok", "uretimde", "emanet_bende", "emanet_onda", "oneriler")   # ikinci satır: K-0028
     GORUNUM_KAMUSAL = ("saatler", "acik", "gun")
     GORUNUM_BILGI = ("bildikleri", "kapilar_kapali")
 
@@ -559,11 +559,11 @@ class Dunya(BilgiMixin, HayatMixin):
                 satici = next((x for x in self.akis("uretim").karistir(list(self.haneler))
                                if x.tur not in ("zanaat", "zengin")
                                and (self.bilir(h.id, "ip_egirir", x.id) or self.bilir(h.id, "satar", f"ham:{x.id}"))
-                               and self.serbest_partiler(x.id, "ham")   # K-0028: söz verilen ip satılmaz
+                               and self.serbest_partiler(x.id, "ham") and self._ip_satar_mi(x)   # K-0028: söz ve rıza
                                and YERLER[konum(self.mekan, x.id)] == YERLER[konum(self.mekan, h.id)]), None)
                 if satici is not None:
                     satis(self.defter, self.mal, satici.hesap, h.hesap, self.serbest_partiler(satici.id, "ham")[0].no,
-                          1, p.ham_fiyat, g, an, "ip_satisi")
+                          1, self._ip_fiyati(satici), g, an, "ip_satisi")
                 elif self.koy_yolu_acik() and self.defter.aktar(h.hesap, KOY, p.ham_fiyat, "ham_alim", g, an):
                     self.mal.uret({h.hesap: BINDE}, "ham", 1, "ham_alim", g, an)
             elif is_adi == "isleme":
@@ -1092,7 +1092,7 @@ class Dunya(BilgiMixin, HayatMixin):
             "mal": sorted((p.mal, p.miktar, sorted(p.sahipler.items())) for p in self.mal.partiler.values() if p.miktar),
             "fiyat": [(m, h.id, d["fiyat_binde"]) for m in ("ekmek", "un", "katik") for h, d in self._saticilar(m)],
             "narh": sorted(self.narh.items()),
-            "yukumluluk": [(y.no, y.borclu, y.alacakli, y.edim, y.kalan, y.durum) for y in self.yukumlulukler],   # K-0028
+            **self._hayat_ozeti(),   # K-0028 (Fable D1): alt zarlar ve hayat durumu da izde
         }
 
     def ozet_izi(self) -> str:

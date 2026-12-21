@@ -17,7 +17,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Dict, List, Optional
 
 from .katalog import Katalog, Meslek
-from .mekan import konum
+from .mekan import EYLEM_YERI, konum, yapabilir_mi
 from .parametreler import BINDE, GUN_SAAT
 from .ticaret import satis
 
@@ -80,6 +80,8 @@ class HayatMixin:
         self._disarida: Dict[int, int] = {}
         self._aciklar: List[Yukumluluk] = []                 # açık sözler (hız: kapananlar taranmaz)
         self._kanaat: Dict[tuple, List[int]] = {}           # (bilen, borçlu) → [tuttu, bozdu]; bilgilerden türer
+        self.oneriler: List[dict] = []                       # kabul bekleyen sipariş ve onarım önerileri (G6)
+        self.oneri_sayac = 0
 
     def katalog_kaydi(self) -> dict:
         return self.katalog.kaydet()
@@ -310,6 +312,7 @@ class HayatMixin:
             "emanet_onda": [(n, e) for n, e in self.emanetler.items() if n in self.mal.partiler
                             and self.mal.partiler[n].sahipler == {h.hesap: BINDE}],
             "gun": self.saat.gun,
+            "oneriler": [dict(o) for o in self.oneriler if o["alan"] == h.id],   # bana gelen öneriler (kendi durumu)
         }
 
     def _gunluk_kapasite(self, h, m) -> int:
@@ -335,6 +338,7 @@ class HayatMixin:
     def _hayat_sabah(self, g: int) -> None:
         p, an = self.p, self.p.gun_basi
         self._disarida = {}
+        self.oneriler = [o for o in self.oneriler if o["gun"] >= g - 1]   # öneri bir gün açık kalır
         self._vade_denetle(g)
         self._uretimleri_bitir(g, an)
         for h in self.haneler:
@@ -412,6 +416,10 @@ class HayatMixin:
         tur_saat = max(1, (p.sofra_saati - p.gun_basi) // max(1, len(self.tur_saatleri())))
         if e not in ("uret",):
             self._disarida[h.id] = self._disarida.get(h.id, 0) + tur_saat
+        if EYLEM_YERI.get(e):
+            ok, neden = yapabilir_mi(self.mekan, h.id, e, an)   # yer ve açık saat (G10)
+            if not ok:
+                return self._kayit(h, e, "olmadi", neden=neden)
         if e == "ode":
             y = self._yuk(n.get("y"))
             if y is None or y.borclu != h.id:
@@ -456,6 +464,8 @@ class HayatMixin:
             self._onarim_birak(h, n.get("muhatap"))
         elif e == "kulak_ver":
             self._kulak_ver(h)
+        elif e == "kabul":
+            self._kabul_et(h, n.get("oneri"))
 
     def _yuk(self, no) -> Optional[Yukumluluk]:
         return next((y for y in self._aciklar if y.no == no), None)
@@ -547,19 +557,18 @@ class HayatMixin:
                                    self.saat.gun, self.saat.saat, f"{mal}_toplama"):
                     self._tezgah_sayac(sid, q)
                     self._kayit(h, "topla", "aldi", mal=mal, adet=q, satici=sid)
-        for o in self.haneler:   # avans: yanındaki üretici, toplanan malı üretir ama girdisi yok
+        for o in self.haneler:   # sipariş önerisi: malını sattığını bildiği, bugün tezgâhı boş üreticiye (G11)
             om = self.katalog_meslegi(o)
             if (om is None or o.id == h.id or om.cikti not in m.toplar or om.girdi is None
-                    or konum(self.mekan, o.id) != burasi or self.satilabilir(o.id, om.girdi) >= self._sayi(om.girdi_birim)
-                    or any(y.alacakli == h.id and y.borclu == o.id for y in self.acik_yukumlulukler(o.id))):
+                    or konum(self.mekan, o.id) != burasi or not self.bilir(h.id, "satar", f"{om.cikti}:{o.id}")
+                    or (o.id in self.teklifler and self.serbest_partiler(o.id, om.cikti))
+                    or any(y.alacakli == h.id and y.borclu == o.id for y in self.acik_yukumlulukler(h.id))):
                 continue
-            avans = self._mal_fiyati(om.cikti) * self.p.avans_binde // BINDE
-            vade = self._sayi(om.sure) + self.p.veresiye_gun
-            if avans and self.defter.bakiye[h.hesap] - ayrilan >= avans and self.defter.aktar(
-                    h.hesap, o.hesap, avans, "avans", self.saat.gun, self.saat.saat, f"{h.ad} → {o.ad}"):
-                y = self.yukumluluk_ac(o.id, h.id, om.cikti, 1, vade, "siparis")
-                self.yukumluluk_ac(h.id, o.id, "pul", self._mal_fiyati(om.cikti) - avans, vade, "siparis_bakiyesi")
-                self._kayit(h, "topla", "avans_verdi", muhatap=o.id, y=y.no, avans=avans)
+            fiyat = self._mal_fiyati(om.cikti)
+            avans = fiyat * self.p.avans_binde // BINDE
+            if avans and self.defter.bakiye[h.hesap] - ayrilan >= avans:
+                self._oner("siparis", h, o, mal=om.cikti, avans=avans, bakiye=fiyat - avans,
+                           vade=self._sayi(om.sure) + self.p.veresiye_gun)
 
     def _onarim_birak(self, h, muhatap) -> None:
         m = self.katalog_meslegi(h)
@@ -570,13 +579,7 @@ class HayatMixin:
                      and (muhatap is None or o.id == muhatap)), None)
         if usta is None:
             return self._kayit(h, "onarim_birak", "bulamadi", muhatap=muhatap)
-        parti = self.emanet_birak(h.id, usta.id, m.alet + "_yipranmis", 1)
-        if parti is None:
-            return
-        um = self.katalog_meslegi(usta)
-        self.yukumluluk_ac(usta.id, h.id, m.alet, 1, self._sayi(um.sure) + 1, "onarim")
-        self.yukumluluk_ac(h.id, usta.id, "pul", self._sayi(um.hizmet_ucret), self._sayi(um.sure) + self.p.veresiye_gun, "onarim_ucreti")
-        self._onarim_bekleyen[usta.id] = self._onarim_bekleyen.get(usta.id, []) + [parti.no]
+        self._oner("onarim", h, usta, mal=m.alet + "_yipranmis")
 
     def _onarim_baslat(self, h) -> bool:
         """Usta emanetteki aleti kendi girdisiyle onarır: girdi kilitlenir, alet süre sonunda sağlam döner."""
@@ -693,6 +696,49 @@ class HayatMixin:
             if self.mal.donustur(girdi, m.cikti, adet, "egirme", g, an) is not None:
                 self._kayit(h, "egirme", "yapti", adet=adet, saat=saat)
 
+    # ── rıza: katalog hanesi malını kendi tezgâhıyla satar (Fable, K-0028 denetimi: G6) ──
+    def _ip_satar_mi(self, x) -> bool:
+        if self.katalog_meslegi(x) is None:
+            return True   # eski ev emeği: bot ipini dokumacıya olağan fiyattan satar (K-0022)
+        t = self.teklifler.get(x.id)
+        return t is not None and t.mal == "ham"
+
+    def _ip_fiyati(self, x) -> int:
+        t = self.teklifler.get(x.id)
+        return t.fiyat if self.katalog_meslegi(x) is not None and t is not None else self.p.ham_fiyat
+
+    # ── öneri: sipariş ve onarım karşı tarafın kabulüyle doğar (G6) ──
+    def _oner(self, tur: str, veren, alan, **v) -> None:
+        if any(o["veren"] == veren.id and o["alan"] == alan.id and o["tur"] == tur for o in self.oneriler):
+            return
+        self.oneri_sayac += 1
+        self.oneriler.append(dict(no=self.oneri_sayac, tur=tur, veren=veren.id, alan=alan.id, gun=self.saat.gun, **v))
+        self._kayit(veren, "oneri", "yapti", tur=tur, muhatap=alan.id, no=self.oneri_sayac)
+
+    def _kabul_et(self, h, no) -> None:
+        o = next((x for x in self.oneriler if x["no"] == no and x["alan"] == h.id), None)
+        if o is None:
+            return self._kayit(h, "kabul", "olmadi", neden="böyle bir öneri yok")
+        veren = self.haneler[o["veren"]]
+        if konum(self.mekan, veren.id) != konum(self.mekan, h.id):
+            return self._kayit(h, "kabul", "bulamadi", muhatap=veren.id)
+        self.oneriler.remove(o)
+        g, s = self.saat.gun, self.saat.saat
+        if o["tur"] == "siparis":
+            if not self.defter.aktar(veren.hesap, h.hesap, o["avans"], "avans", g, s, f"{veren.ad} → {h.ad}"):
+                return self._kayit(h, "kabul", "olmadi", neden="avans ödenemedi")
+            self.yukumluluk_ac(h.id, veren.id, o["mal"], 1, o["vade"], "siparis")
+            self.yukumluluk_ac(veren.id, h.id, "pul", o["bakiye"], o["vade"], "siparis_bakiyesi")
+        else:   # onarım: alet ustaya emanet geçer, usta onarıp döndürmeyi, sahibi ücreti üstlenir
+            parti = self.emanet_birak(veren.id, h.id, o["mal"], 1)
+            if parti is None:
+                return self._kayit(h, "kabul", "olmadi", neden="alet yok")
+            m = self.katalog_meslegi(h)
+            self.yukumluluk_ac(h.id, veren.id, m.hizmet, 1, self._sayi(m.sure) + 1, "onarim")
+            self.yukumluluk_ac(veren.id, h.id, "pul", self._sayi(m.hizmet_ucret), self._sayi(m.sure) + self.p.veresiye_gun, "onarim_ucreti")
+            self._onarim_bekleyen[h.id] = self._onarim_bekleyen.get(h.id, []) + [parti.no]
+        self._kayit(h, "kabul", "etti", tur=o["tur"], muhatap=veren.id)
+
     # ── planlayıcı eki: isteyen bot (yalnız görünümden, S7) ──
     @staticmethod
     def hayat_plani(plan: List[dict], gorunum: dict) -> List[dict]:
@@ -711,6 +757,10 @@ class HayatMixin:
                 adimlar.append({"e": "talep", "y": y["no"], "muhatap": y["karsi"]})
         m = gorunum.get("meslek")
         stok = gorunum.get("stok", {})
+        for o in gorunum.get("oneriler", []):   # bot, girdisi yoksa siparişi; girdisi varsa onarımı kabul eder
+            if m is not None and ((o["tur"] == "siparis" and stok.get(m["girdi"], 0) < m["girdi_birim"])
+                                  or (o["tur"] == "onarim" and stok.get(m["girdi"], 0) >= 1)):
+                adimlar.append({"e": "kabul", "oneri": o["no"], "muhatap": o["veren"]})
         siparis = next((y["karsi"] for y in gorunum.get("yukumlulukler", [])
                         if m is not None and y["ben_borclu"] and y["edim"] == m["cikti"]), None)
         if m is not None:
@@ -740,6 +790,12 @@ class HayatMixin:
                 plan[son] = {"e": "git", "yer": "ev"}
         return plan
 
+    def _hayat_ozeti(self) -> dict:
+        return {"yukumluluk": [(y.no, y.borclu, y.alacakli, y.edim, y.kalan, y.durum) for y in self.yukumlulukler],
+                "akislar": sorted((a, z.d) for a, z in self.akislar.items()),
+                "emanet": sorted(self.emanetler.items()), "uretim": [(u.no, u.hane, u.bitis) for u in self.uretimler],
+                "alet": sorted(self.alet_gun.items()), "oneri": [o["no"] for o in self.oneriler]}
+
     def hayat_kaydet(self) -> dict:
         return {"yukumlulukler": [asdict(y) for y in self.yukumlulukler],
                 "emanetler": {str(k): v for k, v in self.emanetler.items()},
@@ -747,7 +803,8 @@ class HayatMixin:
                 "tezgah_durum": {str(k): v for k, v in self.tezgah_durum.items()},
                 "alet_gun": {str(k): v for k, v in self.alet_gun.items()},
                 "onarim_bekleyen": {str(k): v for k, v in self._onarim_bekleyen.items()},
-                "hayat_haneleri": dict(self.hayat_haneleri)}
+                "hayat_haneleri": dict(self.hayat_haneleri), "oneriler": [dict(o) for o in self.oneriler],
+                "oneri_sayac": self.oneri_sayac}
 
     def hayat_yukle(self, k: dict) -> None:
         self.yukumlulukler = [Yukumluluk(**y) for y in k["yukumlulukler"]]
@@ -758,6 +815,8 @@ class HayatMixin:
         self.alet_gun = {int(a): b for a, b in k["alet_gun"].items()}
         self._onarim_bekleyen = {int(a): b for a, b in k["onarim_bekleyen"].items()}
         self.hayat_haneleri = dict(k["hayat_haneleri"])
+        self.oneriler = [dict(o) for o in k.get("oneriler", [])]
+        self.oneri_sayac = k.get("oneri_sayac", 0)
         self._aciklar = [y for y in self.yukumlulukler if y.durum != "kapandi"]
         self._kanaat = {}
         for kim, liste in self.bilgiler.items():

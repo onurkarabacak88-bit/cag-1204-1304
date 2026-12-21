@@ -42,19 +42,21 @@
 </main>
 <script>
 const q = new URLSearchParams(location.search);
-let OYUN = q.get("oyun"), ANAHTAR = q.get("anahtar");
+let OYUN = q.get("oyun"), ANAHTAR = q.get("anahtar"), KURUCU = q.get("kurucu") || "";
 
 async function yeniOyun() {
   const t = document.getElementById("tohum").value || 1211;
   const r = await fetch(`/api/hafta/yeni?tohum=${encodeURIComponent(t)}`, {method: "POST"});
   const o = await r.json();
   const kutu = document.getElementById("baglantilar");
-  kutu.innerHTML = "<p>Her hayatın bağlantısı (oyuncuya ver):</p>";
+  kutu.innerHTML = `<p>Kurucu anahtarın (oyunu başlatmak ve günü zorlamak için, kimseye verme): <code>${o.kurucu}</code></p>
+    <p>Her hayatın bağlantısı (oyuncuya ver):</p>`;
   for (const [ad, a] of Object.entries(o.hayatlar)) {
     const link = `${location.origin}/hafta?oyun=${o.oyun}&anahtar=${a}`;
+    const yonet = `${location.origin}/hafta?oyun=${o.oyun}&anahtar=${a}&kurucu=${o.kurucu}`;
     const metin = `${location.origin}/h/${o.oyun}/${a}`;
     kutu.insertAdjacentHTML("beforeend",
-      `<div><a href="${link}">${ad}</a> · yalnız metin: <code>${metin}</code></div>`);
+      `<div><a href="${link}">${ad}</a> (<a href="${yonet}">kurucu olarak aç</a>) · yalnız metin: <code>${metin}</code></div>`);
   }
 }
 
@@ -81,12 +83,12 @@ async function yolla() {
 }
 
 async function baslat() {
-  await fetch(`/api/hafta/${OYUN}/baslat/oyun`, {method: "POST"});
+  await fetch(`/api/hafta/${OYUN}/baslat/oyun?kurucu=${encodeURIComponent(KURUCU)}`, {method: "POST"});
   yenile();
 }
 
 async function zorla() {
-  await fetch(`/api/hafta/${OYUN}/zorla/gun`, {method: "POST"});
+  await fetch(`/api/hafta/${OYUN}/zorla/gun?kurucu=${encodeURIComponent(KURUCU)}`, {method: "POST"});
   yenile();
 }
 
