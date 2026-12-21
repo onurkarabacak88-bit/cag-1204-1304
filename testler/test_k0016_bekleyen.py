@@ -125,7 +125,7 @@ def test_gorunum_alanlari_sinifli():
 def test_dokumaci_yalniz_bildigi_evden_ip_alir():
     """G11 (K-0024, Fable 2.2): dokumacı hangi evde ip olduğunu bilmez; çarşıda gördüğü eğiricilere gider."""
     d = Dunya(0)
-    d.calistir(20)
+    d.calistir(90)   # K-0025: ev emeği geçim açığıyla başlar (gecim_bakis_gun sonra)
     satislar = [x for x in d.defter.hareketler if x.tur == "ip_satisi"]
     assert satislar
     for x in satislar:

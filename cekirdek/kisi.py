@@ -16,6 +16,11 @@ class Kisi:
     dogum_an: int
     olum_an: Optional[int] = None
     tereke_acik: bool = False      # ölümden sonra tasfiye bitene kadar True
+    hane: Optional[int] = None     # K-0025: bağlı olduğu hane (hane büyüklüğü üye listesinden türer)
+
+    def yas(self, an: int, yil_saat: int) -> int:
+        """Tamamlanmış yıl. Yaş saklanmaz; doğum anından ve dünyanın saatinden türer."""
+        return (an - self.dogum_an) // yil_saat
 
     def yasiyor(self, an: int) -> bool:
         """Yaşam aralığı doğum dahil, ölüm hariç (Codex: doğmamış kişi çalışamaz, borçlanamaz)."""
@@ -54,3 +59,14 @@ class KisiDefteri:
 
     def tereke_kapandi(self, kimlik: int) -> None:
         self.kisiler[kimlik].tereke_acik = False
+
+    def yeni_kimlik(self) -> int:
+        return max(self.kisiler, default=-1) + 1
+
+    def kaydet(self) -> list:
+        from dataclasses import asdict
+        return [asdict(k) for k in self.kisiler.values()]
+
+    @classmethod
+    def yukle(cls, liste: list) -> "KisiDefteri":
+        return cls({k["kimlik"]: Kisi(**k) for k in liste})

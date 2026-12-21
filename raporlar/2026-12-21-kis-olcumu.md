@@ -110,3 +110,32 @@ Okuma:
 - Altı kişilik hamal hanesinin kış açlığı hâlâ yarıya yakın.
 - Asıl sorun (kalabalık hanenin tek kazancı) yerinde duruyor. Bu, kişiyi haneye bağlama işinin (iş 3a) ve geçim oranı ölçütünün (3b) işidir.
 - Denge kararı için 200 koşu (O1) yapılmadı.
+
+## EK (K-0025): kişi haneye bağlandıktan sonra
+
+Değişenler:
+- Çocuk, yetişkinin %60'ı kadar yiyor.
+- Emek yaşla geliyor.
+- İp eğirme hanenin kendi kesesi eriyince başlıyor.
+
+`python3 deneme/kis_olcumu.py 20 10 E`:
+
+| Ölçü | K-0024 | K-0025 |
+|---|---|---|
+| Toplam açlık | 0,069 | 0,064 |
+| Kış açlığı, küçük hamal | 0,045 (±0,018) | 0,006 (±0,005) |
+| Kış açlığı, kalabalık hamal | 0,295 (±0,049) | 0,294 (±0,040) |
+| Haksız açlık / defter sapması | 0 / 0 | 0 / 0 |
+| Şehir kesesi | 3.456 G | 3.465 G |
+
+Hane büyüklüğüne göre (havuzlu):
+
+| Hane | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| Hamal | 0,00 | 0,00 | 0,02 | 0,25 | 0,37 |
+| Diğer | 0,03 | 0,09 | 0,09 | 0,24 | 0,25 |
+
+Okuma:
+- 4 kişilik hamal hanesi neredeyse kurtuldu (0,12 → 0,02). 6 kişilik hamal hanesi 0,47'den 0,37'ye indi.
+- 5–6 kişilik hanelerde kış açlığı hâlâ dörtte bir ile üçte bir arasında. Nedeni K-0025'te: kış geliri yaza göre düşüyor ve büyük hane bu düşüşü kaldıramıyor.
+- Bu bir hata değil, ekonomik gerçeklik. Çaresi de ekonomiden gelmeli: veresiye ve karz (iş 7), akraba ve vakıf yardımı.

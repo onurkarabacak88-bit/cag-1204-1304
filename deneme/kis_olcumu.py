@@ -30,7 +30,7 @@ class B_Ikinci(Dunya):
         super().gun_isle()
         g = self.saat.gun - 1
         for h in self.haneler:   # akşam evde eğrilen ip ertesi sabah köye satılır (para gün sonunda gelir, D6)
-            if self.meslek(h) == "hamal" and h.kisi >= KALABALIK and self.defter.bakiye[KOY] >= IP_FIYAT:
+            if self.meslek(h) == "hamal" and self.uye_sayisi(h) >= KALABALIK and self.defter.bakiye[KOY] >= IP_FIYAT:
                 self.defter.aktar(KOY, h.hesap, IP_FIYAT, "ip_satisi", g, self.p.eve_donus_saati)
 
 
@@ -98,20 +98,20 @@ def olc(kol, tohum, yil):
     kis = {"kucuk": [0, 0], "buyuk": [0, 0]}   # [aç hane-gün, hane-gün]
     for o in d.saat.gunluk:
         if o.tur == "aclik" and o.aktor in hamal and o.gun >= YIL and d.ay_of(o.gun) in KIS_AYLARI:
-            kis["buyuk" if hamal[o.aktor].kisi >= KALABALIK else "kucuk"][0] += 1
+            kis["buyuk" if d.uye_sayisi(hamal[o.aktor]) >= KALABALIK else "kucuk"][0] += 1
     kis_gun = sum(1 for g in range(YIL, YIL * yil) if d.ay_of(g) in KIS_AYLARI)
     for h in hamal.values():
-        kis["buyuk" if h.kisi >= KALABALIK else "kucuk"][1] += kis_gun
+        kis["buyuk" if d.uye_sayisi(h) >= KALABALIK else "kucuk"][1] += kis_gun
     toplam_aclik = sum(1 for o in d.saat.gunluk if o.tur == "aclik" and o.gun >= YIL) / (len(d.haneler) * YIL * (yil - 1))
     boy = {}
     for h in d.haneler:   # Fable 4.2: ortalama gizler; hamal ve hamal dışı, her büyüklük ayrı
-        anahtar = f"{'hamal' if h.tur == 'hamal' else 'diger'}_{h.kisi}"
+        anahtar = f"{'hamal' if h.tur == 'hamal' else 'diger'}_{d.uye_sayisi(h)}"
         boy.setdefault(anahtar, [0, 0])
         boy[anahtar][1] += kis_gun
     for o in d.saat.gunluk:
         if o.tur == "aclik" and o.gun >= YIL and d.ay_of(o.gun) in KIS_AYLARI:
             h = d.haneler[o.aktor]
-            boy[f"{'hamal' if h.tur == 'hamal' else 'diger'}_{h.kisi}"][0] += 1
+            boy[f"{'hamal' if h.tur == 'hamal' else 'diger'}_{d.uye_sayisi(h)}"][0] += 1
     return {
         "boy": boy, "kis": kis,   # Codex: oran havuzlanarak hesaplanır; gözlemi olmayan grup 0 değil "yok"
         "aclik": toplam_aclik,

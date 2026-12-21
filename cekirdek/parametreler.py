@@ -22,7 +22,7 @@ from typing import Dict, Tuple, Union
 Sayi = Union[int, float]
 
 KAYNAKLAR = ("tarih", "kiyas", "olcum", "tahmin", "tasarim")   # kiyas: komşu bölge/dönemden oran (K-0009)
-BIRIMLER = ("pul", "adet", "kisi", "saat", "tur", "olasilik", "binde", "kat", "gun", "ay")
+BIRIMLER = ("pul", "adet", "kisi", "saat", "tur", "olasilik", "binde", "kat", "gun", "ay", "yil")
 
 # Yapısal sabitler: ayarlanamaz, değişirse anlamları değişir (birim tanımları, algoritma sınırları).
 BINDE = 1000          # pay birimi: bir partinin tamamı 1000
@@ -30,7 +30,7 @@ PUL_G = 100           # 1 G = 100 pul
 GUN_SAAT = 24
 SONSUZ_AN = 10 ** 9   # süresiz teklifin son anı
 IZ_UZUNLUK = 16       # durum izinin onaltılık hane sayısı
-KAYIT_SURUMU = 11      # dünya kaydının şeması (D2); her artış bir göç adımı ister
+KAYIT_SURUMU = 12      # dünya kaydının şeması (D2); her artış bir göç adımı ister
 EN_ESKI_KAYIT = 3     # göçle hâlâ okunabilen en eski kayıt sürümü
 AY_GUN = 30           # takvim sadeleştirmesi: bir ay 30 gün (mevsim hesabı için)
 YIL_AY = 12
@@ -87,8 +87,19 @@ TANIM: Tuple[Param, ...] = (
     _p("nufus", "kisi_ust", 6, "kisi", 1, 20, "tahmin", "hane büyüklüğünün üst sınırı"),
     _p("dis", "usta_gunluk_isleme", 1, "adet", 1, 20, "tasarim",
        "bir ustanın bir günde kendi eliyle işleyebildiği ham mal (Codex: biriken ham bir günde işlenemez)"),
-    _p("nufus", "ev_emegi_esik", 5, "kisi", 1, 20, "tahmin",
-       "bu kadar ve üstü boğazlı hanede ikinci bir çalışan (karı, büyük çocuk) evde ip eğirir (K-0022; doğrulanmadı)"),
+    _p("nufus", "yetiskin_yasi", 15, "yil", 8, 25, "tahmin",
+       "bu yaştan küçük kişi çocuk sayılır: yetişkin kadar yemez (K-0025; 1211 Kayseri için doğrulanmadı)"),
+    _p("nufus", "calisma_yasi", 12, "yil", 5, 25, "tahmin",
+       "bu yaştan itibaren kişi hanenin emeğine katılır: çırak, ip eğiren kız (K-0025; doğrulanmadı)"),
+    _p("nufus", "ilk_cocuk_yas", 10, "yil", 0, 25, "tahmin",
+       "açılışta hanenin en büyük çocuğunun yaşı; sonrakiler cocuk_arasi_yil küçük (K-0025; doğrulanmadı)"),
+    _p("nufus", "acilis_yetiskin", 2, "kisi", 1, 4, "tahmin",
+       "açılışta hanedeki yetişkin sayısı (karı-koca); gerisi çocuk (K-0025; doğrulanmadı)"),
+    _p("nufus", "cocuk_arasi_yil", 2, "yil", 1, 6, "tahmin", "açılışta çocuklar arası yaş farkı (K-0025; doğrulanmadı)"),
+    _p("tuketim", "cocuk_tuketim_binde", 600, "binde", 200, 1000, "tahmin",
+       "çocuğun ekmek ve katık tüketimi, yetişkinin bindesi (K-0025; doğrulanmadı)"),
+    _p("nufus", "gecim_bakis_gun", 30, "gun", 3, 365, "tasarim",
+       "hane kendi kesesinin bu kadar günlük gidişine bakar; eriyorsa ikinci el ev emeğine döner (K-0025)"),
     _p("nufus", "ev_emegi_stok", 5, "adet", 1, 100, "tasarim", "evde satılmamış bu kadar ip varken yenisi eğrilmez"),
     _p("fiyat", "yun_fiyat", 15, "pul", 1, 300, "tahmin",
        "bir günlük eğirmeye yetecek yünün köydeki fiyatı; ev emeğinin getirisi ip ile yün arasındaki fark (Fable; doğrulanmadı)"),
@@ -164,7 +175,7 @@ TANIM: Tuple[Param, ...] = (
     _p("mekan", "bag_kapanis", 19, "saat", 1, 24, "tahmin", "bağlardan dönüş saati"),
 )
 
-TANIM_SURUMU = "P7"   # tanım kümesi (adlar, birimler) değişince artar; değerler değişince artmaz
+TANIM_SURUMU = "P8"   # tanım kümesi (adlar, birimler) değişince artar; değerler değişince artmaz
 # eski tanım → (yeni tanım, {eski_ad: yeni_ad ya da None = silindi}); D2
 TANIM_GOCLERI: Dict[str, Tuple[str, dict]] = {
     "P1": ("P2", {"firinci_bekleme": None, "mal_satis_saati": None}),   # K-0010: saati bilen planlayıcı
@@ -172,6 +183,7 @@ TANIM_GOCLERI: Dict[str, Tuple[str, dict]] = {
     "P3": ("P4", {}),                                                      # K-0012: yalnız yeni parametreler
     "P5": ("P6", {}),                                                      # K-0022: ev emeği (yalnız yeni)
     "P6": ("P7", {}),                                                      # K-0024: usta günlük kapasitesi (yalnız yeni)
+    "P7": ("P8", {"ev_emegi_esik": None}),                                 # K-0025: boğaz eşiği yerine geçim açığı
     "P4": ("P5", {"isci_pazari_saati": None,                               # K-0017 (D6): gündelik iş görüldüğü turda ödenir
                   "ev_ekmegi_kalan": None}),                               # K-0019: ekmek yaşla küflenir, yarısı silinmez
 }
@@ -198,6 +210,8 @@ ETKISIZ_GEREKCE = {
     "firin_saati": "yalnız defter ve mal hareketinin zaman damgası; davranış değiştirmez",
     "han_kapanis": "bağlayıcı değil: han işi sabah turlarında aranır; ölçülen aralıkta (10–24) kapanıştan önce biter",
     "bag_kapanis": "bağlayıcı değil: odun yedeği gün ortası turlarına yazılır; ölçülen aralıkta kapanıştan önce biter",
+    "usta_gunluk_isleme": "güvenlik sınırı (K-0024): botlar her gün işyerinde işler, ham birikmez; yalnız gelmeyen usta ya da oyuncu birikimi bağlar (test_birikmis_ham_mal_gunluk_kapasiteyi_asamaz)",
+    "cocuk_arasi_yil": "ilk yıllarda bağlamaz (K-0025): ilk 5 yılda hiçbir çocuk yetişkin yaşına varmaz, ev emeği için iki yetişkin zaten yeter; 3 yıl × 5 tohumda açlık 0,0503 / 0,0503. Etkisi doğum-ölüm motoruyla (dilim 8)",
 }
 
 TUTARLILIK = (
@@ -206,6 +220,7 @@ TUTARLILIK = (
     (lambda d: d["ekmek_kuf_yaz_gun"] <= d["ekmek_kuf_kis_gun"], "ekmek sıcakta soğuktan geç küfleniyor"),
     (lambda d: d["sicak_ay_bas"] <= d["sicak_ay_son"], "sıcak mevsim ters"),
     (lambda d: d["kisi_alt"] <= d["kisi_ust"], "hane büyüklüğü aralığı ters"),
+    (lambda d: d["calisma_yasi"] <= d["yetiskin_yasi"], "çalışma yaşı yetişkinlikten büyük (K-0025)"),
     (lambda d: d["yun_fiyat"] < d["ham_fiyat"], "yün ipten pahalı: ev emeği zarar ettirir"),
     (lambda d: d["kervan_isi_alt"] <= d["kervan_isi_ust"], "kervan işi aralığı ters"),
     (lambda d: d["carsi_acilis"] < d["carsi_kapanis"], "çarşı açılmadan kapanıyor"),

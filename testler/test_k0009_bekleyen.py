@@ -80,14 +80,17 @@ def test_fiyat_kurali_saf_ve_kilitsiz():
 
 @BEKLE
 def test_sok_sonumlenir_ve_geri_doner():
-    """Fable + Codex: aynı tohumla sakin ve kıtlık koşusu; salınım sönümlenir, şok kalkınca fiyat bandına döner."""
+    """Fable + Codex: aynı tohumla sakin ve kıtlık koşusu; salınım sönümlenir, şok kalkınca fiyat bandına döner.
+    K-0025: tek tohum (5) tek genlikle boşuna geçti (sönüm sınanmadı); beş tohum ve en az iki genlik istenir."""
     from cekirdek.piyasa import ekmek_fiyat_serisi, tepe_cukur_genlikleri
-    sakin, kitlik = Dunya(5), Dunya(5, olaylar=[_sok(gun=10, carpan=2, sure=30)])
-    sakin.calistir(120)
-    kitlik.calistir(120)
-    g = tepe_cukur_genlikleri(ekmek_fiyat_serisi(kitlik, 10, 120))
-    assert all(b <= a for a, b in zip(g, g[1:]))
-    assert abs(ekmek_fiyat_serisi(kitlik, 110, 120)[-1] - ekmek_fiyat_serisi(sakin, 110, 120)[-1]) * 10 <= ekmek_fiyat_serisi(sakin, 110, 120)[-1]
+    for tohum in range(5, 10):
+        sakin, kitlik = Dunya(tohum), Dunya(tohum, olaylar=[_sok(gun=10, carpan=2, sure=30)])
+        sakin.calistir(120)
+        kitlik.calistir(120)
+        g = tepe_cukur_genlikleri(ekmek_fiyat_serisi(kitlik, 10, 120))
+        assert len(g) >= 2 and all(b <= a for a, b in zip(g, g[1:])), tohum
+        son = ekmek_fiyat_serisi(sakin, 110, 120)[-1]
+        assert abs(ekmek_fiyat_serisi(kitlik, 110, 120)[-1] - son) * 10 <= son, tohum
 
 
 @pytest.mark.xfail(strict=True, reason="dilim 4: açılış keseleri dengenin altında; kış geliri ve tüccar düzelince yeni dengeye çekilecek (AI Studio sırası)")

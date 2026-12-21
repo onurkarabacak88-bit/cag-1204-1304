@@ -167,3 +167,23 @@ Codex onay vermedi; deneyle gösterdiği bulgular Claude tarafından yeniden öl
 | Kış ölçütü: geçim oranı, 200 koşu, kümelenmiş güven aralığı, takvim | Takvim ve aralık düzeltildi; geçim oranı ölçütü ve 200 koşu açık |
 | Nedensellik denetimi (her sonuç önkoşuluna bağlı) | İş 4 ile |
 
+
+## Ölçüm süresi (tasarımcı, 21 Aralık 2026)
+| Konu | Durum |
+|---|---|
+| Keşif ölçümü | 5 tohum yeter (tasarımcı: "olur deneyelim") |
+| Karar ölçümü | Onaydan önce 20 tohum; denge kararı O1 gereği 200 koşu (değişmedi) |
+
+## K-0025: kişi haneye bağlı (21 Aralık 2026)
+| Konu | Durum |
+|---|---|
+| Hane büyüklüğü üyelerden | Bitti |
+| Çocuk az yer, emek yaşla gelir | Bitti (yaşlar tahmin) |
+| Ev emeği boğaz eşiği yerine geçim açığından | Bitti; K-0022'nin eşiği silindi |
+| Kış ölçütü: dayanma oranı | Bitti (`test_kis_aclik_beklenen_net_gecim_orani`) |
+| Aynı oranda kalabalık hane daha aç | Açık bulgu; eski adlı test bekliyor (dilim 4) |
+| Rakip sırasından bağımsız fiyat, haftalık katık | Bitti |
+| Doğum, ölüm, evlilik | Dilim 8 |
+
+## Grok (xAI) oyun testi (21 Aralık 2026)
+Rapor: `raporlar/2026-12-21-grok-oyun.md`. Puanlama Grok'un ücretsiz sınırı kalkınca alınacak.

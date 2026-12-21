@@ -7,7 +7,7 @@ fiyatları) ve parametreler. Dünya bu işlevleri çağırır; sonucu teklife ya
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from .parametreler import BINDE, VARSAYILAN, Parametreler
 
@@ -209,8 +209,9 @@ def kis_aclik_bagimli_oranina_gore(d, kis_aylari: Sequence[int], isinma_gun=None
     gruplar: Dict[Tuple[int, int], Dict[int, list]] = {}
     for h in hamal.values():
         e = d.emek_arzi(h)
-        oran = (e // _ebob(e, h.kisi), h.kisi // _ebob(e, h.kisi))
-        gruplar.setdefault(oran, {}).setdefault(h.kisi, []).append(aclar.get(h.id, 0) / max(1, kis_gunleri))
+        n = d.uye_sayisi(h)
+        oran = (e // _ebob(e, n), n // _ebob(e, n))
+        gruplar.setdefault(oran, {}).setdefault(n, []).append(aclar.get(h.id, 0) / max(1, kis_gunleri))
     sapma = 0.0
     sonuc: Dict[str, float] = {}
     for oran, boy in gruplar.items():
@@ -226,3 +227,47 @@ def _ebob(a: int, b: int) -> int:
     while b:
         a, b = b, a % b
     return a
+
+
+# K-0025 (iş 3b; Fable önerdi, Codex geliştirdi): kış açlığı ham aile büyüklüğüyle değil, hanenin kıştan ÖNCEKİ
+# beklenen net geçim oranıyla açıklanmalı. Oran = (gelen para − işin gideri) ÷ zorunlu gıda gideri. Gıda gideri
+# hanenin ihtiyacı × dönemin ortalama fiyatıyla hesaplanır, harcadığıyla değil: aç kalan az harcar, oranı şişmez.
+GIDA_TURLERI = ("ekmek", "katik")
+
+
+def gecim_orani(d, h, bas: int, bit: int) -> Optional[float]:
+    """[bas, bit) günlerinde hanenin geçim oranı (binde değil, oran). Veri yoksa None ('gözlem yok')."""
+    if bit <= bas:
+        return None
+    gelen = giden = gida = 0
+    for x in d.defter.hareketler:
+        if not bas <= x.gun < bit:
+            continue
+        if x.hedef == h.hesap:
+            gelen += x.pul
+        elif x.kaynak == h.hesap:
+            giden += x.pul
+            if x.tur in GIDA_TURLERI:
+                gida += x.pul
+    fiyatlar = [f for g, f in d.fiyat_gecmisi if bas <= g < bit]
+    if not fiyatlar:
+        return None
+    ekmek = sum(fiyatlar) / len(fiyatlar) / BINDE
+    zorunlu = (bit - bas) * (d.ihtiyac(h) * ekmek + d.katik_ihtiyac(h) * d.p.katik_fiyat)
+    return (gelen - (giden - gida)) / zorunlu if zorunlu else None
+
+
+def kis_dayanma_orani(d, h, kis_basi: int, kis_sonu: int, bakis: int) -> Optional[float]:
+    """Codex (K-0024): ortalama yetmez; kış başı nakit de sayılır. (kış başı kese + kış öncesi net gelir hızıyla
+    kışta beklenen gelir) ÷ kışın zorunlu gıda gideri. Kesenin kış başındaki değeri defterden geri hesaplanır."""
+    r = gecim_orani(d, h, kis_basi - bakis, kis_basi)
+    if r is None:
+        return None
+    fiyatlar = [f for g, f in d.fiyat_gecmisi if kis_basi - bakis <= g < kis_basi]
+    ekmek = sum(fiyatlar) / len(fiyatlar) / BINDE
+    gunluk_gider = d.ihtiyac(h) * ekmek + d.katik_ihtiyac(h) * d.p.katik_fiyat
+    sonra = sum((x.pul if x.hedef == h.hesap else -x.pul) for x in d.defter.hareketler
+                if x.gun >= kis_basi and h.hesap in (x.kaynak, x.hedef))
+    kese = d.defter.bakiye[h.hesap] - sonra
+    gun = kis_sonu - kis_basi
+    return (kese + r * gunluk_gider * gun) / (gunluk_gider * gun)

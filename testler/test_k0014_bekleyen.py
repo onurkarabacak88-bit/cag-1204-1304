@@ -11,13 +11,17 @@ def test_hane_emek_arzi_kisi_sayisindan():
     """Hanenin çalışan sayısı tek kişi değil (K-0022). Fable (K-0023): sayı emeğe bağlı olmalı; ikinci çalışanı olan
     hamal hanesi gerçekten çalışır (yün alır, ip eğirir). Kişiden türetme K-0021 bağlanınca."""
     d = Dunya(0)
-    h = max((x for x in d.haneler if x.tur == "hamal"), key=lambda x: d.ihtiyac(x))
-    assert d.emek_arzi(h) > 1
-    d.calistir(10)
-    # Codex (K-0024): şehirde herhangi biri değil, SEÇİLEN hane çalışmalı: yününü o alır, ipi onun partisidir
-    assert any(x.tur == "yun_alim" and x.kaynak == h.hesap for x in d.defter.hareketler)
-    ipler = {x.parti for x in d.mal.hareketler if x.tur == "ip_egirme" and x.cins == "donusum_cikti"}
-    assert any(h.hesap in d.mal.partiler[n].sahipler for n in ipler if n in d.mal.partiler)
+    assert all(d.emek_arzi(h) == d.p.acilis_yetiskin for h in d.haneler)   # K-0025: emek kişiden türer
+    d.calistir(90)
+    # Codex (K-0024): şehirde herhangi biri değil, belli bir hane çalışmalı: yününü o alır, ipi onun partisidir.
+    # K-0025: eğiren her hane iki el sahibidir ve eğirdiği akşam kesesi geçim süresince erimişti.
+    egirenler = {x.kaynak for x in d.defter.hareketler if x.tur == "yun_alim"}
+    assert egirenler
+    satanlar = {x.hedef for x in d.defter.hareketler if x.tur == "ip_satisi"}
+    for h in d.haneler:
+        if h.hesap in egirenler:   # yün alan hane ya ipini sattı ya ipi elinde: yün boşa gitmedi
+            assert d.emek_arzi(h) > 1
+            assert h.hesap in satanlar or d.mal.tek_sahipli(h.hesap, "ham")
 
 
 @YUK

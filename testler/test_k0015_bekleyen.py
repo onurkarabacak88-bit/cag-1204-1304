@@ -234,14 +234,63 @@ def test_ayni_engel_ayni_gozlemi_uretir():
 
 
 # ── İş sırası: kişi, emek, ekmek ──
-@D3
+import functools
+
+
+@functools.lru_cache(maxsize=None)
+def _kis_olcumu():
+    """K-0025 (iş 3b): her hamal hanesi için (kış dayanma oranı, kış açlığı). Kış: ikinci yılın Aralık–Mart'ı;
+    oran kıştan önceki 120 günden (Codex: beklenen gelir dönem öncesi gözlemden). Üç tohum, havuzlu."""
+    from cekirdek.parametreler import AY_GUN, YIL_AY
+    from cekirdek.piyasa import kis_dayanma_orani
+    yil = AY_GUN * YIL_AY
+    satir = []
+    for tohum in range(3):
+        d = Dunya(tohum)
+        d.calistir(2 * yil)
+        gunler = [g for g in range(yil - 120, 2 * yil) if (d.p.baslangic_ayi - 1 + g // AY_GUN) % YIL_AY + 1 in (12, 1, 2, 3)]
+        kis = set(gunler)
+        aclik = {}
+        for o in d.saat.gunluk:
+            if o.tur == "aclik" and o.gun in kis:
+                aclik[o.aktor] = aclik.get(o.aktor, 0) + 1
+        for h in d.haneler:
+            if h.tur == "hamal":
+                r = kis_dayanma_orani(d, h, min(gunler), max(gunler) + 1, 120)
+                assert r is not None
+                satir.append((r, aclik.get(h.id, 0) / len(gunler), d.uye_sayisi(h)))
+    return tuple(satir)
+
+
+def test_kis_aclik_beklenen_net_gecim_orani():
+    """Fable + Codex (K-0024), K-0025: kış açlığı hanenin kış öncesi dayanma oranıyla açıklanır: (kış başı kese +
+    beklenen net gelir) ÷ kışın zorunlu gıda gideri. Yetecek kadarı olan hane kışın aç kalmaz (haksız açlığın
+    mevsimlik karşılığı); açlığın çoğu yetmeyen hanelerdedir. Kalabalık ailenin yoksulluğu hata değil, bu orandan
+    okunan ekonomik gerçektir."""
+    s = _kis_olcumu()
+    yeten = [a for r, a, _ in s if r >= 1]
+    yetmeyen = [a for r, a, _ in s if r < 1]
+    assert yeten and yetmeyen, "iki grup da gözlenmeli (Codex: gözlem yoksa test geçmez)"
+    assert sum(yeten) / len(yeten) < 0.05
+    assert sum(yetmeyen) >= 0.8 * (sum(yeten) + sum(yetmeyen))
+
+
+@pytest.mark.xfail(strict=True, reason="dilim 4 (K-0025 bulgusu): aynı kış öncesi dayanma oranında (0,75–1,0) 5–6 kişilik hamal "
+                   "hanesi ~0,37 aç, 4 kişilik 0; kış geliri yazınkinden düşük ve büyük hane payı kaldırmıyor. Kışlık "
+                   "geliri öngören ölçü ya da kış ekonomisi (iş 3b devamı, 7 veresiye) bekleniyor")
 def test_kis_aclik_calisan_bagimli_orani():
-    """Codex (K-0014 ölçütünün yerine): kış açlığı, çalışabilir yetişkin ile bakılan kişi oranına, birikime ve iş
-    erişimine göre ölçülür; aynı orandaki haneler aile büyüklüğünden bağımsız benzer risk taşır."""
-    from cekirdek.piyasa import kis_aclik_bagimli_oranina_gore
-    d = Dunya(1)
-    d.calistir(730)
-    assert kis_aclik_bagimli_oranina_gore(d, (12, 1, 2, 3))["sapma"] < 0.1
+    """K-0015'teki Codex ölçütü (aynı orandaki haneler aile büyüklüğünden bağımsız benzer risk taşır), K-0025'te
+    'dayanma oranı'yla sınanır: çalışan/bağımlı oranı kese ve gelir dalgalanmasını görmüyordu ve kişi haneye
+    bağlanınca boşa düştü (her grupta tek büyüklük, sapma 0: sahte yeşil). İddia aynı: aynı dayanma oranı aralığında
+    kalabalık hane küçük haneden belirgin daha aç değildir; iki büyüklük de gözlenmelidir."""
+    s = _kis_olcumu()
+    for alt, ust in ((0.5, 0.75), (0.75, 1.0), (1.0, 1.5)):
+        buyuk = [a for r, a, n in s if alt <= r < ust and n >= 5]
+        kucuk = [a for r, a, n in s if alt <= r < ust and n < 5]
+        if buyuk and kucuk:
+            assert abs(sum(buyuk) / len(buyuk) - sum(kucuk) / len(kucuk)) < 0.1, (alt, ust)
+    assert any(any(alt <= r < ust and n >= 5 for r, _, n in s) and any(alt <= r < ust and n < 5 for r, _, n in s)
+               for alt, ust in ((0.5, 0.75), (0.75, 1.0), (1.0, 1.5)))
 
 
 def test_ekmek_parti_yasi_ve_fire():
@@ -283,8 +332,18 @@ def test_rehin_mahsup_ve_fazla_iadesi():
 @D4
 def test_sepet_teklif_tahsilat_ayni():
     """Sepet de bir teklif nesnesidir: içerik, miktar, toplam ve geçerlilik anı; ödenen = gösterilen (G9)."""
+    # Codex (K-0024, 5.7): yalnız sınıfın var olması kabul değildir; ödenen = gösterilen, süresi geçen kabul edilmez
     from cekirdek.teklif import Sepet
-    assert Sepet is not None
+    d = Dunya(0)
+    b = next(h for h in d.haneler if h.bakkal)
+    m = d.haneler[0]
+    s = Sepet(satici=b.hesap, kalemler=[("katik", 2, 3), ("ekmek", 1, 9)], gecerli_an=d.an() + 1)
+    assert s.toplam == 2 * 3 + 9
+    once = d.defter.bakiye[m.hesap]
+    assert s.kabul(d.defter, m.hesap, an=d.an(), md=d.mal)
+    assert once - d.defter.bakiye[m.hesap] == s.toplam
+    assert not Sepet(satici=b.hesap, kalemler=[("katik", 1, 3)], gecerli_an=d.an()).kabul(
+        d.defter, m.hesap, an=d.an() + 1, md=d.mal)
 
 
 @D4
@@ -302,14 +361,21 @@ def test_servet_ve_firsat_maliyeti_eylem_dagilimi():
     """Codex, tasarımcı: planlayıcı etiketten (tur == hamal) değil getiri ve fırsat maliyetinden seçer. Varlıklı usta
     hamallığa gitmez ama dükkânı kapanan usta gidebilir."""
     from cekirdek.planlayici import secenek_getirileri
-    assert secenek_getirileri is not None
+    d = Dunya(0)
+    usta = next(h for h in d.haneler if h.tur == "zanaat")
+    g = secenek_getirileri(usta.id, d.gorunum(usta))
+    assert g["dukkan"] > g["hamallik"]                 # dükkânı işleyen usta hamallığa gitmez
+    usta.isyeri = None                                 # dükkânı kapandı
+    g = secenek_getirileri(usta.id, d.gorunum(usta))
+    assert "dukkan" not in g and g["hamallik"] > 0
 
 
 @D4
 def test_rutin_karar_gerektiginde_durur():
     """Rutin üç durumda kesilir: bağlayıcı seçim, ciddi tehlike, süreli fırsat; bot da aynı koşulla yeniden planlar."""
     from cekirdek.planlayici import rutin_kesilir_mi
-    assert rutin_kesilir_mi is not None
+    assert rutin_kesilir_mi({"bagli_secim": True}) and rutin_kesilir_mi({"tehlike": True})
+    assert rutin_kesilir_mi({"sureli_firsat": True}) and not rutin_kesilir_mi({})
 
 
 @D4
@@ -317,4 +383,10 @@ def test_yuk_hayvani_kapasite_ve_yem():
     """Tasarımcı ('eşek yorulmuyor mu, ölmüyor mu?'): yük hayvanının kimliği, yem gideri, birikimli yorgunluğu ve
     ölümü vardır; taşıma kapasitesi bunlardan türer."""
     from cekirdek.hayvan import YukHayvani
-    assert YukHayvani is not None
+    e = YukHayvani(kimlik=1, yem_gun=1)
+    tam = e.kapasite()
+    e.calis(saat=12)
+    assert e.kapasite() < tam                          # yorgunluk kapasiteyi düşürür
+    for _ in range(30):
+        e.gun_gecir(yem_aldi=False)
+    assert not e.yasiyor                               # yemsiz hayvan ölür
