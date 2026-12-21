@@ -77,52 +77,18 @@ class D_Ihtiyat(Dunya):
         return super().katik_ihtiyac(h)
 
 
-class E_IpZanaata(Dunya):
-    """B'nin gerçekçi hali: kalabalık hanede akşam ip eğrilir (ham mal); dokumacı ham malını önce şehirdeki
-    evlerden ham_fiyat'a alır, bulamazsa köyden. Alıcı sınırlıdır: talep zanaatın üretimi kadar."""
-    ESIK = KALABALIK
-
-    def gun_isle(self):
-        super().gun_isle()
-        g = self.saat.gun - 1
-        for h in self.haneler:
-            stok = sum(x.miktar for x in self.mal.tek_sahipli(h.hesap, "ham"))
-            if h.tur not in ("zanaat", "zengin") and h.kisi >= self.ESIK and stok < 5:
-                self.mal.uret({h.hesap: BINDE}, "ham", 1, "ip_egirme", g, self.p.eve_donus_saati)
-
-    def _zamanli_is(self, is_adi, g, an):
-        if is_adi == "ham_alim":
-            from cekirdek.ticaret import satis
-            p = self.p
-            for h in self.haneler:
-                if h.tur not in ("zanaat", "zengin") or self.zar() >= p.zanaat_uretim:
-                    continue
-                mal_adi = self._urun(h)
-                stok = sum(x.miktar for x in self.mal.tek_sahipli(h.hesap, mal_adi))
-                ham = sum(x.miktar for x in self.mal.tek_sahipli(h.hesap, "ham"))
-                if stok + ham >= p.zanaat_stok_siniri or self.defter.bakiye[h.hesap] < p.ham_fiyat:
-                    continue
-                satici = next((x for x in self.zar.karistir(list(self.haneler)) if x.tur not in ("zanaat", "zengin")
-                               and self.mal.tek_sahipli(x.hesap, "ham")), None)
-                if satici is not None:
-                    parti = self.mal.tek_sahipli(satici.hesap, "ham")[0].no
-                    satis(self.defter, self.mal, satici.hesap, h.hesap, parti, 1, p.ham_fiyat, g, an, "ip_satisi")
-                elif self.defter.aktar(h.hesap, KOY, p.ham_fiyat, "ham_alim", g, an):
-                    self.mal.uret({h.hesap: BINDE}, "ham", 1, "ham_alim", g, an)
-            return
-        super()._zamanli_is(is_adi, g, an)
+# Fable (K-0023, 4.1): taban kol ev emeği KAPALI kurulur (eşik 7 > en kalabalık hane), yoksa "A mevcut" çekirdekteki
+# ev emeğini de içerir ve rapor yeniden üretilemez. E: çekirdeğin K-0022/K-0023 hali (yün alır, ip eğirir).
+KAPALI = {"ev_emegi_esik": 7}
+KOLLAR = {"A taban (ev emeği yok)": (Dunya, KAPALI), "B ikinci kazanç (köy alır)": (B_Ikinci, KAPALI),
+          "C veresiye": (C_Veresiye, KAPALI), "D ihtiyat": (D_Ihtiyat, KAPALI),
+          "E çekirdek (ip, yün)": (Dunya, {}), "F ip her evde (3+)": (Dunya, {"ev_emegi_esik": 3})}
 
 
-class E2_IpHerEv(E_IpZanaata):
-    ESIK = 3
-
-
-KOLLAR = {"A mevcut": Dunya, "B ikinci kazanç": B_Ikinci, "C veresiye": C_Veresiye, "D ihtiyat": D_Ihtiyat,
-          "E ip zanaata": E_IpZanaata, "F ip her evde (3+)": E2_IpHerEv}
-
-
-def olc(sinif, tohum, yil):
-    d = sinif(tohum)
+def olc(kol, tohum, yil):
+    from cekirdek.parametreler import Parametreler
+    sinif, ayar = kol
+    d = sinif(tohum, p=Parametreler(**ayar))
     d.calistir(365 * yil)
     hamal = {h.id: h for h in d.haneler if h.tur == "hamal"}
     kis = {"kucuk": [0, 0], "buyuk": [0, 0]}   # [aç hane-gün, hane-gün]
@@ -133,7 +99,17 @@ def olc(sinif, tohum, yil):
     for h in hamal.values():
         kis["buyuk" if h.kisi >= KALABALIK else "kucuk"][1] += kis_gun
     toplam_aclik = sum(1 for o in d.saat.gunluk if o.tur == "aclik" and o.gun >= 365) / (len(d.haneler) * 365 * (yil - 1))
+    boy = {}
+    for h in d.haneler:   # Fable 4.2: ortalama gizler; hamal ve hamal dışı, her büyüklük ayrı
+        anahtar = f"{'hamal' if h.tur == 'hamal' else 'diger'}_{h.kisi}"
+        boy.setdefault(anahtar, [0, 0])
+        boy[anahtar][1] += kis_gun
+    for o in d.saat.gunluk:
+        if o.tur == "aclik" and o.gun >= 365 and d.ay_of(o.gun) in KIS_AYLARI:
+            h = d.haneler[o.aktor]
+            boy[f"{'hamal' if h.tur == 'hamal' else 'diger'}_{h.kisi}"][0] += 1
     return {
+        "boy": boy,
         "kis_kucuk": kis["kucuk"][0] / max(1, kis["kucuk"][1]),
         "kis_buyuk": kis["buyuk"][0] / max(1, kis["buyuk"][1]),
         "aclik": toplam_aclik,
@@ -160,7 +136,14 @@ if __name__ == "__main__":
         if kol and not ad.startswith(kol):
             continue
         sonuc = [olc(sinif, t, yil) for t in range(tohumlar)]
-        ort = {k: sum(s[k] for s in sonuc) / len(sonuc) for k in sonuc[0]}
+        ort = {k: sum(s[k] for s in sonuc) / len(sonuc) for k in sonuc[0] if k != "boy"}
+        havuz = {}
+        for s_ in sonuc:
+            for k, (a, n) in s_["boy"].items():
+                havuz.setdefault(k, [0, 0])
+                havuz[k][0] += a
+                havuz[k][1] += n
+        kirilim = " ".join(f"{k}:{a / n:.2f}" for k, (a, n) in sorted(havuz.items()) if n)
         print(f"{ad:16s} kış açlığı küçük {ort['kis_kucuk']:.3f} büyük {ort['kis_buyuk']:.3f} | toplam açlık {ort['aclik']:.3f}"
               f" | haksız {ort['haksiz']:.0f} | şehir {ort['sehir']:.0f} G köy {ort['koy']:.0f} G | sapma {ort['sapma']:.0f}"
-              f" | açık veresiye {ort['acik_veresiye']:.0f} G", flush=True)
+              f" | açık veresiye {ort['acik_veresiye']:.0f} G\n    kış açlığı, havuzlu ({tohumlar} tohum): {kirilim}", flush=True)

@@ -88,6 +88,8 @@ TANIM: Tuple[Param, ...] = (
     _p("nufus", "ev_emegi_esik", 5, "kisi", 1, 20, "tahmin",
        "bu kadar ve üstü boğazlı hanede ikinci bir çalışan (karı, büyük çocuk) evde ip eğirir (K-0022; doğrulanmadı)"),
     _p("nufus", "ev_emegi_stok", 5, "adet", 1, 100, "tasarim", "evde satılmamış bu kadar ip varken yenisi eğrilmez"),
+    _p("fiyat", "yun_fiyat", 15, "pul", 1, 300, "tahmin",
+       "bir günlük eğirmeye yetecek yünün köydeki fiyatı; ev emeğinin getirisi ip ile yün arasındaki fark (Fable; doğrulanmadı)"),
     _p("nufus", "acilis_ekmek", 4, "adet", 0, 40, "tasarim", "her hanenin açılış ekmek stoğu"),
     # ── tüketim ──
     _p("tuketim", "kisi_basi_ekmek_binde", 1120, "binde", 500, 3000, "kiyas", "kişi başı günlük somun ihtiyacı (binde somun)",
@@ -196,9 +198,12 @@ ETKISIZ_GEREKCE = {
 }
 
 TUTARLILIK = (
+    (lambda d: d["firin_saati"] <= d["gun_basi"] <= d["ham_alim_saati"] <= d["isleme_saati"] <= d["sofra_saati"],
+     "gün içi işlerin sırası bozuk (D6: fırın ≤ gün başı ≤ ham alım ≤ işleme ≤ sofra)"),
     (lambda d: d["ekmek_kuf_yaz_gun"] <= d["ekmek_kuf_kis_gun"], "ekmek sıcakta soğuktan geç küfleniyor"),
     (lambda d: d["sicak_ay_bas"] <= d["sicak_ay_son"], "sıcak mevsim ters"),
     (lambda d: d["kisi_alt"] <= d["kisi_ust"], "hane büyüklüğü aralığı ters"),
+    (lambda d: d["yun_fiyat"] < d["ham_fiyat"], "yün ipten pahalı: ev emeği zarar ettirir"),
     (lambda d: d["kervan_isi_alt"] <= d["kervan_isi_ust"], "kervan işi aralığı ters"),
     (lambda d: d["carsi_acilis"] < d["carsi_kapanis"], "çarşı açılmadan kapanıyor"),
     (lambda d: d["han_acilis"] < d["han_kapanis"], "han açılmadan kapanıyor"),

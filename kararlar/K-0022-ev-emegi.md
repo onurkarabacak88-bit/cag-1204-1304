@@ -1,6 +1,6 @@
 # K-0022 · Ev emeği: kalabalık hanede ikinci çalışan ip eğirir, dokumacı şehirden alır (iş sırası 2 ve 3)
 
-Tarih: 2026-12-21 · Durum: kabul (ölçüme dayalı; Y4 denetimi bekliyor)
+Tarih: 2026-12-21 · Durum: **askıda**. Fable denetimi (raporlar/2026-12-21-fable-denetim-k0017-k0022.md) 4.1–4.3 ve O1 düzelmeden kabul sayılmaz
 
 ## Sorun
 10 yıllık koşuda sakin yıllarda kış açlığı %9–20 çıkıyordu. AI Studio'ya göre 100 yılın en büyük tehlikesi buydu (K-0012 denetimi).
@@ -32,6 +32,9 @@ E. Kalabalık hanede (`ev_emegi_esik`) ikinci bir çalışan akşam evde ip eği
   - toplam açlık 0,132 → 0,072;
   - haksız açlık 0, sapma 0.
 - `test_kis_aclik_calisan_bagimli_orani` **beklemede kaldı:** aynı orandaki haneler arasında fark 0,42'ye kadar. İtirazlara bakın.
+
+## Düzeltme (K-0023)
+Fable'ın denetiminden sonra 20 tohumla, yün girdisiyle ve doğru taban kolla ölçüldü. Kalabalık hamal hanesinin kış açlığı 0,614 → 0,113 değil, **0,535 → 0,309**. 6 kişilik hane 0,62 → 0,49. Etki gerçek ama küçük; sorun çözülmedi.
 
 ## İtirazlar
 - **Claude, Codex'in ölçütüne:** oran tek başına yetmez; ikinci çalışanın kazancı (ip, 30 pul) hamal gündeliğinin (100 pul) üçte biri. Oran kazanç gücüyle tartılmalı mı, yoksa ev emeğinin getirisi mi yetersiz? Dört yapay zekâya sorulacak (Y4).

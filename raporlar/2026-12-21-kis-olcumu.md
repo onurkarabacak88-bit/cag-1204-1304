@@ -42,3 +42,37 @@ E kolu.
 - `ev_emegi_stok` (5): stok sınırı.
 - Dokumacı ham malını önce şehirde, aynı sur içindeki evlerden `ham_fiyat`'a alır (G10); bulamazsa köyden.
 - Ölçüm çekirdekte de aynı: toplam açlık 0,132 → 0,072, kalabalık hanenin kış açlığı 0,614 → 0,113, haksız 0, sapma 0.
+
+---
+
+## DÜZELTME (K-0023, Fable denetiminden sonra): yukarıdaki E sonucu abartılıydı
+
+Fable'ın gösterdiği üç hata:
+- "A mevcut" kolu çekirdekteki ev emeğini de içeriyordu; rapor yeniden üretilemiyordu.
+- İp yoktan üretiliyordu.
+- 4 tohum ve ortalama, hane büyüklüğü uçurumunu gizliyordu.
+
+Yeni koşu:
+- Taban kolda ev emeği kapalı.
+- İp yünden eğriliyor (15 pul).
+- Gündelik akşam ödeniyor.
+- **20 tohum**, 10 yıl. Kış açlığı her büyüklükte ayrı, tohumlar havuzlu.
+
+| Hane | A taban (ev emeği yok) | E çekirdek (ip, yün) |
+|---|---|---|
+| hamal 2 | 0,00 | 0,00 |
+| hamal 3 | 0,01 | 0,00 |
+| hamal 4 | 0,20 | 0,18 |
+| hamal 5 | **0,49** | **0,22** |
+| hamal 6 | **0,62** | **0,49** |
+| diğer 5 | 0,28 | 0,24 |
+| diğer 6 | 0,32 | 0,28 |
+| **Toplam açlık** | 0,101 | 0,076 |
+| Haksız açlık | 0 | 0 |
+
+**Sonuç:**
+- Ev emeği yardım ediyor, ama ilk raporda söylendiği kadar değil. Kalabalık hamal hanesinin kış açlığı 0,535'ten 0,309'a iniyor; ilk raporda 0,113 deniyordu.
+- 6 kişilik hamal hanesi hâlâ kışın gündüzlerinin yarısında aç.
+- Hamal olmayan kalabalık haneler (zanaatkâr, batan fırıncı) da kışın %24–28 aç; ilk rapor bunlara hiç bakmamıştı.
+- Sorun çözülmedi; K-0022 askıda.
+- Asıl çözüm kişi nesnesinin haneye bağlanması ve emeğin gerçek getirisi (iş 3'ün devamı). Ayrıca hamal dışı hanelerin kış geliri (zanaat satışı kervana bağlı).

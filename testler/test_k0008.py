@@ -173,7 +173,8 @@ def test_gerceklik_bantlari():
 def test_haksiz_aclik_her_gecerli_parametrede():
     """G3 yalnız varsayılan sayılarda değil, sicilin izin verdiği her kümede tutmalı.
     Duyarlılık ölçümü (raporlar/2026-12-20-duyarlilik.md) şu kümelerde haksız açlık buldu."""
-    kumeler = [{"gun_basi": 2}, {"tur_sayisi": 4}, {"tur_sayisi": 12}, {"ek_tur": 0}, {"carsi_acilis": 12},
+    kumeler = [{"gun_basi": 2, "firin_saati": 1},   # K-0023: fırın gün başından önce (D6 tutarlılığı)
+                {"tur_sayisi": 4}, {"tur_sayisi": 12}, {"ek_tur": 0}, {"carsi_acilis": 12},
                {"carsi_kapanis": 10}, {"han_acilis": 10}, {"carsi_acilis": 17}, {"sofra_saati": 23, "eve_donus_saati": 23}]
     for k in kumeler:
         for tohum in range(3):

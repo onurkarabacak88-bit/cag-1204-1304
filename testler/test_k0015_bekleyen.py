@@ -34,6 +34,9 @@ def test_gelecek_gelir_sabahtan_harcanamaz():
         bakiye[x.hedef] = bakiye.get(x.hedef, 0) + x.pul
         assert x.kaynak == DIS or bakiye[x.kaynak] >= 0, (x.gun, x.saat, x.tur)
     assert d.zaman_sirasi_denetle() == 0
+    # Fable (K-0023): yeniden oynatma tek başına totolojidir; asıl iddia gündeliğin iş görülmeden ödenmemesi
+    gundelikler = [x for x in d.defter.hareketler if x.tur in ("gundelik", "kervan_gundelik")]
+    assert gundelikler and min(x.saat for x in gundelikler) >= d.p.isleme_saati
 
 
 def test_ayni_anda_is_ve_uretim_yok():
@@ -43,6 +46,10 @@ def test_ayni_anda_is_ve_uretim_yok():
     d.calistir(10)
     islemeler = [k for k in d.gunluk_kayit if k["e"] == "isleme" and k["sonuc"] == "yapti"]
     assert islemeler and d.yerinde_olmayan_uretim() == 0
+    # Fable (K-0023): işçi yolu da dahil, hiçbir işleme sabah handa olmaz; her işleme kayıtlıdır
+    cikti = [x for x in d.mal.hareketler if x.tur == "isleme" and x.cins == "donusum_cikti"]
+    assert all(x.saat >= d.p.isleme_saati for x in cikti)
+    assert len(cikti) == sum(k["adet"] for k in islemeler)
     usta = next(h for h in d.haneler if h.tur == "zanaat")
     d.mal.uret({usta.hesap: 1000}, "ham", 1, "deneme", d.saat.gun, d.p.ham_alim_saati)
     d.mekan.tasi(usta.id, "han")
@@ -61,18 +68,22 @@ def test_bilgi_kaynagi_ve_zamani():
 
 
 def test_gorunumde_kanalsiz_bilgi_yok():
-    """Fable: kapıların kapandığını herkes anında biliyordu. Kapıya gelen hemen görür; şehrin geri kalanı ertesi sabah
-    tellaldan duyar; o zamana kadar görünümünde kapı bilgisi yoktur."""
+    """Fable: kapıların kapandığını herkes anında biliyordu; denetimde (K-0023) tellal gecikmesi de fiilen sıfırdı.
+    Kapıya gelen hemen görür; şehrin geri kalanı ertesi sabah tellaldan duyar: öğrenme anı olaydan sonradır."""
     d = Dunya(0)
     d.calistir(2)
     d.kapilari_ayarla(True)
     for h in d.haneler:
         assert "kapilar_kapali" not in d.gorunum(h)
-    d.calistir(1)
+    d.calistir(1)   # kapının kapandığı gün: yalnız kapıya gelen görür
+    gorenler = {h.id for h in d.haneler if "kapilar_kapali" in d.gorunum(h)}
+    assert all(b.kaynak == "gordu" for h in d.haneler for b in d.bildikleri(h) if b.konu == "kapilar")
+    assert len(gorenler) < len(d.haneler)
+    d.calistir(1)   # ertesi sabah tellal
     for h in d.haneler:
         assert d.gorunum(h)["kapilar_kapali"] is True
         k = [b for b in d.bildikleri(h) if b.konu == "kapilar"]
-        assert k and k[-1].ogrenme_an >= k[-1].olay_an and k[-1].kaynak in ("gordu", "duydu")
+        assert k and all(b.ogrenme_an > b.olay_an for b in k if b.kaynak == "duydu")
 
 
 # ── Anayasa: D7 kişi sürekliliği ──

@@ -135,3 +135,16 @@ Tutanak: raporlar/2026-12-21-k0016-tartisma.md. Bununla Fable'ın 80 bulgusunun 
 | 1d Kişi nesnesi (asgari) | K-0021 | Bitti; haneye bağlama iş 3'te |
 | 1e Katık mutabakatı | K-0018 | Bitti: katık teklif nesnesinden, mutabakat 0, görünümde |
 
+## Fable denetimi (K-0023, 21 Aralık 2026)
+| Konu | Durum |
+|---|---|
+| Gündelik iş görülmeden sabah ödeniyordu | Düzeltildi: akşam, çarşının son turunda |
+| İşçi üretimi handa, kayıtsız | Düzeltildi: akşam, kayıtla |
+| Tellal gecikmesi fiilen 0 | Düzeltildi: ertesi gün |
+| İp yoktan üretiliyordu | Düzeltildi: yün köyden, 15 pul |
+| Kış raporu yeniden üretilemiyordu; etki abartılıydı | Düzeltildi: 20 tohum; kalabalık hamal 0,535 → 0,309 (0,113 değil) |
+| Sahte yeşil testler | Sıkılaştırıldı |
+| K-0022 | Askıda (O1 200 koşu, AI Studio denetimi) |
+| Kanalsız bilgi (rakip fiyatı, tercihler, ip yeri) | Açık |
+| Kapalı kapıdan köy ve kervan işlemleri | Açık, dilim 3b |
+

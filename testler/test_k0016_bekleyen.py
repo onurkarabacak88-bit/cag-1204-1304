@@ -4,7 +4,6 @@ import pytest
 
 from cekirdek import Dunya
 
-D3 = pytest.mark.xfail(strict=True, reason="dilim 3: katık mutabakatı (K-0016, iş sırası 1e)")
 D4 = pytest.mark.xfail(strict=True, reason="dilim 4: G12, G1 eki, G11 eki, kişi arama, iflas (K-0016)")
 
 
@@ -20,7 +19,9 @@ def test_katik_alim_tuketim_mutabakati():
 
 
 def test_her_satis_teklif_nesnesinden():
-    """Fable: ekmek teklif nesnesinden satılıyor, katık doğrudan satis ile. G9 her satışta geçerli olmalı."""
+    """Fable: ekmek teklif nesnesinden satılıyor, katık doğrudan satis ile. G9 her satışta geçerli olmalı.
+    KAPSAM (Fable denetimi, K-0023): bu test yalnız çarşı perakendesini (ekmek, katık) ölçer. Ip satışı, odun,
+    köy ve kervan alımları henüz teklifsiz; pazarlık maddesiyle (iş 6) teklif nesnesine girecek."""
     d = Dunya(0)
     d.calistir(10)
     assert d.teklifsiz_satislar() == 0

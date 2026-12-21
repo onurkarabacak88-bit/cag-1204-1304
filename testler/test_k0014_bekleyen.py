@@ -4,15 +4,17 @@ import pytest
 
 from cekirdek import Dunya
 
-KIS = pytest.mark.xfail(strict=True, reason="dilim 3: kış ölçümü ve hane emek arzı (K-0014 adım 2-3)")
 YUK = pytest.mark.xfail(strict=True, reason="dilim 4: yükümlülük nesnesi (K-0014 adım 4-7)")
 
 
 def test_hane_emek_arzi_kisi_sayisindan():
-    """Hanenin günlük iş arayan kişi sayısı çalışabilir üyelerinden türer (sabit tek kişi değil)."""
+    """Hanenin çalışan sayısı tek kişi değil (K-0022). Fable (K-0023): sayı emeğe bağlı olmalı; ikinci çalışanı olan
+    hamal hanesi gerçekten çalışır (yün alır, ip eğirir). Kişiden türetme K-0021 bağlanınca."""
     d = Dunya(0)
-    h = max(d.haneler, key=lambda x: d.ihtiyac(x))
+    h = max((x for x in d.haneler if x.tur == "hamal"), key=lambda x: d.ihtiyac(x))
     assert d.emek_arzi(h) > 1
+    d.calistir(10)
+    assert any(x.tur == "ip_egirme" and x.cins == "donusum_cikti" for x in d.mal.hareketler)
 
 
 @YUK
