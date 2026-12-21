@@ -7,6 +7,7 @@ Kural:
 """
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Sequence, TypeVar
 
@@ -42,9 +43,11 @@ class Zar:
         return d
 
 
-def alt_zar(*anahtar: int) -> Zar:
+def alt_zar(*anahtar) -> Zar:
     """Ana akışı kaydırmayan, anahtardan türeyen ayrı zar (yan olaylar: hırsızlık vb.). Algoritma sabitleri yapısaldır."""
     d = 0
+    anahtar = tuple(int.from_bytes(hashlib.sha256(k.encode()).digest()[:4], "big") if isinstance(k, str) else k
+                    for k in anahtar)   # K-0028: mekanizma adı da anahtar olabilir (akış zarı)
     for k, carpan in zip(anahtar, (1000003, 7919, 104729, 1)):
         d ^= k * carpan
     return Zar(d)

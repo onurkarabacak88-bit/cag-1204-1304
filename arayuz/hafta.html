@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kayseri'de Bir Hafta · Çağ 1204–1304</title>
+<style>
+  :root { --kagit:#f4ecd8; --murekkep:#2b2118; --kirmizi:#8a2b1d; --soluk:#7a6a55; }
+  body { margin:0; background:var(--kagit); color:var(--murekkep); font:16px/1.5 Georgia, "Times New Roman", serif; }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; } .alt { color:var(--soluk); margin:0 0 20px; }
+  pre { background:#fffaf0; border:1px solid #d8c8a8; padding:14px; white-space:pre-wrap; font:15px/1.5 "Courier New", monospace; }
+  textarea { width:100%; min-height:120px; font:15px/1.5 "Courier New", monospace; padding:10px; box-sizing:border-box; }
+  button { background:var(--kirmizi); color:#fff; border:0; padding:9px 16px; font:inherit; cursor:pointer; margin:6px 6px 6px 0; }
+  button.ikincil { background:#fffaf0; color:var(--murekkep); border:1px solid #b9a582; }
+  .hayatlar a { display:inline-block; margin:4px 8px 4px 0; } .hata { color:var(--kirmizi); white-space:pre-wrap; }
+  .gizli { display:none; } details { margin:12px 0; } code { background:#fffaf0; padding:1px 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kayseri'de Bir Hafta</h1>
+  <p class="alt">Temmuz 1211. Sekiz hayat, aynı şehir. Her gün planını yaz; herkes yazınca gün işler.</p>
+
+  <section id="kur">
+    <button onclick="yeniOyun()">Yeni oyun kur</button>
+    <label> tohum <input id="tohum" type="number" value="1211" style="width:90px"></label>
+    <div id="baglantilar" class="hayatlar"></div>
+  </section>
+
+  <section id="oyun" class="gizli">
+    <pre id="ekran">…</pre>
+    <div id="hata" class="hata"></div>
+    <textarea id="komut" placeholder="ör.&#10;git çarşı&#10;tezgah aç&#10;öde 3&#10;ekmek al&#10;rutin"></textarea>
+    <button onclick="yolla()">Günü planla</button>
+    <button class="ikincil" onclick="yenile()">Ekranı yenile</button>
+    <button class="ikincil" onclick="baslat()">Oyunu başlat</button>
+    <button class="ikincil" onclick="zorla()">Bekleme, günü işlet</button>
+    <div id="durum" class="alt"></div>
+    <details><summary>Komutlar</summary><pre id="yardim">Yükleniyor…</pre></details>
+  </section>
+</main>
+<script>
+const q = new URLSearchParams(location.search);
+let OYUN = q.get("oyun"), ANAHTAR = q.get("anahtar");
+
+async function yeniOyun() {
+  const t = document.getElementById("tohum").value || 1211;
+  const r = await fetch(`/api/hafta/yeni?tohum=${encodeURIComponent(t)}`, {method: "POST"});
+  const o = await r.json();
+  const kutu = document.getElementById("baglantilar");
+  kutu.innerHTML = "<p>Her hayatın bağlantısı (oyuncuya ver):</p>";
+  for (const [ad, a] of Object.entries(o.hayatlar)) {
+    const link = `${location.origin}/hafta?oyun=${o.oyun}&anahtar=${a}`;
+    const metin = `${location.origin}/h/${o.oyun}/${a}`;
+    kutu.insertAdjacentHTML("beforeend",
+      `<div><a href="${link}">${ad}</a> · yalnız metin: <code>${metin}</code></div>`);
+  }
+}
+
+async function yenile() {
+  const r = await fetch(`/h/${OYUN}/${ANAHTAR}`);
+  document.getElementById("ekran").textContent = r.ok ? await r.text() : "Oyun bulunamadı.";
+  const d = await fetch(`/api/hafta/${OYUN}`);
+  if (d.ok) {
+    const s = await d.json();
+    document.getElementById("durum").textContent =
+      `${s.basladi ? "" : "Başlamadı · "}Gün ${s.gun} · katılan: ${s.katilan.join(", ")} · plan bekleyen: ${s.bekleyen.join(", ") || "kimse"}`;
+  }
+}
+
+async function yolla() {
+  const komutlar = document.getElementById("komut").value;
+  const r = await fetch(`/api/hafta/${OYUN}/${ANAHTAR}`, {method: "POST", headers: {"Content-Type": "application/json"},
+                         body: JSON.stringify({komutlar})});
+  const s = await r.json();
+  document.getElementById("hata").textContent = (s.hatalar || []).join("\n");
+  document.getElementById("ekran").textContent = s.ekran;
+  if (!(s.hatalar || []).some(h => !h.startsWith("uyarı"))) document.getElementById("komut").value = "";
+  yenile();
+}
+
+async function baslat() {
+  await fetch(`/api/hafta/${OYUN}/baslat/oyun`, {method: "POST"});
+  yenile();
+}
+
+async function zorla() {
+  await fetch(`/api/hafta/${OYUN}/zorla/gun`, {method: "POST"});
+  yenile();
+}
+
+async function yardim() {
+  const r = await fetch(`/api/hafta/${OYUN}/${ANAHTAR}`, {method: "POST", headers: {"Content-Type": "application/json"},
+                         body: JSON.stringify({komutlar: "yardım"})});
+  const s = await r.json();
+  document.getElementById("yardim").textContent = (s.hatalar || [""])[0];
+}
+
+if (OYUN && ANAHTAR) {
+  document.getElementById("kur").classList.add("gizli");
+  document.getElementById("oyun").classList.remove("gizli");
+  yenile(); yardim();
+  setInterval(yenile, 15000);
+}
+</script>
+</body>
+</html>

@@ -131,4 +131,5 @@ def test_dokumaci_yalniz_bildigi_evden_ip_alir():
     for x in satislar:
         alici = next(h for h in d.haneler if h.hesap == x.kaynak)     # parayı ödeyen dokumacı
         satici = next(h for h in d.haneler if h.hesap == x.hedef)
-        assert d.bilir(alici.id, "ip_egirir", satici.id)
+        # K-0028: tezgâhında ip satarken görülen de bilinir ("satar"); ikisi de kaynaklı bilgidir (G11)
+        assert d.bilir(alici.id, "ip_egirir", satici.id) or d.bilir(alici.id, "satar", f"ham:{satici.id}")

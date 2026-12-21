@@ -5,9 +5,20 @@ değil dünyadan öğrenir; her bot, ileride bir oyuncunun oturabileceği bir ko
 
 Evvel ile aynı altyapı: FastAPI + Vite/React, Railway'de Dockerfile ile.
 
+## Kayseri'de Bir Hafta (K-0028): yeni çekirdekle oyna
+
+`/hafta` adresinde **Yeni oyun kur** düğmesi sekiz hayatın bağlantısını verir: Hamal Hasan, Saraç Vartan, Köylü İlyas,
+Dul Hatice, Fırıncı Yusuf, Değirmenci Yakub, Tüccar Meryem, Debbağ Mihran. Her bağlantı bir oturumdur; aynı dünyada
+herkes kendi hanesini görür. Her gün planını yazarsın (`git çarşı; tezgah aç; öde 3; ekmek al; rutin`). Katılan herkes
+planını yollayınca gün işler. Katılmayan hayatları botlar aynı kurallarla yaşatır.
+
+Yalnız metinle oynamak için (web okuyabilen yapay zekâlar): `GET /h/<oyun>/<anahtar>` ekranı verir,
+`GET /h/<oyun>/<anahtar>?k=git çarşı;ekmek al` planı yollar. Komutlar için plana `yardım` yaz.
+
 ## Klasörler
 
-- `cekirdek/` · yeni motor (saat, defter, dünya). Arayüzü tanımaz.
+- `cekirdek/` · yeni motor (saat, defter, dünya, hayat mekanizmaları, katalog). Arayüzü tanımaz.
+- `arayuz/` · metin oturumu ve ortak dünya sunucusu (K-0028). Çekirdeği okur, değiştirmez.
 - `testler/` · dilim kapıları (`python -m pytest -q testler`).
 - `prototip/index.html` · oynanabilir eski prototip; dilim dilim yeni çekirdeğe taşınıyor. `/prototip` adresinde.
 - `src/` · React arayüz (şimdilik çekirdeğin durum ekranı).

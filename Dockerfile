@@ -13,6 +13,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY --from=frontend /app/static ./static
 COPY main.py ./
 COPY cekirdek ./cekirdek
+COPY arayuz ./arayuz
 COPY prototip ./prototip
 ENV PORT=8080
 EXPOSE 8080

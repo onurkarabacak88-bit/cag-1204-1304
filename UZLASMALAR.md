@@ -215,3 +215,5 @@ Rapor: `raporlar/2026-12-21-grok-oyun.md`. Puanlama Grok'un ücretsiz sınırı 
 | Mekanizma başına ayrı zar | Tasarımcı kabul (Fable önerisi) |
 | Varış sırası niyet akışına | Ertelendi (çok oyunculu dilim) |
 | "Kendiliğinden plan" pytest değil, insan deneyi | Uzlaşıldı (Fable, AI Studio, Gemini) |
+| Uygulama (21 Aralık akşamı): altı madde koda geçti, `/hafta` ortak dünya | Claude; denetim bekliyor (Fable) |
+| Hasan haftada söz yaşamıyor | Bulgu; H6 (konut, kira) ile |

@@ -77,6 +77,7 @@ Makine (dilim 4, `testler/test_k0028_bekleyen.py`):
 - `test_ilk_halka_kurulur`: dört hayat (tek yetişkinli hane ve kişi olarak köylü dahil) dünyada yaşar.
 - `test_acik_yukumluluk_yarinki_niyeti_belirler`: Fable'ın makine ölçütü. 7. gün sonunda ilk halkanın en az üçünde açık bir yükümlülük var ve ertesi günün niyeti o muhatabı hedefliyor.
 - `test_sekiz_hayat_oynanabilir`: sekiz başlangıç hayatının her biri dünyada yaşar ve 7 gün sonunda her birinin defterde en az bir kendi işlemi vardır.
+- `test_ilk_halka_haftada_soz_yasar` ve `test_vadesi_gelen_soz_yarinki_plana_girer`: uygulamada eklendi (aşağıya bakın).
 - `test_ikinci_halka_kodsuz_eklenir`: debbağ katalog kaydıyla eklenir, ürettiği deri tezgâha çıkar, çekirdek dosyalarına dokunulmaz.
 
 İnsan: hafta testi tutanağı (H5).
@@ -88,3 +89,53 @@ Makine (dilim 4, `testler/test_k0028_bekleyen.py`):
 - **Fable:** `test_zincir_kirilir` totolojik, `test_ortak_dunya` tek iş parçacıklı çekirdekte kendiliğinden geçer. Cevap: ikisi de alınmadı.
 - **Codex** (taslağında): "Beş mesleği birbirine mutlaka bağlamak önceden yazılmış hikâye yaratır." Cevap: kabul, bu yüzden Kimi'nin sıkı zinciri değil, Codex'in alternatif maliyeti alındı.
 - **Claude, kendine:** İlk halkaya Hatice'yi koymak işi zorlaştırıyor, çünkü en çok yeni mekanizmayı o istiyor (Fable). Bilerek koyuldu: dükkânı ve sermayesi olmayan bir hayat ilk halkada çalışmazsa, iskelet yalnız tüccara göre kurulmuş olur (Codex'in "tasarım sınavı").
+
+## Uygulama (21 Aralık 2026, Claude)
+
+Tasarımcı: "bütün eski yazdığımız ve gayet iyi denilenleri de geçirerek 6 maddeyi de hallet", "oynayacak hale getir".
+
+**Yapılanlar:**
+1. **Ayrı zar.** `Dunya.akis(ad)`: kervan, uretim, dis_alim, yakit, sira, isci ve soylenti kendi akışından çeker. Kayıt v13 (`_goc_12_13`). Yalnız `kese_zanaat` değişince kervan günleri artık aynı kalıyor.
+2. **Hayat mekanizmaları** (`cekirdek/hayat.py`, meslek adı yok):
+   - yükümlülük (kısmi ifa, vade, gecikme), emanet, üretim partisi (girdi kilitli), onarım, bakım emeği
+   - kredi: tek sayı yok; bilen ile borçlu çiftinin tutulan ve bozulan söz sayısından ve açık borçtan türer (G5)
+   - tezgâh ve veresiye, aracı (toplama, avans, sipariş ve bakiyesi), doğal üretim ve alet yıpranması
+   - kulak verme (söylenti)
+   - ödenemeyen gündelik artık vadeli yükümlülük; önceden hiç ödenmiyordu
+   - işçi, tanıdığına vadeli çalışabilir
+3. **Sekiz hayat** `cekirdek/katalog.py`'den kuruluyor.
+   - Köylü kendi tarlasının ekmeğini yer ve yıpranmış koşumla başlar (Codex).
+   - Tüccar ip ve koşum toplar, deri toplamaz; deri saracın girdisidir.
+   - Seyyar satıcı testi (K-0026) katalogla geçti.
+4. **İsteyen bot.**
+   - Vadesi gelen söz, iki tarafın ertesi günkü planına muhatabıyla girer.
+   - Siparişin üretim adımı da muhatabını taşır.
+5. **Metin arayüzü** (`arayuz/oturum.py`, saf ekran) ve ortak dünya (`arayuz/sunucu.py`, `/hafta`, `/h/<oyun>/<anahtar>`).
+6. **Hız ve bakım.**
+   - Bilgi dizini (`bilgi.py`) ve açık söz listesi eklendi.
+   - Göç (`goc.py`) ve bilgi yöntemleri dunya.py'den ayrıldı. dunya.py 1.201 satırdan 1.103 satıra indi; cırcır 1.103'te.
+
+**Ayar** (tahmin; 30 günlük ilk koşuda Hatice, Vartan ve Mihran batıyordu):
+- kosum_fiyat 300, ip_satis 40, koylu_yun 2, egirme_saat 3, bakim_saat_cocuk 2, kucuk_cocuk_yas 11, debbag_gunluk 2
+- Satıcının tezgâhı bütün serbest malını gösterir.
+- Girdi alımında birkaç günlük ekmek parası ayrılır.
+
+Sonrasında 4 tohumla 30 günde sekiz hayatın sekizi de geçiniyor. Hatice sınırda: kesesi sıfıra yakın, aç kaldığı gün 1. Para sapması ve haksız açlık 0.
+
+**Ölçüt değişikliği (açıkça):**
+- `test_acik_yukumluluk_yarinki_niyeti_belirler` **bekliyor**, eşiği gevşetilmedi. Ekonomi düzelince sözler hafta içinde kapanıyor; 7. gün sonunda açık söz kalmıyor.
+- Ölçütün iki parçası ayrı testlere bölündü:
+  - `test_ilk_halka_haftada_soz_yasar`: haftada en az üçü bir söz yaşar.
+  - `test_vadesi_gelen_soz_yarinki_plana_girer`: vadesi gelen her söz plana muhatabıyla girer.
+- Denetçinin bakacağı yer burası.
+
+**Bulgu:** Hamal Hasan bir haftada hiçbir söz yaşamıyor, sekiz hayatın en sığı o.
+- Codex'in taslağında Hasan'ın sözü kiraydı. Kira, konut (H6) gelmeden yok.
+- İlyas'ın hamal tutması da ekonomik değil: fazladan getirdiği yük, gündeliği karşılamıyor.
+
+**10 yıllık ölçüm** (`raporlar/2026-12-21-k0028-olcum.md`):
+- Ayrı zar ekonomiyi değiştirmedi.
+- Sekiz hayatla açlık 0,079'dan 0,125'e çıktı. Dul ve tüccar uzun koşuda dayanmıyor, esnafın açlığı arttı, köy kesesi eriyor.
+- Haftalık oyun için yeterli, 100 yıl için değil. Açık bulgu: uzun koşu ayarı (dış talep, tüccarın pazarı) sıradaki ekonomi işi.
+
+**Prototipten taşınmayanlar (sıradaki adım):** kefillik, pazarlık, bulunan kese ve şahitlik, misafir ağırlama.

@@ -1,11 +1,12 @@
 """Çağ 1204–1304 · sunucu. Evvel düzeni: FastAPI, Vite ile derlenmiş React `static/` altından sunulur."""
 import pathlib
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Body
+from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from cekirdek import Dunya, pul_to_g
+from arayuz import sunucu
 
 app = FastAPI(title="Çağ 1204–1304")
 KOK = pathlib.Path(__file__).parent
@@ -28,6 +29,62 @@ def dunya_ozet(tohum: int = 1211, gun: int = 60):
         "aclik_hane": sum(1 for a in o["aclik"] if a > 0), "haksiz_aclik": d.haksiz_aclik(),
         "haneler": [{"ad": h.ad, "tur": h.tur, "kese_G": pul_to_g(d.defter.bakiye[h.hesap])} for h in d.haneler],
     }
+
+
+# ── K-0028: Kayseri'de Bir Hafta, ortak dünya ──
+@app.get("/hafta")
+def hafta_sayfasi():
+    return FileResponse(KOK / "arayuz" / "hafta.html")
+
+
+@app.post("/api/hafta/yeni")
+def hafta_yeni(tohum: int = 1211):
+    return sunucu.oyun_kur(tohum)
+
+
+@app.get("/api/hafta/{oyun}")
+def hafta_durum(oyun: str):
+    s = sunucu.durum(oyun)
+    if s is None:
+        raise HTTPException(404, "oyun yok")
+    return s
+
+
+@app.post("/api/hafta/{oyun}/{anahtar}")
+def hafta_plan(oyun: str, anahtar: str, komutlar: str = Body(..., embed=True)):
+    s = sunucu.plan_yolla(oyun, anahtar, komutlar)
+    if s is None:
+        raise HTTPException(404, "oyun ya da anahtar yok")
+    return s
+
+
+@app.post("/api/hafta/{oyun}/baslat/oyun")
+def hafta_baslat(oyun: str):
+    if not sunucu.baslat(oyun):
+        raise HTTPException(404, "oyun yok")
+    return sunucu.durum(oyun)
+
+
+@app.post("/api/hafta/{oyun}/zorla/gun")
+def hafta_zorla(oyun: str):
+    if not sunucu.gunu_zorla(oyun):
+        raise HTTPException(404, "oyun yok")
+    return sunucu.durum(oyun)
+
+
+@app.get("/h/{oyun}/{anahtar}", response_class=PlainTextResponse)
+def hafta_metin(oyun: str, anahtar: str, k: str = ""):
+    """Yalnız GET ile oynamak için: k boşsa ekran, doluysa plan (komutlar ';' ile)."""
+    if k:
+        s = sunucu.plan_yolla(oyun, anahtar, k)
+        if s is None:
+            raise HTTPException(404, "oyun ya da anahtar yok")
+        bas = "Gün işledi.\n\n" if s["gun_isledi"] else "Plan alındı; öbür oyuncular bekleniyor.\n\n"
+        return ("\n".join(s["hatalar"]) + "\n\n" if s["hatalar"] else "") + bas + s["ekran"]
+    e = sunucu.ekran(oyun, anahtar)
+    if e is None:
+        raise HTTPException(404, "oyun ya da anahtar yok")
+    return e
 
 
 @app.get("/prototip")

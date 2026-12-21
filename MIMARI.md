@@ -38,6 +38,22 @@ Yeni bir şey eklemenin üç yolu var:
 
 Çekirdekte meslek adıyla dal yazılmaz (M9). Bu kural cırcırla, yani sayı yalnız azalacak biçimde ölçülür.
 
+### K-0028'de ne kuruldu
+
+- `cekirdek/katalog.py`: `Meslek` ve `Hayat` kayıtları. Sayısal alanlar sicildeki parametrenin adıdır (P1).
+  Sekiz başlangıç hayatı burada; yeni bir hayat kod değil kayıttır (`test_ikinci_halka_kodsuz_eklenir`).
+- `cekirdek/hayat.py`: meslek adı bilmeyen genel mekanizmalar.
+  - Yükümlülük: kısmi ifa, vade, gecikme.
+  - Emanet; üretim partisi (girdi kilitli); onarım.
+  - Bakım emeği.
+  - Kredi: kanaatten türer, tek sayı yok (G5).
+  - Tezgâh ve veresiye, aracı ve avans, doğal üretim ve alet yıpranması.
+  - Kulak verme (söylenti).
+  - İsteyen bot: vadesi gelen söz yarınki plana muhatabıyla girer.
+- `cekirdek/goc.py`: kayıt göçleri dunya.py'den ayrıldı.
+- `Dunya.akis(ad)`: her mekanizmanın kendi zar akışı. Bir başlangıç koşulu ilgisiz mekanizmanın zarını kaydırmaz.
+- `arayuz/oturum.py`: bir hanenin gözünden metin ekranı (saf) ve komutların niyete çevrilmesi. `arayuz/sunucu.py`: aynı dünyada sekiz oturum.
+
 ## Modüller (K-0002 ile güncellendi)
 
 | Modül | Görev |

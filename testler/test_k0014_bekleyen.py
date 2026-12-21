@@ -11,7 +11,9 @@ def test_hane_emek_arzi_kisi_sayisindan():
     """Hanenin çalışan sayısı tek kişi değil (K-0022). Fable (K-0023): sayı emeğe bağlı olmalı; ikinci çalışanı olan
     hamal hanesi gerçekten çalışır (yün alır, ip eğirir). Kişiden türetme K-0021 bağlanınca."""
     d = Dunya(0)
-    assert all(d.emek_arzi(h) == d.p.acilis_yetiskin for h in d.haneler)   # K-0025: emek kişiden türer
+    for h in d.haneler:   # K-0025: emek kişiden türer; K-0028: katalog hanesi kendi yetişkin sayısıyla (dul: bir)
+        m = d.katalog_meslegi(h)
+        assert d.emek_arzi(h) == (d._sayi(m.yetiskin) if m is not None and m.yetiskin is not None else d.p.acilis_yetiskin)
     d.calistir(90)
     # Codex (K-0024): şehirde herhangi biri değil, belli bir hane çalışmalı: yününü o alır, ipi onun partisidir.
     # K-0025: eğiren her hane iki el sahibidir ve eğirdiği akşam kesesi geçim süresince erimişti.

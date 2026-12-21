@@ -1,0 +1,122 @@
+"""Ortak dünya sunucusu (K-0028): aynı Kayseri'de sekiz hayat, her biri ayrı bir oturumdan.
+
+Akış: oyun kurulur → her hayatın bir anahtarı olur → oyuncular katılır (ekranı ilk okuyuş katılmaktır) →
+oyunu kuran "başlat" der (ya da sekiz hayatın sekizi katılır) → katılan bütün oturumlar planını yollayınca gün işler.
+Katılmayan hayatları botlar aynı kurallarla yaşatır (M5). Başlamadan yollanan plan ilk günün planıdır.
+Yalnız GET ile de oynanır (web okuyabilen yapay zekâlar için): /h/{oyun}/{anahtar} ekran, ?k=komutlar plan.
+Anahtar bir oturum ayırıcısıdır, kimlik bilgisi değildir; oyun bellekte durur, sunucu yeniden başlarsa silinir.
+"""
+from __future__ import annotations
+
+import secrets
+import threading
+from typing import Dict, Optional
+
+from cekirdek import Dunya
+
+from .oturum import YARDIM, Oturum
+
+KILIT = threading.Lock()
+OYUNLAR: Dict[str, dict] = {}
+EN_COK_OYUN = 20
+
+
+def oyun_kur(tohum: int) -> dict:
+    with KILIT:
+        if len(OYUNLAR) >= EN_COK_OYUN:
+            eski = sorted(OYUNLAR, key=lambda k: OYUNLAR[k]["sira"])[0]
+            OYUNLAR.pop(eski)
+        d = Dunya(tohum)
+        oyun = secrets.token_hex(4)
+        anahtarlar = {secrets.token_hex(6): ad for ad in d.hayat_haneleri}
+        OYUNLAR[oyun] = {"d": d, "anahtar": anahtarlar, "katilan": set(), "hazir": set(), "sira": len(OYUNLAR),
+                         "tohum": tohum, "basladi": False}
+        return {"oyun": oyun, "tohum": tohum, "hayatlar": {ad: a for a, ad in anahtarlar.items()}}
+
+
+def _bul(oyun: str, anahtar: str):
+    o = OYUNLAR.get(oyun)
+    if o is None or anahtar not in o["anahtar"]:
+        return None, None
+    d = o["d"]
+    return o, Oturum(d, d.hayat_haneleri[o["anahtar"][anahtar]])
+
+
+def katil(oyun: str, anahtar: str) -> Optional[str]:
+    with KILIT:
+        o, ot = _bul(oyun, anahtar)
+        if o is None:
+            return None
+        o["katilan"].add(anahtar)
+        return ot.ekran()
+
+
+def durum(oyun: str) -> Optional[dict]:
+    o = OYUNLAR.get(oyun)
+    if o is None:
+        return None
+    d = o["d"]
+    return {"gun": d.saat.gun + 1, "basladi": o["basladi"], "katilan": sorted(o["anahtar"][a] for a in o["katilan"]),
+            "hazir": sorted(o["anahtar"][a] for a in o["hazir"]),
+            "bekleyen": sorted(o["anahtar"][a] for a in o["katilan"] - o["hazir"])}
+
+
+def ekran(oyun: str, anahtar: str) -> Optional[str]:
+    with KILIT:
+        o, ot = _bul(oyun, anahtar)
+        if o is None:
+            return None
+        o["katilan"].add(anahtar)
+        bekleyen = sorted(o["anahtar"][a] for a in o["katilan"] - o["hazir"])
+        alt = (f"\n\nBu günün planını {'yolladın; ' if anahtar in o['hazir'] else 'henüz yollamadın; '}"
+               f"planı bekleyenler: {', '.join(bekleyen) or 'kimse'}."
+               + ("" if o["basladi"] else " Oyun henüz başlamadı: oyuncular katılıyor."))
+        return ot.ekran() + alt
+
+
+def plan_yolla(oyun: str, anahtar: str, metin: str) -> Optional[dict]:
+    """Planı verir. Katılan herkes hazırsa gün işler. Dönen: hatalar, gün işledi mi, yeni ekran."""
+    with KILIT:
+        o, ot = _bul(oyun, anahtar)
+        if o is None:
+            return None
+        if metin.strip().lower() in ("yardim", "yardım", "?"):
+            return {"hatalar": [YARDIM], "gun_isledi": False, "ekran": ot.ekran()}
+        o["katilan"].add(anahtar)
+        hatalar = ot.gonder(metin)
+        if any(not h.startswith("uyarı") for h in hatalar):
+            return {"hatalar": hatalar, "gun_isledi": False, "ekran": ot.ekran()}
+        o["hazir"].add(anahtar)
+        isledi = False
+        if len(o["katilan"]) == len(o["anahtar"]):
+            o["basladi"] = True
+        if o["basladi"] and o["katilan"] <= o["hazir"]:
+            o["d"].calistir(1)
+            o["hazir"] = set()
+            isledi = True
+        return {"hatalar": hatalar, "gun_isledi": isledi, "ekran": ot.ekran()}
+
+
+def baslat(oyun: str) -> bool:
+    """Oyunu kuran, bekleyen hayatları botlara bırakıp oyunu başlatır; hazırsa ilk gün işler."""
+    with KILIT:
+        o = OYUNLAR.get(oyun)
+        if o is None:
+            return False
+        o["basladi"] = True
+        if o["katilan"] and o["katilan"] <= o["hazir"]:
+            o["d"].calistir(1)
+            o["hazir"] = set()
+        return True
+
+
+def gunu_zorla(oyun: str) -> bool:
+    """Plan yollamayanları beklemeden gün işler; onların hanesini o gün kendi talimatları (bot) yürütür."""
+    with KILIT:
+        o = OYUNLAR.get(oyun)
+        if o is None:
+            return False
+        o["basladi"] = True
+        o["d"].calistir(1)
+        o["hazir"] = set()
+        return True

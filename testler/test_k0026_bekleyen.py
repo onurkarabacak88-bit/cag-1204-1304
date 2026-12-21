@@ -32,8 +32,8 @@ def test_meslek_dali_artmaz():
 
 
 def test_dunya_buyumez():
-    """Bakım (K-0026, tasarımcı): dunya.py 1.201 satırda dondu; yalnız küçülür. Yeni iş motorlar/ altında ayrı dosyaya."""
-    assert len((KOK / "cekirdek" / "dunya.py").read_text(encoding="utf-8").splitlines()) <= 1201
+    """Bakım (K-0026, tasarımcı): dunya.py 1.201 satırda dondu, K-0028 göçü ve bilgi ayrılınca 1.103; yalnız küçülür. Yeni iş motorlar/ altında ayrı dosyaya."""
+    assert len((KOK / "cekirdek" / "dunya.py").read_text(encoding="utf-8").splitlines()) <= 1103
 
 
 @D4
@@ -42,8 +42,7 @@ def test_cekirdekte_meslek_dali_yok():
     assert _meslek_sabitleri() == 0
 
 
-@D4
-def test_yeni_meslek_kodsuz_eklenir():
+def test_yeni_meslek_kodsuz_eklenir():   # K-0028: katalogla geçti (seyyar satıcı kodsuz yaşıyor)
     """Tasarımcının örneği: seyyar satıcı. Yalnız katalog kaydıyla (ne alır, ne satar, nerede durur, kaç saat yürür)
     eklenen meslek dünyada yaşar: alır, satar, yer, defter sapması 0. Çekirdek dosyalarına dokunulmaz."""
     from cekirdek.katalog import Katalog, Meslek

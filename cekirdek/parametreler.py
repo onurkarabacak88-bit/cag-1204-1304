@@ -30,7 +30,7 @@ PUL_G = 100           # 1 G = 100 pul
 GUN_SAAT = 24
 SONSUZ_AN = 10 ** 9   # süresiz teklifin son anı
 IZ_UZUNLUK = 16       # durum izinin onaltılık hane sayısı
-KAYIT_SURUMU = 12      # dünya kaydının şeması (D2); her artış bir göç adımı ister
+KAYIT_SURUMU = 13      # dünya kaydının şeması (D2); her artış bir göç adımı ister
 EN_ESKI_KAYIT = 3     # göçle hâlâ okunabilen en eski kayıt sürümü
 AY_GUN = 30           # takvim sadeleştirmesi: bir ay 30 gün (mevsim hesabı için)
 YIL_AY = 12
@@ -158,6 +158,46 @@ TANIM: Tuple[Param, ...] = (
     _p("dis", "zanaat_stok_siniri", 5, "adet", 0, 100, "tahmin", "zanaatkârın satılmamış mal stoğu bu kadarsa ham mal almaz"),
     _p("dis", "odun_stok_siniri", 3, "adet", 1, 100, "tahmin", "hamal elinde bu kadar satılmamış odun varken yenisini toplamaz"),
     _p("is", "isci_alma_kat", 3, "kat", 1, 30, "tahmin", "esnaf, kesesi bu kadar gündeliğe yetiyorsa işçi alır"),
+    # ── K-0028: Kayseri'de Bir Hafta — sekiz hayatın yeni meslekleri (katalog kayıtları bu adlara başvurur) ──
+    _p("hayat", "hane_sarac", 1, "adet", 0, 20, "tasarim", "saraç hanesi (K-0028 ilk halka: Vartan)"),
+    _p("hayat", "hane_koylu", 1, "adet", 0, 20, "tasarim", "şehre mal getiren köylü hanesi (K-0028 ilk halka: İlyas)"),
+    _p("hayat", "hane_dul", 1, "adet", 0, 20, "tasarim", "tek yetişkinli, ip eğiren dul hane (K-0028 ilk halka: Hatice)"),
+    _p("hayat", "hane_tuccar", 1, "adet", 0, 20, "tasarim", "küçük tüccar: deri ve ip toplayıp kervana satar (K-0028: Meryem)"),
+    _p("hayat", "hane_debbag", 1, "adet", 0, 20, "tasarim", "debbağ: ham deriyi tabaklar (K-0028: Mihran)"),
+    _p("hayat", "kese_sarac", 600, "pul", 0, 50000, "tahmin", "saracın açılış kesesi (doğrulanmadı)"),
+    _p("hayat", "kese_koylu", 150, "pul", 0, 50000, "tahmin", "köylünün açılış kesesi (doğrulanmadı)"),
+    _p("hayat", "kese_dul", 120, "pul", 0, 50000, "tahmin", "dul hanenin açılış kesesi (doğrulanmadı)"),
+    _p("hayat", "kese_tuccar", 2500, "pul", 0, 500000, "tahmin", "küçük tüccarın açılış kesesi (doğrulanmadı)"),
+    _p("hayat", "kese_debbag", 600, "pul", 0, 50000, "tahmin", "debbağın açılış kesesi (doğrulanmadı)"),
+    _p("hayat", "kisi_dul", 3, "kisi", 1, 10, "tasarim", "dul hanenin kişi sayısı: bir yetişkin ve çocukları (Codex: iki çocuk)"),
+    _p("hayat", "yetiskin_dul", 1, "kisi", 1, 4, "tasarim", "dul hanenin yetişkin sayısı"),
+    _p("hayat", "ham_deri_fiyat", 25, "pul", 1, 1000, "tahmin", "köyden alınan bir ham derinin fiyatı (doğrulanmadı)"),
+    _p("hayat", "deri_fiyat", 70, "pul", 1, 2000, "tahmin", "debbağın tabaklanmış bir deriyi açılış satış fiyatı"),
+    _p("hayat", "kosum_fiyat", 300, "pul", 1, 5000, "tahmin", "saracın bir koşum takımı (ya da eşdeğer işi) satış fiyatı"),
+    _p("hayat", "onarim_ucret", 60, "pul", 1, 2000, "tahmin", "saracın yıpranmış bir koşumu onarma ücreti"),
+    _p("hayat", "ip_satis", 40, "pul", 1, 300, "tahmin", "bir birim eğrilmiş ipin şehirde satış fiyatı (ham_fiyat ile aynı mal)"),
+    _p("hayat", "tuccar_kar_binde", 1400, "binde", 1000, 5000, "tahmin", "küçük tüccarın aldığı malı kervana satarken çarpanı"),
+    _p("hayat", "debbag_gunluk", 2, "adet", 1, 20, "tahmin", "debbağın bir günde çukura koyabildiği ham deri partisi"),
+    _p("hayat", "tabaklama_gun", 3, "gun", 1, 60, "tahmin", "ham derinin tabaklanma süresi (Codex; 1211 için doğrulanmadı)"),
+    _p("hayat", "sarac_gun", 1, "gun", 1, 30, "tahmin", "bir koşum işinin süresi"),
+    _p("hayat", "deri_kosum", 2, "adet", 1, 20, "tahmin", "bir koşum için gereken tabaklanmış deri"),
+    _p("hayat", "kosum_omur", 12, "gun", 1, 365, "tahmin", "köylünün koşumunun yıpranmadan dayandığı yük günü"),
+    _p("hayat", "koylu_odun", 2, "adet", 1, 20, "tahmin", "sağlam koşumla köylünün bir günde getirdiği odun yükü"),
+    _p("hayat", "koylu_yun", 2, "adet", 0, 20, "tahmin", "köylünün bir günde getirdiği yün (eğirmelik)"),
+    _p("hayat", "egirme_saat", 3, "saat", 1, 24, "tahmin", "bir birim ip eğirmek için gereken saat"),
+    _p("hayat", "bakim_saat_cocuk", 2, "saat", 0, 12, "tahmin", "küçük bir çocuğun günlük bakım saati (Codex: Hatice)"),
+    _p("hayat", "kucuk_cocuk_yas", 11, "yil", 0, 15, "tahmin", "bu yaştan küçük çocuk bakım ister (doğrulanmadı)"),
+    _p("hayat", "kredi_taban", 150, "pul", 0, 100000, "tasarim", "tanıdığa açılan veresiyenin başlangıç sınırı (G5: sayı değil, olaylardan türer)"),
+    _p("hayat", "kredi_artis", 60, "pul", 0, 100000, "tasarim", "tutulan her sözün sınıra kattığı"),
+    _p("hayat", "kredi_dusus", 150, "pul", 0, 100000, "tasarim", "bozulan her sözün sınırdan düştüğü"),
+    _p("hayat", "veresiye_gun", 3, "gun", 1, 60, "tasarim", "veresiyenin olağan vadesi"),
+    _p("hayat", "avans_binde", 500, "binde", 0, 1000, "tasarim", "siparişte peşin verilen pay"),
+    _p("hayat", "koy_alet_binde", 6, "binde", 0, 1000, "tahmin",
+       "köyün kesesinden her gün alet, koşum ve ip gibi katalog mallarına ayırdığı ayrı pay (K-0028; zanaat payından ayrı)"),
+    _p("hayat", "soylenti_derinlik", 20, "adet", 1, 1000, "tasarim", "kulak verilen kişinin son bu kadar söz bilgisi konuşulur"),
+    _p("hayat", "acilis_deri", 2, "adet", 0, 50, "tasarim", "saracın açılış deri stoğu"),
+    _p("hayat", "acilis_ham_deri", 2, "adet", 0, 50, "tasarim", "debbağın açılışta çukurda bekleyen ham derisi"),
+    _p("hayat", "acilis_yun", 2, "adet", 0, 50, "tasarim", "dul hanenin açılış yünü"),
     # ── gün planı (saat) ──
     _p("takvim", "gun_basi", 5, "saat", 0, 12, "tasarim", "günün ilk turunun saati; kayıt da bu saatte alınır"),
     _p("takvim", "firin_saati", 4, "saat", 0, 23, "tasarim", "fırınların gece pişirdiği saat"),
@@ -175,7 +215,7 @@ TANIM: Tuple[Param, ...] = (
     _p("mekan", "bag_kapanis", 19, "saat", 1, 24, "tahmin", "bağlardan dönüş saati"),
 )
 
-TANIM_SURUMU = "P8"   # tanım kümesi (adlar, birimler) değişince artar; değerler değişince artmaz
+TANIM_SURUMU = "P9"   # tanım kümesi (adlar, birimler) değişince artar; değerler değişince artmaz
 # eski tanım → (yeni tanım, {eski_ad: yeni_ad ya da None = silindi}); D2
 TANIM_GOCLERI: Dict[str, Tuple[str, dict]] = {
     "P1": ("P2", {"firinci_bekleme": None, "mal_satis_saati": None}),   # K-0010: saati bilen planlayıcı
@@ -184,6 +224,7 @@ TANIM_GOCLERI: Dict[str, Tuple[str, dict]] = {
     "P5": ("P6", {}),                                                      # K-0022: ev emeği (yalnız yeni)
     "P6": ("P7", {}),                                                      # K-0024: usta günlük kapasitesi (yalnız yeni)
     "P7": ("P8", {"ev_emegi_esik": None}),                                 # K-0025: boğaz eşiği yerine geçim açığı
+    "P8": ("P9", {}),                                                      # K-0028: sekiz hayat (yalnız yeni)
     "P4": ("P5", {"isci_pazari_saati": None,                               # K-0017 (D6): gündelik iş görüldüğü turda ödenir
                   "ev_ekmegi_kalan": None}),                               # K-0019: ekmek yaşla küflenir, yarısı silinmez
 }
@@ -220,6 +261,10 @@ TUTARLILIK = (
     (lambda d: d["ekmek_kuf_yaz_gun"] <= d["ekmek_kuf_kis_gun"], "ekmek sıcakta soğuktan geç küfleniyor"),
     (lambda d: d["sicak_ay_bas"] <= d["sicak_ay_son"], "sıcak mevsim ters"),
     (lambda d: d["kisi_alt"] <= d["kisi_ust"], "hane büyüklüğü aralığı ters"),
+    (lambda d: d["yetiskin_dul"] <= d["kisi_dul"], "dul hanede kişiden çok yetişkin"),
+    (lambda d: d["ham_deri_fiyat"] < d["deri_fiyat"], "debbağ açılışta her deride zarar ediyor"),
+    (lambda d: d["deri_kosum"] * d["deri_fiyat"] < d["kosum_fiyat"], "saraç açılışta her koşumda zarar ediyor"),
+    (lambda d: d["yun_fiyat"] < d["ip_satis"], "ip yünden ucuz: eğirmek zarar ettirir"),
     (lambda d: d["calisma_yasi"] <= d["yetiskin_yasi"], "çalışma yaşı yetişkinlikten büyük (K-0025)"),
     (lambda d: d["yun_fiyat"] < d["ham_fiyat"], "yün ipten pahalı: ev emeği zarar ettirir"),
     (lambda d: d["kervan_isi_alt"] <= d["kervan_isi_ust"], "kervan işi aralığı ters"),
