@@ -94,3 +94,41 @@ def test_yankesici_yalniz_tasinan_paraya_erisir():
     from cekirdek.kisi import Kisi
     k = Kisi(kimlik=1, dogum_an=0)
     assert hasattr(k, "tasinan_kese")
+
+
+def test_kapali_kapidan_koy_ve_kervan_gecmez():
+    """Fable (K-0023 denetimi 1.5, G10): kapılar kapalıyken köyle ve kervanla hiçbir alışveriş olmaz; kervan ne gelir
+    ne gider. (Kapı kapalı 6 günde un_bugday 40, ham_alim 41, koy_alimi 26 … geçiyordu.)"""
+    from cekirdek.dunya import KOY
+    from cekirdek.defter import DIS
+    d = Dunya(0)
+    d.calistir(5)
+    d.kapilari_ayarla(True)
+    once_d, once_k = len(d.defter.hareketler), len(d.kervanlar)
+    d.calistir(6)
+    yeni = d.defter.hareketler[once_d:]
+    assert not [x for x in yeni if KOY in (x.kaynak, x.hedef) or DIS in (x.kaynak, x.hedef)]
+    assert len(d.kervanlar) == once_k
+
+
+def test_gorunum_alanlari_sinifli():
+    """G11 (K-0024, Fable 2.3): görünümün her alanı kendi, kamusal ya da kaynaklı bilgi sınıfındadır."""
+    d = Dunya(0)
+    d.calistir(3)
+    d.kapilari_ayarla(True)
+    d.calistir(2)
+    izinli = set(Dunya.GORUNUM_KENDI) | set(Dunya.GORUNUM_KAMUSAL) | set(Dunya.GORUNUM_BILGI)
+    for h in d.haneler:
+        assert set(d.gorunum(h)) <= izinli
+
+
+def test_dokumaci_yalniz_bildigi_evden_ip_alir():
+    """G11 (K-0024, Fable 2.2): dokumacı hangi evde ip olduğunu bilmez; çarşıda gördüğü eğiricilere gider."""
+    d = Dunya(0)
+    d.calistir(20)
+    satislar = [x for x in d.defter.hareketler if x.tur == "ip_satisi"]
+    assert satislar
+    for x in satislar:
+        alici = next(h for h in d.haneler if h.hesap == x.kaynak)     # parayı ödeyen dokumacı
+        satici = next(h for h in d.haneler if h.hesap == x.hedef)
+        assert d.bilir(alici.id, "ip_egirir", satici.id)

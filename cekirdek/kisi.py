@@ -18,7 +18,8 @@ class Kisi:
     tereke_acik: bool = False      # ölümden sonra tasfiye bitene kadar True
 
     def yasiyor(self, an: int) -> bool:
-        return self.olum_an is None or an < self.olum_an
+        """Yaşam aralığı doğum dahil, ölüm hariç (Codex: doğmamış kişi çalışamaz, borçlanamaz)."""
+        return self.dogum_an <= an and (self.olum_an is None or an < self.olum_an)
 
     def eylem_yapabilir(self, an: int) -> bool:
         """D7: ölü kişi eylem yapamaz (prototipte asılan adam 3 gün sonra dağdaydı)."""
@@ -45,8 +46,8 @@ class KisiDefteri:
 
     def oldu(self, kimlik: int, an: int) -> None:
         k = self.kisiler[kimlik]
-        if not k.yasiyor(an):
-            raise ValueError("ölü kişi ikinci kez ölemez")
+        if k.olum_an is not None:
+            raise ValueError("ölüm bir kez yazılır; geriye ya da ileriye yazılamaz (Codex)")
         if an < k.dogum_an:
             raise ValueError("ölüm doğumdan önce olamaz")
         k.olum_an, k.tereke_acik = an, True

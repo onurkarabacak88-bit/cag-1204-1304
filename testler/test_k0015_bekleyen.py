@@ -62,9 +62,11 @@ def test_bilgi_kaynagi_ve_zamani():
     """Dördü de: görünümdeki her bilgi bir kaynak ve öğrenme anı taşır; öğrenme anı olayın anından önce değildir."""
     d = Dunya(0)
     d.calistir(10)
-    for h in d.haneler:
-        for b in d.bildikleri(h):
-            assert b.kaynak and b.ogrenme_an >= b.olay_an
+    kayitlar = [b for h in d.haneler for b in d.bildikleri(h)]
+    assert kayitlar, "Codex (K-0024): sıfır bilgiyle geçen test sahte yeşildir"
+    assert {"gordu"} <= {b.kaynak for b in kayitlar}
+    for b in kayitlar:
+        assert b.kaynak and b.ogrenme_an >= b.olay_an
 
 
 def test_gorunumde_kanalsiz_bilgi_yok():
@@ -73,17 +75,19 @@ def test_gorunumde_kanalsiz_bilgi_yok():
     d = Dunya(0)
     d.calistir(2)
     d.kapilari_ayarla(True)
+    d.niyet_ver(d.saat.gun, 0, [{"e": "odun"}])   # Codex: kapıya en az biri gerçekten gelir
     for h in d.haneler:
         assert "kapilar_kapali" not in d.gorunum(h)
     d.calistir(1)   # kapının kapandığı gün: yalnız kapıya gelen görür
     gorenler = {h.id for h in d.haneler if "kapilar_kapali" in d.gorunum(h)}
     assert all(b.kaynak == "gordu" for h in d.haneler for b in d.bildikleri(h) if b.konu == "kapilar")
-    assert len(gorenler) < len(d.haneler)
+    assert 0 < len(gorenler) < len(d.haneler), "Codex (K-0024): kapıya gelen biri olmalı, herkes olmamalı"
     d.calistir(1)   # ertesi sabah tellal
     for h in d.haneler:
         assert d.gorunum(h)["kapilar_kapali"] is True
         k = [b for b in d.bildikleri(h) if b.konu == "kapilar"]
         assert k and all(b.ogrenme_an > b.olay_an for b in k if b.kaynak == "duydu")
+    assert any(b.kaynak == "duydu" for h in d.haneler for b in d.bildikleri(h) if b.konu == "kapilar")
 
 
 # ── Anayasa: D7 kişi sürekliliği ──
@@ -104,6 +108,129 @@ def test_olu_kisi_eylem_yapamaz():
         kd.ekle(Kisi(kimlik=1, dogum_an=20))        # kimlik devredilmez
     with pytest.raises(ValueError):
         kd.oldu(1, an=30)                           # ölü ikinci kez ölmez
+
+
+def test_dogmamis_kisi_eylem_ve_borc_alamaz():
+    """Codex (K-0024, deneyle): doğum anından önce kişi eylem yapıyor ve borçlanabiliyordu."""
+    from cekirdek.kisi import Kisi
+    k = Kisi(kimlik=2, dogum_an=5)
+    assert not k.eylem_yapabilir(an=4) and not k.yukumluluk_alabilir(an=4)
+    assert k.eylem_yapabilir(an=5)
+
+
+def test_olum_ani_geriye_ve_ileriye_yazilamaz():
+    """Codex (K-0024, deneyle): 10'da ölen kişiye 8'de ikinci ölüm yazılabiliyordu; ölüm tarihi geriye kaydı."""
+    from cekirdek.kisi import Kisi, KisiDefteri
+    kd = KisiDefteri()
+    kd.ekle(Kisi(kimlik=3, dogum_an=0))
+    kd.oldu(3, an=10)
+    for an in (8, 10, 12):
+        with pytest.raises(ValueError):
+            kd.oldu(3, an=an)
+    assert kd.kisiler[3].olum_an == 10
+
+
+# ── Codex denetimi (K-0024): emeğin tekliği, yeri ve zamanı ──
+def _cakisan_niyetler(d, gun, son_tur):
+    """Codex'in deneyi: h0 hamal ilk üç tur iş arar, h16 usta ilk üç tur işçi tutar, diğerleri boş; 4. turda hamal
+    odun toplamaya gider (işyerini terk eder)."""
+    for h in d.haneler:
+        d.niyet_ver(gun, h.id, [])
+    d.niyet_ver(gun, 0, [{"e": "is_ara"}] * 3 + [son_tur])
+    d.niyet_ver(gun, 16, [{"e": "isci_al"}] * 3)
+
+
+def test_ayni_isci_cakisan_gundelik_alamaz():
+    """Codex (deneyle): aynı hamal aynı gün aynı ustadan üç gündelik aldı; emek yoktan çoğaldı."""
+    from collections import Counter
+    d = Dunya(0)
+    _cakisan_niyetler(d, 0, {"e": "bekle"})
+    d.calistir(1)
+    g = Counter(x.hedef for x in d.defter.hareketler if x.tur in ("gundelik", "kervan_gundelik"))
+    assert g.get(d.haneler[0].hesap, 0) == 1, g
+    assert all(v == 1 for v in g.values())
+
+
+def test_isveren_ve_isci_konumlari_ayri_dogrulanir():
+    """Codex (deneyle): işyerini terk edip odun toplayan işçinin üretimi ustanın yerine yazılıyordu. Tutulan işçi iş
+    bitene dek ikinci iş yapmaz (odun 'calisiyor' olur); işi bırakıp giden ('git') o gün çalışmamış sayılır."""
+    d0 = Dunya(0)
+    _cakisan_niyetler(d0, 0, {"e": "odun"})
+    d0.calistir(1)
+    assert any(k["e"] == "odun" and k["sonuc"] == "calisiyor" and k["hane"] == 0 for k in d0.gunluk_kayit)
+    d = Dunya(0)
+    _cakisan_niyetler(d, 0, {"e": "git", "yer": "ev"})
+    d.calistir(1)
+    w = d.haneler[0]
+    assert not any(x.hedef == w.hesap and x.tur == "gundelik" for x in d.defter.hareketler)
+    assert any(k["e"] == "gundelik" and k["sonuc"] == "calismadi" and k["hane"] == w.id for k in d.gunluk_kayit)
+    assert not any(k["e"] == "isleme" and k.get("isci") == w.id for k in d.gunluk_kayit)
+    assert d.yerinde_olmayan_uretim() == 0
+
+
+def test_erken_kapanista_is_bitmeden_gundelik_yok():
+    """Codex (deneyle): carsi_kapanis=9 geçerli bir ayardı ve gündelik 08.00'de, işleme (10.00) bitmeden ödeniyordu."""
+    from cekirdek.parametreler import Parametreler
+    d = Dunya(0, p=Parametreler(carsi_kapanis=9))
+    d.calistir(20)
+    g = [x for x in d.defter.hareketler if x.tur in ("gundelik", "kervan_gundelik")]
+    assert g and min(x.saat for x in g) >= d.p.isleme_saati
+
+
+def test_birikmis_ham_mal_gunluk_kapasiteyi_asamaz():
+    """Codex: işyerine gelmeyip ham biriktiren usta, bir günde on günlük işi yapamaz."""
+    d = Dunya(0)
+    d._tutulan, d._isbasinda_degil = [], set()
+    usta = next(h for h in d.haneler if h.tur == "zanaat")
+    d.mal.uret({usta.hesap: 1000}, "ham", 10, "deneme", 0, d.p.ham_alim_saati)
+    d.mekan.tasi(usta.id, usta.isyeri or "carsi")
+    d._zamanli_is("isleme", 0, d.p.isleme_saati)
+    kendi = sum(k["adet"] for k in d.gunluk_kayit if k["e"] == "isleme" and k["hane"] == usta.id and "isci" not in k)
+    assert 0 < kendi <= d.p.usta_gunluk_isleme
+
+
+def test_kayit_sonrasi_hareket_kimligi_devam_eder():
+    """Codex (deneyle): kaydet-yükle 112 para hareketini siliyor, durum izi değişmiyordu (D1, G8). Geçmiş ve kimlik
+    sayacı korunur; yüklemeden sonra gün sonu hesabı aynıdır, yeni hareketin kimliği kaldığı yerden sürer."""
+    import json
+    d = Dunya(0)
+    d.calistir(5)
+    h0 = d.haneler[0].hesap
+    once = (len(d.defter.hareketler), d.defter.gun_sonu(h0, 3))
+    y = Dunya.yukle(json.loads(json.dumps(d.kaydet())))
+    assert (len(y.defter.hareketler), y.defter.gun_sonu(h0, 3)) == once
+    y.calistir(1)
+    yeni = y.defter.hareketler[once[0]:]
+    assert yeni and yeni[0].no == once[0] + 1
+    assert len({x.no for x in y.defter.hareketler}) == len(y.defter.hareketler)
+
+
+def test_kuf_esigindeki_ekmek_sofraya_giremez():
+    """Codex: önce ekmek yeniyor, sonra küf denetleniyordu; eşiğe gelmiş parti o akşam yenebiliyordu."""
+    d = Dunya(0)
+    h = d.haneler[0]
+    kuf = d.ekmek_kuf_gun()
+    d.mal.uret({h.hesap: 1000}, "ekmek", 3, "deneme", 0, d.p.firin_saati)
+    for hh in d.haneler:
+        d.niyet_ver(kuf, hh.id, [])
+    d.calistir(kuf + 1)
+    sofra = [x for x in d.mal.hareketler if x.tur == "sofra" and x.gun == kuf
+             and d.mal.partiler.get(x.parti) is not None and d.mal.partiler[x.parti].gun <= 0]
+    assert not sofra
+    assert any(x.tur == "kuflendi" and x.gun <= kuf for x in d.mal.hareketler)
+
+
+def test_ayni_engel_ayni_gozlemi_uretir():
+    """Codex (deneyle): kapalı kapıya 'git' ile gelen görüyor, odun toplamak için giden görmüyordu."""
+    d = Dunya(0)
+    d.kapilari_ayarla(True)
+    for h in d.haneler:
+        d.niyet_ver(0, h.id, [])
+    d.niyet_ver(0, 0, [{"e": "odun"}])
+    d.niyet_ver(0, 1, [{"e": "git", "yer": "bag"}])
+    d.calistir(1)
+    for i in (0, 1):
+        assert any(b.konu == "kapilar" and b.kaynak == "gordu" for b in d.bildikleri(d.haneler[i])), i
 
 
 # ── İş sırası: kişi, emek, ekmek ──

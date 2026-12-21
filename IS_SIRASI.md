@@ -1,6 +1,6 @@
 # Yapılacak iş sırası
 
-Son güncelleme: 2026-12-21 (K-0015: 1a–1d; K-0016: 1e, 4b ve ekler). Kaynak: `UZLASMALAR.md` ve tartışma tutanakları.
+Son güncelleme: 2026-12-21 (K-0015: 1a–1d; K-0016: 1e, 4b ve ekler; K-0024: Codex denetimi düzeltmeleri). Kaynak: `UZLASMALAR.md` ve tartışma tutanakları.
 
 Sıra şu ilkeyle kuruldu:
 1. Önce 100 yılı kıracak olan.
@@ -18,6 +18,8 @@ Her adım önce kırmızı testle başlar. Çekirdeğe dokunan her adım bir kar
 | 1d | ✅ **Kişi nesnesi, asgari (K-0021, bitti; haneye bağlama iş 3'te):** kimlik, doğum anı, çalışabilirlik; D7 | Fable, Gemini, Codex (K-0015) | `test_olu_kisi_eylem_yapamaz` | 3 |
 | 1e | ✅ **Katık mutabakatı (K-0018, bitti):** başlangıç + alınan − tüketilen − kayıp = kapanış; her satış teklif nesnesinden; görünüm katığı içerir; stoklama mümkün | Fable, Codex (K-0016) | `test_katik_alim_tuketim_mutabakati`, `test_her_satis_teklif_nesnesinden` | 3 |
 | 2 | ✅ **Kış ölçümü (bitti, raporlar/2026-12-21-kis-olcumu.md):** aynı tohumlarla 10 yıl, dört kol: mevcut düzen, haneden ikinci kazanç, veresiye, yazdan kışlık ihtiyat. Ölçülenler: kış açlığı, borç, kış başı birikim, reel ücret, servet dağılımı | Fable (üç kol), Codex (dördüncü kol), Claude (kök neden) | Rapor; karar ölçüme göre | 3 |
+| 3a | **Kişiyi haneye bağlamak (Codex'in en küçük adımı, K-0024):** hane büyüklüğü üye listesinden türer; kişide doğum anı, hane, çalışabilirlik, günlük emek süresi, beslenme katsayısı (tahmin). Evlilik, gebelik, hastalık sonra | Codex | `test_hane_buyuklugu_uyelerden_turer`, `test_cocuk_yetiskin_kadar_tuketmez`, `test_olu_uyenin_emegi_ve_tuketimi_duser` | 3 |
+| 3b | **Kış ölçütü: beklenen net geçim oranı** (beklenen net gelir ÷ zorunlu geçim gideri, dönem öncesi gözlemden); yanında kış başı birikim, gelir dalgalanması, en uzun gelirsiz süre. Keşif 20 tohum, karar 200 koşu (O1); tohum düzeyinde kümelenmiş aralık | Fable, Codex (K-0024) | `test_kis_aclik_beklenen_net_gecim_orani` | 3 |
 | 3 | 🟡 **Hanenin emek arzı (K-0022, ilk adım: kalabalık hanede ev emeği; Codex'in oran ölçütü beklemede)** çalışabilir kişi sayısından türer: karısı ip eğirir, büyük oğlu çıraktır | Claude ölçümü (7 boğaz, tek kazanç) | `test_hane_emek_arzi_kisi_sayisindan`, `test_kis_aclik_calisan_bagimli_orani` (K-0015: Codex'in ölçütü) | 3 |
 | 4 | **Yükümlülük nesnesi**, ilk örneği **gündelik sözü** (sabah tutma, akşam ödeme). Türler: para, mal, emanet, hizmet. Kalan miktar tutulur. Temerrüt saatten doğar; mazeret ve kusur ayrı. Alacaklı ancak haberle ya da kendi görerek öğrenir | Claude; Fable (tür ayrımı), Codex (hizmet, iki yön, ilk adım), AI Studio (kalan miktar) | `test_gundelik_karsilikli_yukumluluk` | 4 |
 | 4b | **Kişiyi sormak ve bulmak:** son görüldüğü yer, işyeri, mahalle, yakınları; cevap kaynaklı ve yanılabilir (G11); zaman harcar. Borç tahsili, emanet, kefil, şahit, barışma hepsi buna bağlı | Codex (öne al), Fable (sorgu değil soru), Gemini, AI Studio (K-0016) | `test_kisi_sorulur_cevap_kaynakli_ve_yanilabilir` | 4 |

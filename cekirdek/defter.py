@@ -40,6 +40,7 @@ class Defter:
     bakiye: Dict[str, int] = field(default_factory=dict)
     hareketler: List[Hareket] = field(default_factory=list)
     dis_net: int = 0  # şehre dışarıdan giren - çıkan (pul)
+    sayac: int = 0    # son hareket kimliği
 
     def hesap_ac(self, hesap: str, pul: int = 0) -> None:
         if hesap in self.bakiye:
@@ -72,7 +73,8 @@ class Defter:
             self.bakiye[hedef] = self.bakiye[hedef] + pul
         else:
             self.dis_net -= pul
-        self.hareketler.append(Hareket(len(self.hareketler) + 1, gun, saat, kaynak, hedef, pul, tur, aciklama))
+        self.sayac += 1   # K-0024 (Codex): kimlik listenin uzunluğundan değil sayaçtan; yüklemeden sonra da devam eder
+        self.hareketler.append(Hareket(self.sayac, gun, saat, kaynak, hedef, pul, tur, aciklama))
         return pul
 
     def islem(self, ayaklar: List[tuple], tur: str, gun: int, saat: int, aciklama: str = "") -> bool:
@@ -100,12 +102,15 @@ class Defter:
         kapanis = self.bakiye[hesap] - sonra
         return {"acilis": kapanis - gelen + giden, "gelen": gelen, "giden": giden, "kapanis": kapanis}
 
-    def geri_yukle(self, bakiye: Dict[str, int], dis_net: int) -> None:
-        """Yalnız kayıttan yüklerken (D1). Eksi bakiye kabul edilmez."""
+    def geri_yukle(self, bakiye: Dict[str, int], dis_net: int, hareketler=(), sayac: int = 0) -> None:
+        """Yalnız kayıttan yüklerken (D1). Eksi bakiye kabul edilmez. K-0024 (Codex): hareket geçmişi ve kimlik
+        sayacı da geri gelir; yüklemeden sonra gün sonu hesabı ve hareket kimlikleri kaybolmaz (G8)."""
         if any(v < 0 for v in bakiye.values()):
             raise ValueError("kayıtta eksi bakiye")
         self.bakiye = dict(bakiye)
         self.dis_net = dis_net
+        self.hareketler = [Hareket(**h) for h in hareketler]
+        self.sayac = max(sayac, max((h.no for h in self.hareketler), default=0))
 
     def toplam(self) -> int:
         return sum(self.bakiye.values())

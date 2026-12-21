@@ -14,7 +14,10 @@ def test_hane_emek_arzi_kisi_sayisindan():
     h = max((x for x in d.haneler if x.tur == "hamal"), key=lambda x: d.ihtiyac(x))
     assert d.emek_arzi(h) > 1
     d.calistir(10)
-    assert any(x.tur == "ip_egirme" and x.cins == "donusum_cikti" for x in d.mal.hareketler)
+    # Codex (K-0024): şehirde herhangi biri değil, SEÇİLEN hane çalışmalı: yününü o alır, ipi onun partisidir
+    assert any(x.tur == "yun_alim" and x.kaynak == h.hesap for x in d.defter.hareketler)
+    ipler = {x.parti for x in d.mal.hareketler if x.tur == "ip_egirme" and x.cins == "donusum_cikti"}
+    assert any(h.hesap in d.mal.partiler[n].sahipler for n in ipler if n in d.mal.partiler)
 
 
 @YUK

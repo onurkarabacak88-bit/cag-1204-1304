@@ -30,7 +30,7 @@ PUL_G = 100           # 1 G = 100 pul
 GUN_SAAT = 24
 SONSUZ_AN = 10 ** 9   # süresiz teklifin son anı
 IZ_UZUNLUK = 16       # durum izinin onaltılık hane sayısı
-KAYIT_SURUMU = 10      # dünya kaydının şeması (D2); her artış bir göç adımı ister
+KAYIT_SURUMU = 11      # dünya kaydının şeması (D2); her artış bir göç adımı ister
 EN_ESKI_KAYIT = 3     # göçle hâlâ okunabilen en eski kayıt sürümü
 AY_GUN = 30           # takvim sadeleştirmesi: bir ay 30 gün (mevsim hesabı için)
 YIL_AY = 12
@@ -85,6 +85,8 @@ TANIM: Tuple[Param, ...] = (
     _p("nufus", "kese_zengin", 6000, "pul", 0, 500000, "tahmin", "zengin hanenin açılış kesesi"),
     _p("nufus", "kisi_alt", 2, "kisi", 1, 10, "tahmin", "hane büyüklüğünün alt sınırı"),
     _p("nufus", "kisi_ust", 6, "kisi", 1, 20, "tahmin", "hane büyüklüğünün üst sınırı"),
+    _p("dis", "usta_gunluk_isleme", 1, "adet", 1, 20, "tasarim",
+       "bir ustanın bir günde kendi eliyle işleyebildiği ham mal (Codex: biriken ham bir günde işlenemez)"),
     _p("nufus", "ev_emegi_esik", 5, "kisi", 1, 20, "tahmin",
        "bu kadar ve üstü boğazlı hanede ikinci bir çalışan (karı, büyük çocuk) evde ip eğirir (K-0022; doğrulanmadı)"),
     _p("nufus", "ev_emegi_stok", 5, "adet", 1, 100, "tasarim", "evde satılmamış bu kadar ip varken yenisi eğrilmez"),
@@ -162,13 +164,14 @@ TANIM: Tuple[Param, ...] = (
     _p("mekan", "bag_kapanis", 19, "saat", 1, 24, "tahmin", "bağlardan dönüş saati"),
 )
 
-TANIM_SURUMU = "P6"   # tanım kümesi (adlar, birimler) değişince artar; değerler değişince artmaz
+TANIM_SURUMU = "P7"   # tanım kümesi (adlar, birimler) değişince artar; değerler değişince artmaz
 # eski tanım → (yeni tanım, {eski_ad: yeni_ad ya da None = silindi}); D2
 TANIM_GOCLERI: Dict[str, Tuple[str, dict]] = {
     "P1": ("P2", {"firinci_bekleme": None, "mal_satis_saati": None}),   # K-0010: saati bilen planlayıcı
     "P2": ("P3", {"kisi_basi_ekmek": ("kisi_basi_ekmek_binde", BINDE)}),  # K-0011: binde birimine (değer × BINDE)
     "P3": ("P4", {}),                                                      # K-0012: yalnız yeni parametreler
     "P5": ("P6", {}),                                                      # K-0022: ev emeği (yalnız yeni)
+    "P6": ("P7", {}),                                                      # K-0024: usta günlük kapasitesi (yalnız yeni)
     "P4": ("P5", {"isci_pazari_saati": None,                               # K-0017 (D6): gündelik iş görüldüğü turda ödenir
                   "ev_ekmegi_kalan": None}),                               # K-0019: ekmek yaşla küflenir, yarısı silinmez
 }

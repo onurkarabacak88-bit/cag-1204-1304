@@ -145,6 +145,25 @@ Tutanak: raporlar/2026-12-21-k0016-tartisma.md. Bununla Fable'ın 80 bulgusunun 
 | Kış raporu yeniden üretilemiyordu; etki abartılıydı | Düzeltildi: 20 tohum; kalabalık hamal 0,535 → 0,309 (0,113 değil) |
 | Sahte yeşil testler | Sıkılaştırıldı |
 | K-0022 | Askıda (O1 200 koşu, AI Studio denetimi) |
-| Kanalsız bilgi (rakip fiyatı, tercihler, ip yeri) | Açık |
-| Kapalı kapıdan köy ve kervan işlemleri | Açık, dilim 3b |
+| Kanalsız bilgi (rakip fiyatı, tercihler, ip yeri) | Düzeltildi (K-0024): dünkü ilan, satış geçmişi, çarşıda görerek |
+| Kapalı kapıdan köy ve kervan işlemleri | Düzeltildi (K-0024) |
+
+## Codex denetimi (K-0024, 21 Aralık 2026)
+Codex onay vermedi; deneyle gösterdiği bulgular Claude tarafından yeniden ölçüldü.
+| Bulgu | Durum |
+|---|---|
+| Aynı işçiye aynı gün birden çok gündelik | Düzeltildi: günde bir iş |
+| İşyerini terk eden işçinin üretimi sayılıyor | Düzeltildi: iş bitene dek iş başında; ayrılan çalışmamış sayılır |
+| Erken kapanan çarşıda gündelik iş bitmeden ödeniyor | Düzeltildi: asla işleme saatinden önce |
+| Kaydet-yükle para geçmişini siliyor | Düzeltildi: geçmiş ve kimlik sayacı kayıtta (sürüm 11) |
+| Doğmamış kişi eylem yapıyor; ölüm geriye yazılıyor | Düzeltildi |
+| Kapıyı görmek eylem yoluna bağlı | Düzeltildi: tek geçiş noktası |
+| Küflü ekmek önce yeniyor | Düzeltildi: sofradan önce ayıklanır |
+| Biriken ham bir günde işleniyor | Düzeltildi: `usta_gunluk_isleme` |
+| Hane görmediği fiyatlardan ekmek parası ayırıyor | Düzeltildi: yalnız gördüğü teklifler |
+| Üç sahte yeşil test | Sıkılaştırıldı |
+| G11: kese ve takvim için Bilgi kaydı mı? | Uzlaşıldı: hayır; kendi / kamusal / kaynaklı üç sınıf |
+| Rakip fiyatı için "dünkü fiyat" yetmez | Kabul; şehir içi her gün açık tezgâh için geçerli, şehir dışı dilim 4 |
+| Kış ölçütü: geçim oranı, 200 koşu, kümelenmiş güven aralığı, takvim | Takvim ve aralık düzeltildi; geçim oranı ölçütü ve 200 koşu açık |
+| Nedensellik denetimi (her sonuç önkoşuluna bağlı) | İş 4 ile |
 

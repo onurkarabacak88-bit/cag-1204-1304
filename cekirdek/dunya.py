@@ -118,6 +118,12 @@ class Dunya:
         self.baslangic = self.defter.toplam()
 
     # ── görünüm: aktör yalnız bunu bilir (A4) ──
+    # G11 (K-0024, Fable 2.3): görünümün her alanı ya aktörün KENDİ durumudur, ya herkesin bildiği KAMUSAL düzendir,
+    # ya da kaynaklı bir bilgiden gelir. Yeni alan eklenirken bu sınıflardan birine yazılır.
+    GORUNUM_KENDI = ("tur", "isyeri", "firin", "isci_alir", "odun_dolu", "kese", "ekmek", "katik", "konum")
+    GORUNUM_KAMUSAL = ("saatler", "acik")
+    GORUNUM_BILGI = ("bildikleri", "kapilar_kapali")
+
     def gorunum(self, h: Hane) -> dict:
         return {
             "tur": self.meslek(h),
@@ -197,7 +203,9 @@ class Dunya:
         return p.ekmek_kuf_yaz_gun if p.sicak_ay_bas <= self.ay() <= p.sicak_ay_son else p.ekmek_kuf_kis_gun
 
     def ev_ekmegi(self, h: Hane) -> int:
-        return sum(self.mal.partiler[n].miktar for n in self._ev_partileri(h))
+        """Bu akşam yenebilecek ev ekmeği: küf yaşına gelmiş parti sayılmaz (Codex 5.6: küflü ekmek sofraya girmez)."""
+        kuf = self.ekmek_kuf_gun()
+        return sum(self.mal.partiler[n].miktar for n in self._ev_partileri(h) if self.ekmek_yasi(n) < kuf)
 
     def _ekmek_dus(self, h: Hane, adet: int, kayip: bool, tur: str, gun: int, saat: int) -> int:
         dusen = 0
@@ -288,7 +296,8 @@ class Dunya:
         if gecmis:
             gor = {k: piyasa.ortalama([x[k] for x in gecmis]) for k in ("satildi", "pisirildi", "mal_kalmadi", "pahali_buldu")}
             gor.update(fiyat_binde=durum["fiyat_binde"], maliyet_binde=maliyet_binde, uyum_binde=durum["uyum_binde"],
-                       rakip_binde=[d["fiyat_binde"] for x, d in self._saticilar(mal) if x.id != h.id])
+                       rakip_binde=[d.get("ilan_binde", d["fiyat_binde"]) for x, d in self._saticilar(mal) if x.id != h.id])
+            # G11 (K-0024, Fable 2.2): rakibin çarşıda görülen dünkü fiyatı; bugünkü fiyatı henüz kimse bilmez
             durum["fiyat_binde"] = piyasa.yeni_fiyat(gor, p)
         tavan = self.narh.get(mal)
         if tavan and durum["fiyat_binde"] > tavan:
@@ -336,6 +345,7 @@ class Dunya:
         for mal in ("ekmek", "un", "katik"):
             for _, durum in self._saticilar(mal):
                 durum["gecmis"] = (durum["gecmis"] + [durum["bugun"]])[-p.gecmis_gun:]
+                durum["ilan_binde"] = durum["fiyat_binde"]   # bugün çarşıda herkesin gördüğü fiyat
                 durum["bugun"] = self._bos_gun()
 
     def _bos_dondu(self, satici: Hane, durum: dict, h: Hane, eksik: int) -> None:
@@ -395,7 +405,9 @@ class Dunya:
             if asil is not None and self.tezgah(asil) == 0:
                 self._bos_dondu(asil, asil.firin, h, eksik)
         k_eksik = self.katik_ihtiyac(h) - self.ev_katigi(h)
-        ekmek_fiyati = max([t.fiyat for t in self.teklifler.values()] or [piyasa.pul(self.p.ekmek_fiyat * BINDE)])
+        # G11 (Codex): yalnız bulunduğu yerde gördüğü fırın tekliflerinden; görmüyorsa olağan fiyattan ihtiyatla
+        gordugu = [self.teklifler[f.id].fiyat for f in self.haneler if f.id in self.teklifler and konum(self.mekan, f.id) == burasi]
+        ekmek_fiyati = max(gordugu or [piyasa.pul(self.p.ekmek_fiyat * BINDE)])
         ayrilan = self.ihtiyac(h) * ekmek_fiyati      # yarının ekmek parası ayrılır; katık ondan sonra (yoksul hane önce ekmeği düşünür)
         bakkallar = [(b, b.bakkal) for b in self.haneler if b.bakkal and b.id != h.id and konum(self.mekan, b.id) == burasi]
         ilk = True
@@ -442,6 +454,11 @@ class Dunya:
         """Kalışı biten kervan kalan parası ve malıyla gider; mevsime göre yeni kervan gelir. Kese açıklamasız yenilenmez."""
         p, an = self.p, self.p.gun_basi
         self.saat.saat = an
+        if not self.koy_yolu_acik():   # K-0024 (Fable 1.5, G10): kapılar kapalıyken kervan ne gelir ne gider
+            for k in self.kervanlar:
+                k["ayrilis"] = max(k["ayrilis"], g + 1)
+                k["is_kalan"] = self.zar.aralik(p.kervan_isi_alt, p.kervan_isi_ust)
+            return
         for k in [k for k in self.kervanlar if k["ayrilis"] <= g]:
             for x in self.mal.tek_sahipli(k["hesap"]):
                 self.mal.tuket(x.no, x.miktar, "kervan_gidisi", g, an)          # malı da yanında götürür
@@ -474,6 +491,11 @@ class Dunya:
         if is_adi == "dis_alim":
             self._dis_alimlar(g)
             return
+        if is_adi == "isleme":   # iş bitti: iş başında olmayan işçi o gün çalışmamıştır (Codex, K-0024)
+            for tur, veren, wid in self._tutulan:
+                yer = "han" if tur == "kervan" else (self.haneler[veren].isyeri or "carsi")
+                if konum(self.mekan, wid) != yer:
+                    self._isbasinda_degil.add(wid)
         for h in self.haneler:   # zanaatkâr ve tüccar: ham malı köyden alır (sabah), işler (işyerindeyse), STOKLAR
             if h.tur not in ("zanaat", "zengin"):
                 continue
@@ -485,13 +507,15 @@ class Dunya:
                         and self.defter.bakiye[h.hesap] >= p.ham_fiyat):
                     continue
                 # K-0022: önce şehirde evde eğrilmiş ip (iç pazar), bulamazsa köyden
-                satici = next((x for x in self.zar.karistir(list(self.haneler))   # aynı sur içinde olan (G10)
-                               if x.tur not in ("zanaat", "zengin") and self.mal.tek_sahipli(x.hesap, "ham")
+                # G11 (K-0024, Fable 2.2): dokumacı yalnız çarşıda gördüğü, ip eğirdiğini bildiği evlere gider (aynı sur içi, G10)
+                satici = next((x for x in self.zar.karistir(list(self.haneler))
+                               if x.tur not in ("zanaat", "zengin") and self.bilir(h.id, "ip_egirir", x.id)
+                               and self.mal.tek_sahipli(x.hesap, "ham")
                                and YERLER[konum(self.mekan, x.id)] == YERLER[konum(self.mekan, h.id)]), None)
                 if satici is not None:
                     satis(self.defter, self.mal, satici.hesap, h.hesap, self.mal.tek_sahipli(satici.hesap, "ham")[0].no,
                           1, p.ham_fiyat, g, an, "ip_satisi")
-                elif self.defter.aktar(h.hesap, KOY, p.ham_fiyat, "ham_alim", g, an):
+                elif self.koy_yolu_acik() and self.defter.aktar(h.hesap, KOY, p.ham_fiyat, "ham_alim", g, an):
                     self.mal.uret({h.hesap: BINDE}, "ham", 1, "ham_alim", g, an)
             elif is_adi == "isleme":
                 hamlar = self.mal.tek_sahipli(h.hesap, "ham")
@@ -500,8 +524,12 @@ class Dunya:
                 if konum(self.mekan, h.id) != (h.isyeri or "carsi"):
                     self._kayit(h, "isleme", "yerinde_degil")   # ham mal ertesi güne kalır
                     continue
+                kalan_kapasite = p.usta_gunluk_isleme
                 for x in hamlar:
-                    adet = x.miktar
+                    adet = min(x.miktar, kalan_kapasite)
+                    if adet <= 0:
+                        break
+                    kalan_kapasite -= adet
                     if self.mal.donustur([(x.no, adet)], mal_adi, adet, "isleme", g, an):
                         self._kayit(h, "isleme", "yapti", adet=adet, yer=konum(self.mekan, h.id), isyeri=h.isyeri or "carsi")
 
@@ -514,6 +542,10 @@ class Dunya:
         """D6: sahibi işyerinde değilken yapılmış işleme sayısı. Her işleme o anki yeriyle kaydedilir; ölçü o kayıttan."""
         return sum(1 for k in self.gunluk_kayit
                    if k["e"] == "isleme" and k["sonuc"] == "yapti" and k["yer"] != k["isyeri"])
+
+    def koy_yolu_acik(self) -> bool:
+        """G10 (K-0024): köy ve kervan sur dışındadır; kapılar kapalıyken onlarla alışveriş olmaz."""
+        return not self.mekan.kapilar_kapali
 
     def _stoktan_al(self, alici: str, mal: str, saticilar: List[Hane], fiyat: int, butce: int, tur: str, g: int, an: int) -> int:
         """Alıcı (köy ya da kervan) satıcıların stoğundan bütçesi kadar alır; harcanan pul döner."""
@@ -532,7 +564,7 @@ class Dunya:
         p, an = self.p, self.saat.saat
         zanaat = [h for h in self.haneler if h.tur == "zanaat"]
         tuccar = [h for h in self.haneler if h.tur == "zengin"]
-        koy_butce = self.defter.bakiye[KOY] * p.koy_harcama_binde // BINDE
+        koy_butce = self.defter.bakiye[KOY] * p.koy_harcama_binde // BINDE if self.koy_yolu_acik() else 0
         self._stoktan_al(KOY, "zanaat_mali", zanaat, p.zanaat_satis, koy_butce, "koy_alimi", g, an)
         for x in self.mal.tek_sahipli(KOY):
             self.mal.tuket(x.no, x.miktar, "koy_tuketimi", g, an)            # köy aldığını kullanır
@@ -562,7 +594,7 @@ class Dunya:
             if lazim <= 0:
                 break
         q = min(lazim, self.defter.bakiye[f.hesap] // p.odun_koy_fiyat)
-        if q > 0 and self.defter.aktar(f.hesap, KOY, q * p.odun_koy_fiyat, "odun_alim", g, an):
+        if q > 0 and self.koy_yolu_acik() and self.defter.aktar(f.hesap, KOY, q * p.odun_koy_fiyat, "odun_alim", g, an):
             self.mal.uret({f.hesap: BINDE}, "odun", q, "odun_alim", g, an)
         for x in list(self.mal.tek_sahipli(f.hesap, "odun")):
             self.mal.tuket(x.no, x.miktar, "yakit", g, an)
@@ -576,6 +608,7 @@ class Dunya:
         degirmenler = [h for h in self.haneler if h.degirmen]
         self.teklifler = {}
         self._tutulan: List[Tuple[str, object, int]] = []
+        self._isbasinda_degil: set = set()
         if self._kapi_haberi is not None and self._kapi_haberi[0] < g * GUN_SAAT + p.gun_basi:
             # G11: kapı haberi ertesi sabah tellaldan herkese (olay bugün başladıysa yarın; Fable: gecikme > 0)
             olay_an, kapali = self._kapi_haberi
@@ -599,8 +632,10 @@ class Dunya:
             maliyet = d.degirmen["fiyat_binde"] + p.odun_geliri * p.odun_somun_binde   # yenileme maliyeti: un + odun (Codex)
             self._fiyat_guncelle(f, f.firin, maliyet, "ekmek")
             f.firin["sabah_gecmisi"] = (f.firin["sabah_gecmisi"] + [[g, f.firin["fiyat_binde"]]])[-p.narh_suresi:]
-            pay = sum(self.ihtiyac(h) for h in self.haneler   # müdavimleri ve kendi evi (fırıncılar kendi tezgâhından yer)
-                      if (h.tercih.get("ekmek") == f.id and not h.firin) or h.id == f.id)
+            # G11 (K-0024, Fable 2.2): fırıncı talebi kendi satış geçmişinden bilir; geçmiş yoksa (açılış) önceki yıllardan
+            # tanıdığı müdavimlerinin ihtiyacından. Başkalarının bugünkü tercihini okumaz.
+            pay = (max(x["satildi"] + x["mal_kalmadi"] for x in f.firin["gecmis"]) if f.firin["gecmis"] else
+                   sum(self.ihtiyac(h) for h in self.haneler if (h.tercih.get("ekmek") == f.id and not h.firin) or h.id == f.id))
             hedef = max(piyasa.pisirilecek(f.firin["gecmis"], pay, p), self.ihtiyac(f))   # en az kendi evine yetecek kadar
             # un ve buğday tek işlemde (D4). Değirmenci buğdayı kendi sermayesiyle alır (defter mahsup yapmaz);
             # alıştığı değirmenin sermayesi yetmezse fırın kalanını öbür değirmenlerden alır.
@@ -612,7 +647,7 @@ class Dunya:
                 adet = min(kalan_ihtiyac, self.defter.bakiye[f.hesap] // un_pul, self.defter.bakiye[dg.hesap] // koy)
                 if adet <= 0:
                     continue
-                if self.defter.islem([(f.hesap, dg.hesap, adet * un_pul), (dg.hesap, KOY, adet * koy)],
+                if self.koy_yolu_acik() and self.defter.islem([(f.hesap, dg.hesap, adet * un_pul), (dg.hesap, KOY, adet * koy)],
                                      "un_bugday", g, fs, f"{adet} somunluk"):
                     bugday = self.mal.uret({dg.hesap: BINDE}, "bugday", adet, "un_bugday", g, fs)   # köyden, bedeli dışarı
                     un = self.mal.donustur([(bugday, adet)], "un", adet, "ogutme", g, fs)
@@ -654,10 +689,11 @@ class Dunya:
         for b in bakkallar:   # bakkal katığı köyden toptan alır, çarşıda perakende satar
             self._fiyat_guncelle(b, b.bakkal, p.katik_toptan * BINDE, "katik")
             b.bakkal["tezgah"] = [n for n in b.bakkal["tezgah"] if n in self.mal.partiler]
-            pay = sum(self.katik_ihtiyac(h) for h in self.haneler if h.tercih.get("katik") == b.id or h.id == b.id)
+            pay = (max(x["satildi"] + x["mal_kalmadi"] for x in b.bakkal["gecmis"]) if b.bakkal["gecmis"] else   # G11 (K-0024)
+                   sum(self.katik_ihtiyac(h) for h in self.haneler if h.tercih.get("katik") == b.id or h.id == b.id))
             istek = max(0, piyasa.pisirilecek(b.bakkal["gecmis"], pay, p) - self.katik_stogu(b))
             adet = min(istek, self.defter.bakiye[b.hesap] // p.katik_toptan)
-            if adet > 0 and self.defter.aktar(b.hesap, KOY, adet * p.katik_toptan, "katik_alim", g, fs):
+            if adet > 0 and self.koy_yolu_acik() and self.defter.aktar(b.hesap, KOY, adet * p.katik_toptan, "katik_alim", g, fs):
                 b.bakkal["tezgah"].append(self.mal.uret({b.hesap: BINDE}, "katik", adet, "katik_alim", g, fs))
             b.bakkal["bugun"]["pisirildi"] = self.katik_stogu(b)
 
@@ -680,8 +716,8 @@ class Dunya:
                 self._zamanli_is(is_adi, g, an)
             self.saat.saat = saat
             self._pazar = {"isci": [], "isveren": []}
-            if carsi_turlari and tur == carsi_turlari[-1]:
-                self._gundelik_ode()   # K-0023: iş görüldü, çarşı kapanmadan ödenir
+            if carsi_turlari and tur == carsi_turlari[-1] and saat >= p.isleme_saati:
+                self._gundelik_ode()   # K-0023: iş görüldü, çarşı kapanmadan ödenir; iş bitmeden (işleme saati) asla
                 self._aksam_indirimi()
             sira = self.zar.karistir(list(range(len(self.haneler))))
             # K-0010: önce tezgâhlar kurulur; K-0012: sonra müşteriler, en son dükkâncılar (müşterisine baktıktan sonra
@@ -706,18 +742,34 @@ class Dunya:
                             and self.defter.bakiye[h.hesap] > kese_sonra.get(h.id, self.defter.bakiye[h.hesap])
                             and self.ev_ekmegi(h) < self.ihtiyac(h)):
                         self._uygula(h, listeler[h.id][tur], firinlar)
+            if tur in carsi_turlari:   # G11: çarşıda karşılaşan dokumacı, ip eğiren evin insanını görür, tanır
+                carsidakiler = [x for x in self.haneler if konum(self.mekan, x.id) == "carsi"]
+                for dok in (x for x in carsidakiler if x.tur in ("zanaat", "zengin")):
+                    for x in carsidakiler:
+                        if self.emek_arzi(x) > 1 and x.tur not in ("zanaat", "zengin") and not self.bilir(dok.id, "ip_egirir", x.id):
+                            self._ogren(dok.id, "ip_egirir", x.id, "gordu", self.an())
             for h, _ in self._isci_pazari():
                 bos = [j for j in range(tur + 1, len(listeler[h.id])) if listeler[h.id][j]["e"] in planlayici.SERBEST]
                 for j, adim in zip(bos, planlayici.yedek(h.id, self.gorunum(h))):   # yedek boş turlara yazılır, eklenmez
                     listeler[h.id][j] = adim
 
-        if self._tutulan:   # çarşı turu yoksa gündelik sofradan önce ödenir
+        if self._tutulan:   # çarşı turu yoksa ya da iş bitmeden kapandıysa gündelik sofradan önce, iş bitince ödenir
+            self.saat.saat = max(self.saat.saat, p.isleme_saati)
             self._gundelik_ode()
         for an, is_adi in zamanli:   # turlardan sonraya kalan işler, sofradan önce
             self.saat.saat = an
             self._zamanli_is(is_adi, g, an)
 
-        # akşam: sofra
+        # akşam: sofra (Codex: dünya saati de sofraya ilerler). Küflenmiş ekmek sofraya girmez (Codex 5.6): önce ayıklanır.
+        self.saat.saat = p.sofra_saati
+        kuf = self.ekmek_kuf_gun()   # K-0019: ekmek yaşıyla küflenir; küf mevsime bağlı (yarısı her gece silinmez)
+        for h in self.haneler:
+            kuflenen = 0
+            for n in self._ev_partileri(h):
+                if self.ekmek_yasi(n) >= kuf:
+                    kuflenen += self.mal.kayip(n, self.mal.partiler[n].miktar, "kuflendi", g, p.sofra_saati)
+            if kuflenen:
+                self._kayit(h, "ekmek", "kuflendi", adet=kuflenen)
         for h in self.haneler:
             yenen = self._ekmek_dus(h, self.ihtiyac(h), False, "sofra", g, p.sofra_saati)
             if yenen < self.ihtiyac(h):
@@ -730,13 +782,6 @@ class Dunya:
             else:
                 h.aclik = 0
             self._katik_sofrasi(h, g)
-            kuf = self.ekmek_kuf_gun()   # K-0019: ekmek yaşıyla küflenir; küf mevsime bağlı (yarısı her gece silinmez)
-            kuflenen = 0
-            for n in self._ev_partileri(h):
-                if self.ekmek_yasi(n) >= kuf:
-                    kuflenen += self.mal.kayip(n, self.mal.partiler[n].miktar, "kuflendi", g, p.sofra_saati)
-            if kuflenen:
-                self._kayit(h, "ekmek", "kuflendi", adet=kuflenen)
             if yapabilir_mi(self.mekan, h.id, "git", p.eve_donus_saati, yer="ev")[0]:
                 self.mekan.tasi(h.id, "ev")
 
@@ -746,6 +791,7 @@ class Dunya:
             if (self.emek_arzi(h) > 1 and h.tur not in ("zanaat", "zengin") and konum(self.mekan, h.id) == "ev"
                     and sum(x.miktar for x in self.mal.tek_sahipli(h.hesap, "ham")) < p.ev_emegi_stok
                     and self.defter.bakiye[h.hesap] >= p.yun_fiyat
+                    and self.koy_yolu_acik()
                     and self.defter.aktar(h.hesap, KOY, p.yun_fiyat, "yun_alim", g, p.eve_donus_saati)):
                 yun = self.mal.uret({h.hesap: BINDE}, "yun", 1, "yun_alim", g, p.eve_donus_saati)   # Fable: ip yoktan olmaz
                 self.mal.donustur([(yun, 1)], "ham", 1, "ip_egirme", g, p.eve_donus_saati)
@@ -763,18 +809,21 @@ class Dunya:
             for w in isciler:
                 if self.bilir(v.id, "hirsiz", w.id):
                     self._kayit(v, "isci_al", "reddetti", isci=w.id, neden="hirsiz")
+            tutulmus = self._tutulmus_isciler()   # Codex (K-0024): bir işçi günde bir işe tutulur
             uygun = [w for w in isciler if yapabilir_mi(self.mekan, v.id, "isci_al", self.saat.saat, karsi=w.id)[0]
-                     and not self.bilir(v.id, "hirsiz", w.id)]
+                     and not self.bilir(v.id, "hirsiz", w.id) and w.id not in tutulmus]
             if not uygun or self.defter.bakiye[v.hesap] < p.gundelik:
                 continue
             w = self.zar.sec(uygun)
             isciler.remove(w)
             self._tutulan.append(("usta", v.id, w.id))
             self._kayit(w, "is_ara", "isverene", veren=v.id)
+            self._gec(w, v.isyeri or "carsi", self.saat.saat)   # işçi işverenin işyerine gider (Codex)
         kalan = []
         for w in isciler:
             kv = next((k for k in self.kervanlar if k["is_kalan"] > 0 and k["is_butce"] >= p.gundelik), None)
-            if konum(self.mekan, w.id) == "han" and kv is not None and self.zar() < p.kervan_ise_alma:
+            if (konum(self.mekan, w.id) == "han" and kv is not None and self.zar() < p.kervan_ise_alma
+                    and w.id not in self._tutulmus_isciler()):
                 kv["is_kalan"] -= 1
                 kv["is_butce"] -= p.gundelik   # kervan bütçesinden ayrılır, akşam ödenir
                 self._tutulan.append(("kervan", kv["hesap"], w.id))
@@ -790,43 +839,72 @@ class Dunya:
         g, p, an = self.saat.gun, self.p, self.saat.saat
         for tur, veren, wid in self._tutulan:
             w = self.haneler[wid]
+            if tur == "kervan" and w.id in self._isbasinda_degil:   # handan ayrılan kervan işçisi çalışmamıştır
+                self._kayit(w, "gundelik", "calismadi", veren=veren)
+                kv = next((k for k in self.kervanlar if k["hesap"] == veren), None)
+                if kv is not None:
+                    kv["is_butce"] += p.gundelik
+                continue
             if tur == "kervan":
                 emek = self.mal.uret({w.hesap: BINDE}, "emek", 1, "emek", g, an)
                 if satis(self.defter, self.mal, w.hesap, veren, emek, 1, p.gundelik, g, an, "kervan_gundelik"):
                     self.mal.tuket(self.mal.tek_sahipli(veren, "emek")[-1].no, 1, "kervan_isi", g, an)
                 continue
             v = self.haneler[veren]
+            if w.id in self._isbasinda_degil:   # Codex (K-0024): işyerinden ayrılan işçi çalışmamıştır
+                self._kayit(w, "gundelik", "calismadi", veren=v.id, yer=konum(self.mekan, w.id))
+                continue
             if not self.defter.aktar(v.hesap, w.hesap, p.gundelik, "gundelik", g, an, f"{v.ad} → {w.ad}"):
                 self._kayit(w, "gundelik", "odenmedi", veren=v.id)
                 continue
             if (v.tur in ("zanaat", "zengin") and self.defter.bakiye[v.hesap] >= p.ham_fiyat
-                    and self.defter.aktar(v.hesap, KOY, p.ham_fiyat, "ham_alim", g, an)):
+                    and self.koy_yolu_acik() and self.defter.aktar(v.hesap, KOY, p.ham_fiyat, "ham_alim", g, an)):
                 ham = self.mal.uret({v.hesap: BINDE}, "ham", 1, "ham_alim", g, an)
                 if self.mal.donustur([(ham, 1)], self._urun(v), 1, "isleme", g, an):
-                    self._kayit(v, "isleme", "yapti", adet=1, yer=konum(self.mekan, v.id), isyeri=v.isyeri or "carsi",
-                                isci=w.id)
+                    self._kayit(v, "isleme", "yapti", adet=1, yer=v.isyeri or "carsi", isyeri=v.isyeri or "carsi",
+                                isci=w.id)   # Codex: işçinin iş bitiminde (işleme saati) bulunduğu yer; değilse üretmez
         self._tutulan = []
+        self._isbasinda_degil = set()
 
-    def _uygula(self, h: Hane, n: dict, firinlar) -> None:
+    def _tutulmus_isciler(self) -> set:
+        return {wid for _tur, _veren, wid in self._tutulan}
+
+    def _gec(self, h: Hane, yer: str, an: int) -> bool:
+        """Her yer değiştirme buradan geçer (Codex 2.2): kapalı kapıya gelen, hangi eylemle gelirse gelsin, kapıyı görür."""
+        if yapabilir_mi(self.mekan, h.id, "git", an, yer=yer)[0]:
+            self.mekan.tasi(h.id, yer)
+            return True
+        if self.mekan.kapilar_kapali and YERLER[konum(self.mekan, h.id)] != YERLER[yer]:
+            self._ogren(h.id, "kapilar", True, "gordu", self._kapi_kapanis_an())
+        return False
+
+    def _uygula(self, h: Hane, n: dict, firinlar, _ev_halki: bool = False) -> None:
         g, e, an, p = self.saat.gun, n["e"], self.saat.saat, self.p
         if e == "git":
-            ok, neden = yapabilir_mi(self.mekan, h.id, "git", an, yer=n["yer"])
-            if ok:
-                self.mekan.tasi(h.id, n["yer"])
-            else:
-                self._kayit(h, "git", "olmadi", neden=neden)
-                if self.mekan.kapilar_kapali and YERLER[konum(self.mekan, h.id)] != YERLER[n["yer"]]:
-                    self._ogren(h.id, "kapilar", True, "gordu", self._kapi_kapanis_an())   # kapıya gelince görür
+            if not self._gec(h, n["yer"], an):
+                self._kayit(h, "git", "olmadi", neden="kapılar kapalı" if self.mekan.kapilar_kapali else "gidilemedi")
             return
         if e == "bekle":
+            return
+        if not _ev_halki and h.id in self._tutulmus_isciler() and an < p.isleme_saati:
+            # K-0024 (Codex): tutulan işçi iş bitene dek işinin başındadır; ikinci bir iş yapmaz. Ayrılmak ('git') işi
+            # bırakmaktır: iş başında olmayan işçiye gündelik yok, üretimi yok. Evin ekmeğini evde kalan biri alır
+            # (Codex: 'başka bir aile üyesi alışveriş yapar'); tek kişilik hanede alışveriş iş bitimine kalır.
+            if e == "ekmek_al" and h.kisi > 1:
+                yer = konum(self.mekan, h.id)
+                try:
+                    self._uygula(h, n, firinlar, _ev_halki=True)
+                finally:
+                    self.mekan.tasi(h.id, yer)
+                return
+            self._kayit(h, e, "calisiyor")
             return
         if e == "ekmek_al" and self.ihtiyac(h) <= self.ev_ekmegi(h) and self.katik_ihtiyac(h) <= self.ev_katigi(h):
             return                                                    # eksik yoksa çarşıya yürümez
         izinli = EYLEM_YERI.get(e)
         if izinli and konum(self.mekan, h.id) not in izinli:          # K-0010: eylem kendi yerine kendisi gider
             hedef_yer = sorted(izinli)[0] if e != "is_ara" and e != "isci_al" else "han"
-            if yapabilir_mi(self.mekan, h.id, "git", an, yer=hedef_yer)[0]:
-                self.mekan.tasi(h.id, hedef_yer)
+            self._gec(h, hedef_yer, an)
         ok, neden = yapabilir_mi(self.mekan, h.id, e, an)
         if not ok:
             self._kayit(h, e, "olmadi", neden=neden)
@@ -897,6 +975,7 @@ class Dunya:
             "surum": KAYIT_SURUMU, "tohum": self.tohum, "zar": self.zar.d, "gun": self.saat.gun, "saat": self.saat.saat,
             "haneler": [asdict(h) for h in self.haneler],
             "bakiye": dict(self.defter.bakiye), "dis_net": self.defter.dis_net, "baslangic": self.baslangic,
+            "hareketler": [asdict(x) for x in self.defter.hareketler], "hareket_sayac": self.defter.sayac,
             "konum": {str(k): v for k, v in self.mekan.konum.items()}, "kapilar_kapali": self.mekan.kapilar_kapali,
             "bilgiler": {str(k): [asdict(b) for b in v] for k, v in self.bilgiler.items()},
             "kapi_haberi": list(self._kapi_haberi) if self._kapi_haberi else None,
@@ -915,7 +994,7 @@ class Dunya:
         d.zar.d = k["zar"]
         d.saat.gun, d.saat.saat = k["gun"], k["saat"]
         d.haneler = [Hane(**h) for h in k["haneler"]]
-        d.defter.geri_yukle(k["bakiye"], k["dis_net"])
+        d.defter.geri_yukle(k["bakiye"], k["dis_net"], k["hareketler"], k["hareket_sayac"])
         d.baslangic = k["baslangic"]
         d.mekan.konum = {int(a): b for a, b in k["konum"].items()}
         d.mekan.kapilar_kapali = k["kapilar_kapali"]
@@ -1035,7 +1114,14 @@ def _goc_9_10(k: dict) -> dict:
     return k
 
 
-ADIMLAR = (_goc_3_4, _goc_4_5, _goc_5_6, _goc_6_7, _goc_7_8, _goc_8_9, _goc_9_10)   # sırayla: EN_ESKI_KAYIT → KAYIT_SURUMU
+def _goc_10_11(k: dict) -> dict:
+    """v10 → v11 (K-0024): para hareketleri kayda girer. Eski kayıtta yoktu; geçmiş boş başlar."""
+    k.setdefault("hareketler", [])
+    k.setdefault("hareket_sayac", 0)
+    return k
+
+
+ADIMLAR = (_goc_3_4, _goc_4_5, _goc_5_6, _goc_6_7, _goc_7_8, _goc_8_9, _goc_9_10, _goc_10_11)   # sırayla: EN_ESKI_KAYIT → KAYIT_SURUMU
 GOCLER = {EN_ESKI_KAYIT + i: f for i, f in enumerate(ADIMLAR)}
 assert EN_ESKI_KAYIT + len(ADIMLAR) == KAYIT_SURUMU, "her sürüm artışı bir göç adımı ister (D2)"
 
