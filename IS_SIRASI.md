@@ -25,6 +25,8 @@ Her adım önce kırmızı testle başlar. Çekirdeğe dokunan her adım bir kar
 | H5 | **Hafta testi:** tek mahallede 7 gün, en az 5 türde durumdan doğan karar. İnsan ve en az bir başka yapay zekâ oynar | `test_hafta_testi` | Fable, Codex |
 | H6 | **Kaba 100 yıl iskeleti:** doğum, ölüm, miras, hane kurma ve bölünme, konut (kapasite, kira, büyütme, sur içi arsa sınırı, varoş). Hane bileşimi çeşitli (dul, bekâr, yaşlı, geniş aile) | `test_konut_buyutulur_ve_kira_dogar`; 100 yılda defter ve kimlik kırılmaz | Codex, Fable |
 
+**K-0028 (21 Aralık 2026, tasarım kabul):** Codex ve Kimi bağımsız taslak, Fable/Gemini/AI Studio itiraz. İskelet Codex'ten. Sekiz başlangıç hayatı, bu dilimde: ilk halka Hamal Hasan, Saraç Vartan, Köylü İlyas, Dul Hatice (genel mekanizmalar bunlarla); ikinci halka Fırıncı Yusuf, Değirmenci Yakub, Tüccar Meryem, Debbağ Mihran (yalnız katalog). Önce mekanizma başına ayrı zar. Ölçütler: `testler/test_k0028_bekleyen.py`; "kendiliğinden plan" insan deneyi (tutanak). H5 sekizi hazır olmadan başlamaz.
+
 **Ertelenenler:** mudarebe, açılış keseleri, 200 koşuluk kış inceliği, inşaat simülasyonu (konut büyütme dışında), çok oyunculu, görsel. Hepsi H5'ten sonra.
 
 **Katalogla eklenecek örnekler (H0 sonrası, kayıt + gerekiyorsa genel mekanizma):** seyyar satıcı, asker (kale gündeliği), yapı ustası, kasap, oduncu, kervancı, hekim, attar.

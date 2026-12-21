@@ -204,3 +204,14 @@ Rapor: `raporlar/2026-12-21-grok-oyun.md`. Puanlama Grok'un ücretsiz sınırı 
 | Yön ve tasarım tartışmalarında ilk fikir ortağı | Codex (ChatGPT) |
 | Kodu okuyarak denetim (dosya:satır) | Fable ve Codex sırayla |
 | Kural denetçisi (K-0005) | AI Studio, değişmedi |
+
+## K-0028: Bir Hafta tasarımı (21 Aralık 2026)
+| Konu | Durum |
+|---|---|
+| İskelet Codex'ten (alternatif maliyeti, borç/iyilik/kanaat, yükümlülük–emanet–parti) | Uzlaşıldı (Fable, Gemini, AI Studio; tasarımcı kabul) |
+| Kimi'den: bilgi sınırlı ekran, komşu iyiliği ve söylenti hafızası, tek ortak baskı | Uzlaşıldı |
+| Selam-borç, `plan yaz`, hasada bağlı 7 günlük zincir testi | Reddedildi (G8, D4, sahte-yeşil) |
+| Sekiz hayat, bu dilimde; iki halka sıralaması | Tasarımcı kararı |
+| Mekanizma başına ayrı zar | Tasarımcı kabul (Fable önerisi) |
+| Varış sırası niyet akışına | Ertelendi (çok oyunculu dilim) |
+| "Kendiliğinden plan" pytest değil, insan deneyi | Uzlaşıldı (Fable, AI Studio, Gemini) |
