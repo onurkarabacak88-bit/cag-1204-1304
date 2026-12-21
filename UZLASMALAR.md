@@ -113,3 +113,16 @@ Tutanak: raporlar/2026-12-21-k0015-tartisma.md (22 madde, her birinde dört gör
 | Mutluluk puanı yok; aile üyesi kendi ihtiyacı ve emeğiyle aktör | Dördü; Codex geliştirdi | İş sırası 3 |
 | AI Studio'ya metin yapıştırılır, URL'ye güvenilmez | Claude (üçüncü uydurma) | Uygulanıyor |
 
+## K-0016 (21 Aralık 2026): temaya girmeyen 16 bulgu
+Tutanak: raporlar/2026-12-21-k0016-tartisma.md. Bununla Fable'ın 80 bulgusunun hepsi tartışıldı.
+
+| Konu | Kim | Durum |
+|---|---|---|
+| G12 geçici olayların yaşam döngüsü | Codex; dördü aynı özde | Anayasada; test dilim 4 |
+| G1 eki: zorunluluğun uygulanabilir yolu | Codex | Anayasada |
+| G11 eki: anlatım gizli nedeni açıklamaz | Codex | Anayasada |
+| Katık mutabakatı, katık teklif nesnesinden | Fable, Codex | İş 1e (hemen) |
+| Kişiyi sormak, emanetten önce | Codex, Fable | İş 4b |
+| İflas yükümlülükten; son fırın koruması geçici | Fable, Codex | İş 10 |
+| Asgari dava tutarı | AI Studio, Gemini istedi; Fable, Codex karşı | Yok; dava maliyeti |
+

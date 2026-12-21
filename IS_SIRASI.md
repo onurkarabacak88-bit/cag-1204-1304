@@ -1,6 +1,6 @@
 # Yapılacak iş sırası
 
-Son güncelleme: 2026-12-21 (K-0015: 1a–1d eklendi, 10 genişledi, kış ölçütü değişti). Kaynak: `UZLASMALAR.md` ve tartışma tutanakları.
+Son güncelleme: 2026-12-21 (K-0015: 1a–1d; K-0016: 1e, 4b ve ekler). Kaynak: `UZLASMALAR.md` ve tartışma tutanakları.
 
 Sıra şu ilkeyle kuruldu:
 1. Önce 100 yılı kıracak olan.
@@ -16,9 +16,11 @@ Her adım önce kırmızı testle başlar. Çekirdeğe dokunan her adım bir kar
 | 1b | **G11 bilgi sınırı:** her bilgi kaynaklı ve anlı; kapı bilgisi herkese anında düşmez | Dördü (K-0015) | `test_bilgi_kaynagi_ve_zamani`, `test_gorunumde_kanalsiz_bilgi_yok` | 3 |
 | 1c | **Ekmek yaşı ve fire:** artan ekmeğin yarısı her gece silinmez; bayatlama değer düşürür, küf mevsime bağlı | Dördü (K-0015) | `test_ekmek_parti_yasi_ve_fire` | 3 |
 | 1d | **Kişi nesnesi (asgari):** kimlik, doğum anı, çalışabilirlik; D7 | Fable, Gemini, Codex (K-0015) | `test_olu_kisi_eylem_yapamaz` | 3 |
+| 1e | **Katık mutabakatı:** başlangıç + alınan − tüketilen − kayıp = kapanış; her satış teklif nesnesinden; görünüm katığı içerir; stoklama mümkün | Fable, Codex (K-0016) | `test_katik_alim_tuketim_mutabakati`, `test_her_satis_teklif_nesnesinden` | 3 |
 | 2 | **Kış ölçümü:** aynı tohumlarla 10 yıl, dört kol: mevcut düzen, haneden ikinci kazanç, veresiye, yazdan kışlık ihtiyat. Ölçülenler: kış açlığı, borç, kış başı birikim, reel ücret, servet dağılımı | Fable (üç kol), Codex (dördüncü kol), Claude (kök neden) | Rapor; karar ölçüme göre | 3 |
 | 3 | **Hanenin emek arzı** çalışabilir kişi sayısından türer: karısı ip eğirir, büyük oğlu çıraktır | Claude ölçümü (7 boğaz, tek kazanç) | `test_hane_emek_arzi_kisi_sayisindan`, `test_kis_aclik_calisan_bagimli_orani` (K-0015: Codex'in ölçütü) | 3 |
 | 4 | **Yükümlülük nesnesi**, ilk örneği **gündelik sözü** (sabah tutma, akşam ödeme). Türler: para, mal, emanet, hizmet. Kalan miktar tutulur. Temerrüt saatten doğar; mazeret ve kusur ayrı. Alacaklı ancak haberle ya da kendi görerek öğrenir | Claude; Fable (tür ayrımı), Codex (hizmet, iki yön, ilk adım), AI Studio (kalan miktar) | `test_gundelik_karsilikli_yukumluluk` | 4 |
+| 4b | **Kişiyi sormak ve bulmak:** son görüldüğü yer, işyeri, mahalle, yakınları; cevap kaynaklı ve yanılabilir (G11); zaman harcar. Borç tahsili, emanet, kefil, şahit, barışma hepsi buna bağlı | Codex (öne al), Fable (sorgu değil soru), Gemini, AI Studio (K-0016) | `test_kisi_sorulur_cevap_kaynakli_ve_yanilabilir` | 4 |
 | 5 | **Emanet ve senet** (tasarımcının vakası). Zilyet ile malik ayrı; emanetçi satamaz; emanet onun haczine girmez; vade + 1 saatte temerrüt; üçüncü hane bilmez | Fable, Gemini, Codex | `test_emanet_vade_temerrut` | 4 |
 | 6 | **Tek karşı teklif**, fiyat ve vade üstünde ("8 saatte 40 pul, yarın sabaha 25"). Gündelik, taşıma, toptan; tezgâh ekmeği hariç. Botlar da kullanır | Dördü de; vade Codex'ten | `test_karsi_teklif_fiyat_ve_vade` | 4 |
 | 7 | **Veresiye ve karz; kefil.** Kefil onaysız yazılmaz, ödeyince rücu doğar; aynı alacak iki kez tahsil edilmez. İlk tepkiler: bekle, iste, mühlet, kısmi ödeme, ibra | AI Studio (onay, rücu), Codex (çift tahsil, tepkiler), Fable | `test_kefil_onay_ve_rucu` | 4 |
@@ -41,6 +43,21 @@ Her adım önce kırmızı testle başlar. Çekirdeğe dokunan her adım bir kar
 - **Madde 13 (hukuk):** fırsat sinyali kanaldan, ret mümkün, söylenti yanlış olabilir (T20). Başlangıç ilişkileri komşuluk, akrabalık, iş ve sözleşmeden (T5). Topluluk farkı kaynaklı kurum kuralıyla (T16).
 - **Madde 15 (ölüm, miras):** ebeveyn yaşı bant, akrabalık kronolojisi değişmez (T4). Düşme yolları sınıf başına ölçülür, kota yok (T9). Tereke, mülk ve borç tasfiyesi (AI Studio).
 - **Ölçüm bantları:** tekrar oranı (O2; olay kotası yok, T6). Servet büyümesi ve varlık fiyatının getiriye oranı (T8, kural değil).
+
+## K-0016'dan eklenenler
+- **Madde 10:**
+  - İflas ödenemeyen yükümlülükten doğar, pişirememekten değil (Fable).
+  - Son fırın ve değirmen koruması devralma kurulunca kalkar; bina kalır, başkası kiralar (Codex). Test: `test_son_firinci_iflas_edebilir_firin_devredilebilir`.
+  - Hayvan pazarında alış-satış farkı; vekil ve emir (D3).
+- **Madde 13:**
+  - Asgari dava tutarı yok; küçük davayı dava açmanın maliyeti eler (zaman, kaynaklı harç).
+  - Hükmedilen, tahsil edilen ve kalan alacak ayrı.
+  - Tanığın hatırladığı kendi öğrenme kaydından gelir.
+  - G12: geçici olaylar (test dilim 4).
+- **Madde 14:** iyilik yapılana yazılır; küsün tavrı ancak haber ona ulaşınca değişir.
+- **Kişi nesnesi:** taşınan kese, ev ve işletme kasası ayrı; yankesici yalnız taşınana erişir (`test_yankesici_yalniz_tasinan_paraya_erisir`).
+- **Bant:** katığın sepetteki payı. Et, kaynaklı fiyat bulunana kadar ayrı mal değil.
+- **Prototipe özgü:** 35 (düğmeler), 57 (ordugâh; ilke: bulunan mal sonlu stoktan), 11'in çift basımı.
 
 ## Yan işler (sırayı beklemez)
 - **Tarih doğrulaması:** Hanefi doktrini maddeleri ve Karatay vakfiyesi (Turan 1948) birincil metinden. O zamana kadar `tahmin` ya da `kiyas`.
