@@ -126,3 +126,12 @@ Tutanak: raporlar/2026-12-21-k0016-tartisma.md. Bununla Fable'ın 80 bulgusunun 
 | İflas yükümlülükten; son fırın koruması geçici | Fable, Codex | İş 10 |
 | Asgari dava tutarı | AI Studio, Gemini istedi; Fable, Codex karşı | Yok; dava maliyeti |
 
+## Uygulama (21 Aralık 2026): iş sırası 1a–1e
+| İş | Karar | Durum |
+|---|---|---|
+| 1a D6 zaman sırası | K-0017 | Bitti: sıra ihlali 0; usta işyerinde değilse üretmez |
+| 1b G11 bilgi sınırı | K-0020 | Bitti: bilgi kaynaklı ve anlı; kapı bilgisi kapıda ya da ertesi sabah tellaldan |
+| 1c Ekmek yaşı | K-0019 | Bitti: bayat ekmek atılmaz; küf yaşa ve mevsime bağlı |
+| 1d Kişi nesnesi (asgari) | K-0021 | Bitti; haneye bağlama iş 3'te |
+| 1e Katık mutabakatı | K-0018 | Bitti: katık teklif nesnesinden, mutabakat 0, görünümde |
+

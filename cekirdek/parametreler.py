@@ -22,7 +22,7 @@ from typing import Dict, Tuple, Union
 Sayi = Union[int, float]
 
 KAYNAKLAR = ("tarih", "kiyas", "olcum", "tahmin", "tasarim")   # kiyas: komşu bölge/dönemden oran (K-0009)
-BIRIMLER = ("pul", "adet", "kisi", "saat", "tur", "olasilik", "binde", "kat", "gun")
+BIRIMLER = ("pul", "adet", "kisi", "saat", "tur", "olasilik", "binde", "kat", "gun", "ay")
 
 # Yapısal sabitler: ayarlanamaz, değişirse anlamları değişir (birim tanımları, algoritma sınırları).
 BINDE = 1000          # pay birimi: bir partinin tamamı 1000
@@ -30,7 +30,7 @@ PUL_G = 100           # 1 G = 100 pul
 GUN_SAAT = 24
 SONSUZ_AN = 10 ** 9   # süresiz teklifin son anı
 IZ_UZUNLUK = 16       # durum izinin onaltılık hane sayısı
-KAYIT_SURUMU = 8      # dünya kaydının şeması (D2); her artış bir göç adımı ister
+KAYIT_SURUMU = 10      # dünya kaydının şeması (D2); her artış bir göç adımı ister
 EN_ESKI_KAYIT = 3     # göçle hâlâ okunabilen en eski kayıt sürümü
 AY_GUN = 30           # takvim sadeleştirmesi: bir ay 30 gün (mevsim hesabı için)
 YIL_AY = 12
@@ -91,7 +91,10 @@ TANIM: Tuple[Param, ...] = (
        "kaynaklar/parametre-dayanaklari.md: kisi_basi_ekmek (P&Ş 2014: yılda 172 kg buğday)"),
     _p("tuketim", "katik_kisi_binde", 1000, "binde", 0, 3000, "kiyas", "kişi başı günlük katık payı (binde pay)",
        "kaynaklar/parametre-dayanaklari.md: katik (P&Ş 2014 sepeti)"),
-    _p("tuketim", "ev_ekmegi_kalan", 500, "binde", 0, 1000, "tahmin", "evde artan ekmeğin ertesi güne kalan payı"),
+    _p("tuketim", "ekmek_kuf_yaz_gun", 3, "gun", 1, 30, "tahmin", "sıcak aylarda evdeki ekmeğin küflendiği yaş (gün); doğrulanmadı"),
+    _p("tuketim", "ekmek_kuf_kis_gun", 6, "gun", 1, 60, "tahmin", "soğuk aylarda evdeki ekmeğin küflendiği yaş (gün); doğrulanmadı"),
+    _p("tuketim", "sicak_ay_bas", 5, "ay", 1, 12, "tasarim", "sıcak mevsimin ilk ayı (küf hızı)"),
+    _p("tuketim", "sicak_ay_son", 9, "ay", 1, 12, "tasarim", "sıcak mevsimin son ayı"),
     # ── piyasa (K-0011): fiyat satıcının kararı, narh yalnız kıtlıkta ve suistimalde ──
     _p("piyasa", "kar_payi_binde", 200, "binde", 0, 1000, "tahmin", "satıcının maliyet üstüne hedeflediği kâr"),
     _p("piyasa", "fiyat_adim_binde", 100, "binde", 10, 500, "tasarim", "bir günde fiyatın en çok değişebileceği oran"),
@@ -117,7 +120,7 @@ TANIM: Tuple[Param, ...] = (
     _p("is", "kervan_isi_alt", 4, "adet", 0, 50, "tahmin", "bir kervanın handa günlük hamal işinin alt sınırı"),
     _p("is", "kervan_isi_ust", 10, "adet", 0, 50, "tahmin", "bir kervanın handa günlük hamal işinin üst sınırı"),
     # ── dış dünya (K-0012): köy ve kervan gerçek hesaplardır ──
-    _p("dis", "baslangic_ayi", 7, "adet", 1, 12, "tasarim", "oyunun başladığı ay (Temmuz 1211)"),
+    _p("dis", "baslangic_ayi", 7, "ay", 1, 12, "tasarim", "oyunun başladığı ay (Temmuz 1211)"),
     _p("dis", "koy_kese", 50000, "pul", 0, 10000000, "tahmin", "çevre köylerin şehirle alışverişe ayırdığı açılış kesesi"),
     _p("dis", "koy_harcama_binde", 20, "binde", 0, 1000, "tahmin", "köyün kesesinden her gün şehir malına harcadığı pay"),
     _p("dis", "kervan_mevsim_bas", 4, "adet", 1, 12, "tahmin", "kervan mevsiminin ilk ayı (Gemini: Kayseri mevsimlik kavşak)"),
@@ -142,7 +145,6 @@ TANIM: Tuple[Param, ...] = (
     _p("takvim", "firin_saati", 4, "saat", 0, 23, "tasarim", "fırınların gece pişirdiği saat"),
     _p("takvim", "ham_alim_saati", 7, "saat", 0, 23, "tasarim", "zanaatkârın ham mal aldığı saat"),
     _p("takvim", "isleme_saati", 10, "saat", 0, 23, "tasarim", "ham malın işlendiği saat"),
-    _p("takvim", "isci_pazari_saati", 17, "saat", 0, 23, "tasarim", "gündeliğin ödendiği saat"),
     _p("takvim", "sofra_saati", 20, "saat", 0, 23, "tasarim", "akşam sofrası; teklifler de bu saatte düşer"),
     _p("takvim", "eve_donus_saati", 21, "saat", 0, 23, "tasarim", "hanelerin eve döndüğü saat"),
     _p("takvim", "tur_sayisi", 9, "tur", 1, 24, "tasarim", "günlük niyet turu sayısı; turlar gün başından sofraya eşit yayılır (K-0010)"),
@@ -155,12 +157,14 @@ TANIM: Tuple[Param, ...] = (
     _p("mekan", "bag_kapanis", 19, "saat", 1, 24, "tahmin", "bağlardan dönüş saati"),
 )
 
-TANIM_SURUMU = "P4"   # tanım kümesi (adlar, birimler) değişince artar; değerler değişince artmaz
+TANIM_SURUMU = "P5"   # tanım kümesi (adlar, birimler) değişince artar; değerler değişince artmaz
 # eski tanım → (yeni tanım, {eski_ad: yeni_ad ya da None = silindi}); D2
 TANIM_GOCLERI: Dict[str, Tuple[str, dict]] = {
     "P1": ("P2", {"firinci_bekleme": None, "mal_satis_saati": None}),   # K-0010: saati bilen planlayıcı
     "P2": ("P3", {"kisi_basi_ekmek": ("kisi_basi_ekmek_binde", BINDE)}),  # K-0011: binde birimine (değer × BINDE)
     "P3": ("P4", {}),                                                      # K-0012: yalnız yeni parametreler
+    "P4": ("P5", {"isci_pazari_saati": None,                               # K-0017 (D6): gündelik iş görüldüğü turda ödenir
+                  "ev_ekmegi_kalan": None}),                               # K-0019: ekmek yaşla küflenir, yarısı silinmez
 }
 
 def tur_saatleri(d) -> list:
@@ -181,16 +185,14 @@ ETKISIZ_GEREKCE = {
     "hirsizlik_tutar": "botların hırsızlığı dilim 5'e ertelendi (tasarımcı kararı); yalnız oyuncu niyetiyle çalışır",
     "hirsizlik_basari": "aynı: hırsızlık motoru dilim 5'te kadıyla",
     "hirsiz_yakalanma": "aynı: hırsızlık motoru dilim 5'te kadıyla",
-    "isci_alma_kat": "bağlayıcı değil: işçi gereken esnafın kesesi ölçülen aralıkta hep eşiğin üstünde",
     "firin_saati": "yalnız defter ve mal hareketinin zaman damgası; davranış değiştirmez",
-    "ham_alim_saati": "yalnız zaman damgası",
-    "isleme_saati": "yalnız zaman damgası",
-    "isci_pazari_saati": "yalnız gündelik ödemesinin zaman damgası",
     "han_kapanis": "bağlayıcı değil: han işi sabah turlarında aranır; ölçülen aralıkta (10–24) kapanıştan önce biter",
     "bag_kapanis": "bağlayıcı değil: odun yedeği gün ortası turlarına yazılır; ölçülen aralıkta kapanıştan önce biter",
 }
 
 TUTARLILIK = (
+    (lambda d: d["ekmek_kuf_yaz_gun"] <= d["ekmek_kuf_kis_gun"], "ekmek sıcakta soğuktan geç küfleniyor"),
+    (lambda d: d["sicak_ay_bas"] <= d["sicak_ay_son"], "sıcak mevsim ters"),
     (lambda d: d["kisi_alt"] <= d["kisi_ust"], "hane büyüklüğü aralığı ters"),
     (lambda d: d["kervan_isi_alt"] <= d["kervan_isi_ust"], "kervan işi aralığı ters"),
     (lambda d: d["carsi_acilis"] < d["carsi_kapanis"], "çarşı açılmadan kapanıyor"),

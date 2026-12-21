@@ -20,6 +20,7 @@ class Parti:
     mal: str
     miktar: int
     sahipler: Dict[str, int]  # hesap -> binde pay
+    gun: int = 0              # K-0019: malın doğduğu gün (üretim, dönüşüm); bölünen parti yaşını taşır
 
 
 @dataclass(frozen=True)
@@ -79,7 +80,7 @@ class MalDefteri:
         _dogrula(tur, miktar, mal)
         if not _gecerli_paylar(sahipler):
             raise ValueError("geçersiz paylar")
-        p = Parti(self._yeni_no(), mal, miktar, dict(sahipler))
+        p = Parti(self._yeni_no(), mal, miktar, dict(sahipler), gun)
         self.partiler[p.no] = p
         self._yaz(tur, "uretim", p.no, mal, miktar, gun, saat, aciklama)
         return p.no
@@ -115,7 +116,7 @@ class MalDefteri:
         p.miktar -= miktar
         if p.miktar == 0:
             del self.partiler[parti_no]
-        y = Parti(self._yeni_no(), p.mal, miktar, dict(yeni_sahipler))
+        y = Parti(self._yeni_no(), p.mal, miktar, dict(yeni_sahipler), p.gun)
         self.partiler[y.no] = y
         self._yaz(tur, "bolme", y.no, p.mal, miktar, gun, saat, f"{parti_no} → {y.no}")
         return y.no
@@ -142,7 +143,7 @@ class MalDefteri:
             return None
         for no, m in gerek.items():
             self._azalt(no, m, tur, "donusum_girdi", gun, saat)
-        y = Parti(self._yeni_no(), cikti_mal, cikti_miktar, dict(sahip))
+        y = Parti(self._yeni_no(), cikti_mal, cikti_miktar, dict(sahip), gun)
         self.partiler[y.no] = y
         self._yaz(tur, "donusum_cikti", y.no, cikti_mal, cikti_miktar, gun, saat)
         return y.no
@@ -173,7 +174,7 @@ class MalDefteri:
             alan = digerleri[0] if digerleri else hesap
             yeni[alan] = yeni.get(alan, 0) + artik
         p.miktar = kalan
-        y = Parti(self._yeni_no(), p.mal, tam, {hesap: BINDE})
+        y = Parti(self._yeni_no(), p.mal, tam, {hesap: BINDE}, p.gun)
         self.partiler[y.no] = y
         self._yaz(tur, "bolme", y.no, p.mal, tam, gun, saat, f"{parti_no} → {y.no} ({hesap} payı)")
         if kalan == 0:

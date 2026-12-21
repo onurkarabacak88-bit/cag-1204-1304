@@ -9,7 +9,6 @@ D4 = pytest.mark.xfail(strict=True, reason="dilim 4: görünen hesap, rehin, iş
 
 
 # ── Anayasa: D6 nedensel zaman sırası (Codex) ──
-@D3
 def test_defter_zaman_sirasi():
     """Defterdeki hareketler gerçekleşme anı sırasıyla işlenir: bir hareket, kendisinden önce işlenmiş bir hareketten
     daha erken bir anda olamaz. Bugün ham alım (17:00) sabahki ekmek satışından (06:00) önce işleniyor (Claude ölçtü)."""
@@ -19,21 +18,24 @@ def test_defter_zaman_sirasi():
     assert all((a.gun, a.saat) <= (b.gun, b.saat) for a, b in zip(h, h[1:]))
 
 
-@D3
 def test_gelecek_gelir_sabahtan_harcanamaz():
-    """Codex: 15.00'teki satış geliriyle 08.00 alışverişi yapılamaz. Her hanenin kesesi gün içinde hiçbir anda
-    eksiye düşmez, hareketler anlarına göre sıralandığında da."""
+    """Codex: 15.00'teki satış geliriyle 08.00 alışverişi yapılamaz. Hareketler anlarına göre yeniden oynatıldığında
+    hiçbir hesap hiçbir anda eksiye düşmez (açılış bakiyesi kapanıştan geri hesaplanır)."""
+    from cekirdek.defter import DIS
     d = Dunya(0)
     d.calistir(30)
-    bakiye = {}
+    net = {}
+    for x in d.defter.hareketler:
+        net[x.kaynak] = net.get(x.kaynak, 0) - x.pul
+        net[x.hedef] = net.get(x.hedef, 0) + x.pul
+    bakiye = {k: v - net.get(k, 0) for k, v in d.defter.bakiye.items()}
     for x in sorted(d.defter.hareketler, key=lambda x: (x.gun, x.saat, x.no)):
-        bakiye[x.kaynak] = bakiye.get(x.kaynak, d.baslangic.get(x.kaynak, 0)) - x.pul
-        bakiye[x.hedef] = bakiye.get(x.hedef, d.baslangic.get(x.hedef, 0)) + x.pul
-        assert x.kaynak == "dis" or bakiye[x.kaynak] >= 0
+        bakiye[x.kaynak] = bakiye.get(x.kaynak, 0) - x.pul
+        bakiye[x.hedef] = bakiye.get(x.hedef, 0) + x.pul
+        assert x.kaynak == DIS or bakiye[x.kaynak] >= 0, (x.gun, x.saat, x.tur)
     assert d.zaman_sirasi_denetle() == 0
 
 
-@D3
 def test_ayni_anda_is_ve_uretim_yok():
     """Codex: çalışan ya da vekil bırakmayan usta, başka yerdeyken üretim yapmaz (üretim bir eylemdir, gün başı değil)."""
     d = Dunya(0)
@@ -42,7 +44,6 @@ def test_ayni_anda_is_ve_uretim_yok():
 
 
 # ── Anayasa: G11 bilgi sınırı ──
-@D3
 def test_bilgi_kaynagi_ve_zamani():
     """Dördü de: görünümdeki her bilgi bir kaynak ve öğrenme anı taşır; öğrenme anı olayın anından önce değildir."""
     d = Dunya(0)
@@ -52,23 +53,39 @@ def test_bilgi_kaynagi_ve_zamani():
             assert b.kaynak and b.ogrenme_an >= b.olay_an
 
 
-@D3
 def test_gorunumde_kanalsiz_bilgi_yok():
-    """Fable: bugün kapıların kapandığını herkes anında biliyor. Kapı bilgisi ancak kapıda olana ya da habere düşer."""
+    """Fable: kapıların kapandığını herkes anında biliyordu. Kapıya gelen hemen görür; şehrin geri kalanı ertesi sabah
+    tellaldan duyar; o zamana kadar görünümünde kapı bilgisi yoktur."""
     d = Dunya(0)
-    h = d.haneler[0]
-    assert "kapilar_kapali" not in d.gorunum(h) or "kapilar_kapali" in {b.konu for b in d.bildikleri(h)}
+    d.calistir(2)
+    d.kapilari_ayarla(True)
+    for h in d.haneler:
+        assert "kapilar_kapali" not in d.gorunum(h)
+    d.calistir(1)
+    for h in d.haneler:
+        assert d.gorunum(h)["kapilar_kapali"] is True
+        k = [b for b in d.bildikleri(h) if b.konu == "kapilar"]
+        assert k and k[-1].ogrenme_an >= k[-1].olay_an and k[-1].kaynak in ("gordu", "duydu")
 
 
 # ── Anayasa: D7 kişi sürekliliği ──
-@D3
 def test_olu_kisi_eylem_yapamaz():
     """Dördü de: ölü kişi eylem yapamaz, yeni yükümlülük altına giremez; terekesi tasfiye edilene kadar dava sürer
-    (Codex). Prototipte asılan adam 3 gün sonra dağdaydı."""
-    from cekirdek.kisi import Kisi
-    k = Kisi(kimlik=1, dogum_an=0)
-    k.olum_an = 10
-    assert not k.eylem_yapabilir(an=11)
+    (Codex); kimlik tekildir, başkasına devredilmez. Prototipte asılan adam 3 gün sonra dağdaydı."""
+    from cekirdek.kisi import Kisi, KisiDefteri
+    kd = KisiDefteri()
+    kd.ekle(Kisi(kimlik=1, dogum_an=0))
+    kd.oldu(1, an=10)
+    k = kd.kisiler[1]
+    assert k.eylem_yapabilir(an=9) and not k.eylem_yapabilir(an=11)
+    assert not k.yukumluluk_alabilir(an=11)
+    assert k.davada_taraf_olabilir(an=11)          # tereke açık
+    kd.tereke_kapandi(1)
+    assert not k.davada_taraf_olabilir(an=11)
+    with pytest.raises(ValueError):
+        kd.ekle(Kisi(kimlik=1, dogum_an=20))        # kimlik devredilmez
+    with pytest.raises(ValueError):
+        kd.oldu(1, an=30)                           # ölü ikinci kez ölmez
 
 
 # ── İş sırası: kişi, emek, ekmek ──
@@ -82,12 +99,18 @@ def test_kis_aclik_calisan_bagimli_orani():
     assert kis_aclik_bagimli_oranina_gore(d)["sapma"] < 0.1
 
 
-@D3
 def test_ekmek_parti_yasi_ve_fire():
-    """Dördü de: bugün artan ekmeğin yarısı her gece siliniyor (ev_ekmegi_kalan = 500 binde, tahmin). Ekmek partisinin
-    yaşı izlenir; bayatlama önce değer düşürür; küf mevsime bağlı; her biri ayrı mal hareketidir."""
+    """Dördü de: artan ekmeğin yarısı her gece silinmez. Ekmek partisinin yaşı izlenir; fırının dünkü ekmeği atılmaz,
+    bayat olarak eve kalır ve önce o yenir; küf yaşa ve mevsime bağlıdır; küf ayrı bir mal hareketidir (G8)."""
     d = Dunya(0)
-    assert hasattr(d, "ekmek_yasi")
+    d.calistir(40)
+    for x in d.mal.hareketler:
+        if x.tur == "kuflendi":
+            assert x.cins == "kayip"
+    assert all(d.ekmek_yasi(p.no) < d.ekmek_kuf_gun() for p in d.mal.partiler.values() if p.mal == "ekmek")
+    assert not any(x.tur == "bayatladi" for x in d.mal.hareketler)   # eski kural: dünkü tezgâh ekmeği yok edilirdi
+    assert d.ekmek_kuf_gun() == (d.p.ekmek_kuf_yaz_gun if d.p.sicak_ay_bas <= d.ay() <= d.p.sicak_ay_son
+                                 else d.p.ekmek_kuf_kis_gun)
 
 
 # ── Anayasa: G8 eki ve D4 eki ──

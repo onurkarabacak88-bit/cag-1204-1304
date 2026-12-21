@@ -9,7 +9,6 @@ D4 = pytest.mark.xfail(strict=True, reason="dilim 4: G12, G1 eki, G11 eki, kişi
 
 
 # ── İş 1e: katık (Fable, Codex) ──
-@D3
 def test_katik_alim_tuketim_mutabakati():
     """Codex: başlangıç + alınan − tüketilen − kayıp = kapanış, her hane her gün. Fable: testlerde 'katık' geçen tek
     satır yoktu. Hane kendi katığını görünümünde görür."""
@@ -20,7 +19,6 @@ def test_katik_alim_tuketim_mutabakati():
     assert d.katik_mutabakati() == 0
 
 
-@D3
 def test_her_satis_teklif_nesnesinden():
     """Fable: ekmek teklif nesnesinden satılıyor, katık doğrudan satis ile. G9 her satışta geçerli olmalı."""
     d = Dunya(0)
