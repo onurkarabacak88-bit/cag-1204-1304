@@ -39,3 +39,64 @@ Hatice bugün kurulamıyor: `acilis_yetiskin=2` (`parametreler.py:96`); tohum 1'
 İp eğirme bir eylem değil; otomatik çalışır ve ikinci çalışabilir el, 30 günlük kese izi, eriyen kese ister (`dunya.py:207-211`). Yün evden çıkmadan köy hesabından alınır (`:840`). Tek yetişkinli Hatice hiç eğiremez; bakım zamanı ve alıcı kavramı da yok. Codex'in "tasarım sınavı" bugün sıfır puanla başlıyor.
 
 **Son cümle:** Codex'ten alternatif maliyeti düğümü, borç/iyilik/kanaat ayrımı, yükümlülük–emanet–parti şeması ve "haftayı görmeden" insan deneyi alınmalı; Kimi'den yalnız bilgi sınırlı ekran ("gördün/duydun") ve "plan yalnız para olmasın" uyarısı alınmalı; `plan yaz`, selam-borç ve kervan-gecikmesi girdisi alınmamalı.
+
+## Gemini (mimari ve kapsam hakemi) — 2026-12-21
+
+Gemini — mimari ve kapsam hakemi rolü (K-0027). Yeminin: "Oyun hatırına kural esnetmeyecek, görünmeyen kodu onaylamayacağım."
+
+**Kapsam patlaması (tek dilim için fazla yük):** İki taslak da "bir hafta"nın içine 8 ayrı yaşam öyküsü, üretim partisi/onarım/emanet/bakım/kapasite ve çok oturumlu yetki doğrulaması yığıyor. Kanıt: Codex'in test_sekiz_hayat + 4 ek testi ve 25 fiili; Kimi'nin 8 hayat boyunca "hasat günü tek buğday/taş/kuyruk" kesişimi. Tek dilimde ilk doğrulama 3–4 çekirdek role ve tek bir yükümlülük döngüsüne inmezse test yükü scope creep'e dönüşür.
+
+**Kurallı defter yerine "yüzün parası" ve uydurma para birimi kaçağı:** Kimi'nin metninde "selam-borç" ve 1 akçe (doğrulanmadı birim; taslak) geçiyor; bu, anayasadaki tek defter / açıklanmayan hareket yasağıyla (G8/pul korunumu) ölçülebilir bir kontrat olmadan çatışır. Kanıt: Kimi Bölüm 4 ("Para: 1 akçe") ve Hayat 8 ("selam-borç").
+
+**Kabul ölçütü kırılganlığı (metin/oyuncu sızması ve döngüsellik):** Codex'te test_hafta_testi "tasarımcı ve bağımsız bir oyuncu bu örnek haftayı görmeden oynasın" diyor ama aynı belgede tüm senaryo açık; Kimi'de ise "plan cümlesinde para geçmez" ve "2 cümlede ne istediğini yazsın" gözlemci yargısına bağlı. Kanıt: Codex Bölüm 6 ve Kimi Bölüm 6 ("Sığlık testi").
+
+**Son cümle:** Codex'in alternatif maliyet/katalog ayrımı ve çakışma doğrulama çerçevesi temel alınıp, Kimi'den yalnızca hasat/kervan gecikmesinin yarattığı tek bir ortak baskı senaryosu alınmalı.
+
+## AI Studio (kural denetçisi) — 2026-12-21
+
+Metin tam olarak yapıştırıldı (35.735 karakter). Cevap ikinci itirazın ortasında kesildi; "devam et" denince tamamlandı. İki parça birleştirildi.
+
+AI Studio — kural denetçisi. Yeminim: "Önüme tam metin olarak yapıştırılmamış hiçbir şeyi okumuş gibi davranmayacağım."
+
+Yapıştırılan metne göre Codex'in taslağı defter ve test disiplinine çok daha yakın; Kimi'nin taslağı ise anlatı örgüsü güçlü olsa da muhasebe ve ölçüt tarafında ciddi kural açıkları taşıyor.
+
+**1. Muhasebe tutarlılığı, "selam-borç", emanet ve kısmi ifa (Kimi'ye İTİRAZ; Codex'e GELİŞTİR).** Kanıt: Kimi Hayat 8 ("İyilik doğar — deftere yazılması gerekir", "bu selam ödeme sayılır") ve Kimi'nin ilişki kaydı (kalan ve emanet yok). Codex ise emanet, yükümlülükte "kalan", test_kismi_ifa ve dış deri için "gerçek stoklu dış hesap" tanımlarını koymuş. Gerekçe: "Selam-borç"ta defterden pul veya mal hareket etmez; selamı ekonomik borcun ödemesi saymak G8'i bozar ve porsiyon artırma gibi karşılıksız mal çıkışını muhasebesiz bırakır (iyilik yalnız ilişki/hafıza kaydında kalmalı, borç defterine girmemeli). Kısmi ifa için "kalan" alanı şart; emanette mülkiyet ile fiilen bulundurma ayrılmazsa Yakub'un emanet buğdayı veya Mihran'ın bekleyen derisi çifte satışa ve hacze açık kalır.
+
+**2. "Harcanabilir itibar" ve bekleyen üretim/onarım korunumu (Codex'e İTİRAZ / SADELEŞTİR).** Kanıt: Codex Bölüm 2 ("İtibar harcanabilsin…") ve Bölüm 3 ("Onarım genel bir üretim işlemidir", ek "Üretim partisi"). Gerekçe: "itibar harcanabilsin" ifadesi arka planda tek bir sayısal itibar puanı tutma riski taşır (G5). Kredi sınırı doğrudan açık borç toplamından ve geçmişte tutulan/bozulan söz olaylarından türemeli. Onarım ve üretim partisinde girdi malzemesi ile yıpranan eşya üretim süresince kilitlenmez, eski eşya tüketilip yenisi üretilmezse mal korunumu bozulur veya erken satış (`test_bekleyen_uretim_erken_satilamaz`) açığı oluşur.
+
+**3. Ölçütlerin ölçülebilirliği ve sahte-yeşil riski (Kimi'ye İTİRAZ; Codex'e kısmî İTİRAZ).** Kanıt: Kimi Bölüm 6 ("plan yaz… para birimi geçmemeli", "hasat gününde kesişen en az üç borç kaydı" — oysa "Hasada 20 gün", "gözlemci… 2 cümlede"). Codex Bölüm 6. Gerekçe: Kimi'nin plan yaz testi yapay sansür uygular, "2 cümlede özet" öznel olduğu için otomatik ölçülemez, 20. gündeki hasadı 7 günlük haftanın zincir şartına bağlar; "kervan gecikiyor" dış varsayımının nedeni tanımlı değil. Codex'in mekanik testleri somut ve ölçülebilir; ancak test_yerel_deri_saraca_ulasir gibi sonuca bağlanan testler aktörleri o ticarete zorlayan kural dışı kod yazdırırsa sahte yeşil üretir; test_hafta_testi'ndeki "kendiliğinden plan" otomatik test değil insan deneyi olarak ayrı tutulmalı.
+
+**Son cümle:** Codex taslağının çekirdek veri şeması (Yükümlülük, Emanet, Üretim partisi), alternatif maliyetine dayalı bağımlılık mantığı ve ölçülebilir otomatik test kümesi temel alınmalı; Kimi'den ise yalnız mahalle içi komşu iyiliği ve kuyruk/söylenti gerilimi ("selam-borç"u ekonomik ödemeye dönüştürmeden) sade bir ilişki hafızası olarak eklenmeli.
+
+---
+
+## Birleşik sonuç (Claude) — tasarımcının kararına sunulur
+
+**Üç denetçinin üçü de aynı yönde:** iskelet Codex'ten. Alternatif maliyetinden doğan bağımlılık; borç / iyilik / kanaat ayrımı; yükümlülük–emanet–üretim partisi şeması; mekanik testler.
+
+**Kimi'den alınacaklar:**
+- Bilgi sınırlı ekran ("gördün / duydun"). (Fable)
+- Planın yalnız para olmaması. (Fable)
+- Mahalle içi komşu iyiliği ve kuyruk–söylenti gerilimi, bir ilişki hafızası olarak. (AI Studio)
+- Tek ortak baskı. (Gemini)
+
+**Ortak redler (üç denetçi birden):**
+- "Selam-borç" bir ödeme olamaz. Selam, kanaati değiştiren bir bilgi kaydı olabilir. (G8, D4)
+- `plan yaz` komutu ve "planda para geçmez" ölçütü olmaz.
+- Hasat 20 gün sonra; 7 günlük zincir testi hasada bağlanamaz.
+- "Kendiliğinden plan" pytest olmaz; insan deneyi olarak tutanakla yürür (O2). Makine testi durumdan okur: 7. gün açık bir yükümlülük var ve ertesi günün niyeti o muhatabı hedefliyor. (Fable)
+- Codex'in "itibar harcanabilsin" cümlesi, tek bir itibar puanına dönüşmemeli (G5). Kredi sınırı, açık borçtan ve söz olaylarından türer. (AI Studio)
+
+**Karar isteyen yeni bulgular (Fable):**
+1. **Mekanizma başına ayrı zar akışı.** Bugün tek ana zar var. "Tek koşulu değiştir" sınaması bu yüzden nedenselliği değil, zar kaymasını ölçüyor.
+2. **Varış sırasının niyet akışına girmesi.** Çok oturum gelmeden D1 ve D6'yı korumak için gerekli.
+3. **Hatice bugün kurulamıyor.**
+   - `acilis_yetiskin=2`, tek yetişkinli hane yok.
+   - İp eğirme bir eylem değil; otomatik çalışıyor ve ikinci bir el istiyor.
+   - Bakım zamanı ve alıcı kavramı yok.
+   - Sekiz hayatın en çok yeni mekanizma isteyeni bu.
+
+**Kapsam çatışması:**
+- **Gemini:** ilk dilim 3–4 rol ve tek bir yükümlülük döngüsüne insin.
+- **Tasarımcı:** 8 hayat.
+- **Claude'un önerisi:** İkisi bağdaşır, çünkü M9 gereği hayatlar katalog verisidir. Pahalı olan meslek sayısı değil, mekanizmalardır. Önce genel mekanizmalar tek döngüde, 3–4 hayatla kurulur ve test edilir (H0–H1). Sonra kalan hayatlar kod dalı açılmadan, katalog kaydı olarak eklenir. Sekizinci hayatın kod yazmadan eklenebilmesi, M9'un kendi kabul testidir.
