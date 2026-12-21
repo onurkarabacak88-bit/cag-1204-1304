@@ -1,6 +1,6 @@
 # K-0027 · Yapay zekâların rolleri ve çalışma akışı
 
-Tarih: 2026-12-21 · Durum: önerildi (tasarımcının onayını bekliyor)
+Tarih: 2026-12-21 · Durum: kabul (tasarımcı: "hadi bakalım artık 1 haftayı kurgulayarak başlayalım")
 
 ## Sorun
 Tasarımcı: "Bu bakış açılarını yapay zekâlara bir rol vererek güçlendirmeliyiz. Oyun fikir aşaması GPT ile konuşarak ilerlemeli; diğerleri rollerine göre denetlemeli, itiraz etmeli, açık bulmalı, kod yazmalı. Kimi'yi de kullan; Çinli bakış açısı da önemli."
