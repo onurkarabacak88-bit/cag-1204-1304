@@ -196,3 +196,11 @@ Rapor: `raporlar/2026-12-21-grok-oyun.md`. Puanlama Grok'un ücretsiz sınırı 
 | İhtiyaç katmanları: zenginleşen hane üst katmana harcar (lüks artar) | Uzlaşıldı (tasarımcı ve beş yapay zekâ) |
 | Konut: büyütme, kira, sur içi arsa sınırı, varoş | Uzlaşıldı (tasarımcı, Codex, Fable) |
 | Süreç: yön kararına herkes, uygulamaya tek denetçi (Codex ve Fable sırayla) | Uzlaşıldı (Fable önerdi) |
+
+## Roller, tasarımcının gözlemi (21 Aralık 2026)
+| Konu | Durum |
+|---|---|
+| Tasarımcı: "ChatGPT fikir aşamasında hepsinden daha çok geliştirme ve yön gösterme üzerine kurgulamış konuşmayı" | Kayda geçti |
+| Yön ve tasarım tartışmalarında ilk fikir ortağı | Codex (ChatGPT) |
+| Kodu okuyarak denetim (dosya:satır) | Fable ve Codex sırayla |
+| Kural denetçisi (K-0005) | AI Studio, değişmedi |
