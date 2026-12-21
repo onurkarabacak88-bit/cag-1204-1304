@@ -96,7 +96,7 @@ def test_kis_aclik_calisan_bagimli_orani():
     from cekirdek.piyasa import kis_aclik_bagimli_oranina_gore
     d = Dunya(1)
     d.calistir(730)
-    assert kis_aclik_bagimli_oranina_gore(d)["sapma"] < 0.1
+    assert kis_aclik_bagimli_oranina_gore(d, (12, 1, 2, 3))["sapma"] < 0.1
 
 
 def test_ekmek_parti_yasi_ve_fire():

@@ -8,7 +8,6 @@ KIS = pytest.mark.xfail(strict=True, reason="dilim 3: kış ölçümü ve hane e
 YUK = pytest.mark.xfail(strict=True, reason="dilim 4: yükümlülük nesnesi (K-0014 adım 4-7)")
 
 
-@KIS
 def test_hane_emek_arzi_kisi_sayisindan():
     """Hanenin günlük iş arayan kişi sayısı çalışabilir üyelerinden türer (sabit tek kişi değil)."""
     d = Dunya(0)

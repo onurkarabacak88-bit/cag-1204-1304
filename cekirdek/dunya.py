@@ -156,6 +156,11 @@ class Dunya:
     def ihtiyac(self, h: Hane) -> int:
         return -(-h.kisi * self.p.kisi_basi_ekmek_binde // BINDE)    # yukarı yuvarlanır: yarım somun alınmaz
 
+    def emek_arzi(self, h: Hane) -> int:
+        """K-0022 (iş sırası 3): hanenin çalışan sayısı. Kalabalık hanede ikinci bir çalışan evde ip eğirir.
+        Kişi nesnesi haneye bağlanınca yaş ve çalışabilirlikten türeyecek (K-0021)."""
+        return 1 + (1 if h.kisi >= self.p.ev_emegi_esik else 0)
+
     def katik_ihtiyac(self, h: Hane) -> int:
         return -(-h.kisi * self.p.katik_kisi_binde // BINDE)
 
@@ -476,9 +481,17 @@ class Dunya:
             if is_adi == "ham_alim":
                 stok = sum(x.miktar for x in self.mal.tek_sahipli(h.hesap, mal_adi))
                 ham = sum(x.miktar for x in self.mal.tek_sahipli(h.hesap, "ham"))
-                if (self.zar() < p.zanaat_uretim and stok + ham < p.zanaat_stok_siniri
-                        and self.defter.bakiye[h.hesap] >= p.ham_fiyat
-                        and self.defter.aktar(h.hesap, KOY, p.ham_fiyat, "ham_alim", g, an)):
+                if not (self.zar() < p.zanaat_uretim and stok + ham < p.zanaat_stok_siniri
+                        and self.defter.bakiye[h.hesap] >= p.ham_fiyat):
+                    continue
+                # K-0022: önce şehirde evde eğrilmiş ip (iç pazar), bulamazsa köyden
+                satici = next((x for x in self.zar.karistir(list(self.haneler))   # aynı sur içinde olan (G10)
+                               if x.tur not in ("zanaat", "zengin") and self.mal.tek_sahipli(x.hesap, "ham")
+                               and YERLER[konum(self.mekan, x.id)] == YERLER[konum(self.mekan, h.id)]), None)
+                if satici is not None:
+                    satis(self.defter, self.mal, satici.hesap, h.hesap, self.mal.tek_sahipli(satici.hesap, "ham")[0].no,
+                          1, p.ham_fiyat, g, an, "ip_satisi")
+                elif self.defter.aktar(h.hesap, KOY, p.ham_fiyat, "ham_alim", g, an):
                     self.mal.uret({h.hesap: BINDE}, "ham", 1, "ham_alim", g, an)
             elif is_adi == "isleme":
                 hamlar = self.mal.tek_sahipli(h.hesap, "ham")
@@ -718,8 +731,13 @@ class Dunya:
                 self._kayit(h, "ekmek", "kuflendi", adet=kuflenen)
             if yapabilir_mi(self.mekan, h.id, "git", p.eve_donus_saati, yer="ev")[0]:
                 self.mekan.tasi(h.id, "ev")
+
             else:
                 self._kayit(h, "git", "disarida_kaldi", neden="kapılar kapalı")
+        for h in self.haneler:   # K-0022: akşam evde ip eğrilir (sofradan sonra, D6)
+            if (self.emek_arzi(h) > 1 and h.tur not in ("zanaat", "zengin")
+                    and sum(x.miktar for x in self.mal.tek_sahipli(h.hesap, "ham")) < p.ev_emegi_stok):
+                self.mal.uret({h.hesap: BINDE}, "ham", 1, "ip_egirme", g, p.eve_donus_saati)
         self._gun_sonu_piyasa()
         self.saat.gun += 1
         self.saat.saat = p.gun_basi

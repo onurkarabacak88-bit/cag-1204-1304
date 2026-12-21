@@ -7,7 +7,7 @@ fiyatları) ve parametreler. Dünya bu işlevleri çağırır; sonucu teklife ya
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List, Sequence
+from typing import Dict, List, Sequence, Tuple
 
 from .parametreler import BINDE, VARSAYILAN, Parametreler
 
@@ -187,3 +187,42 @@ def dis_hesap(d) -> Dict[str, int]:
         "koy_alimi": sum(x.pul for x in d.defter.hareketler if x.tur == "koy_alimi"),
         "koy_satisi": sum(x.pul for x in d.defter.hareketler if x.hedef == "koy"),
     }
+
+
+# ── K-0022: kış açlığı, çalışan/bakılan oranına göre (Codex) ──
+def kis_aclik_bagimli_oranina_gore(d, kis_aylari: Sequence[int], isinma_gun=None) -> Dict[str, float]:
+    """Hamal hanelerinin kış açlık oranı; haneler çalışan/kişi oranına göre gruplanır. 'sapma': aynı orandaki farklı
+    büyüklükteki haneler arasındaki en büyük açlık farkı. Aile büyüklüğü değil, oran belirleyici olmalı."""
+    from .parametreler import AY_GUN, YIL_AY
+    kis = set(kis_aylari)
+    isinma = isinma_gun if isinma_gun is not None else YIL_AY * AY_GUN
+
+    def ay(g):
+        return (d.p.baslangic_ayi - 1 + g // AY_GUN) % YIL_AY + 1
+
+    hamal = {h.id: h for h in d.haneler if h.tur == "hamal"}
+    kis_gunleri = sum(1 for g in range(isinma, d.saat.gun) if ay(g) in kis)
+    aclar: Dict[int, int] = {}
+    for o in d.saat.gunluk:
+        if o.tur == "aclik" and o.aktor in hamal and o.gun >= isinma and ay(o.gun) in kis:
+            aclar[o.aktor] = aclar.get(o.aktor, 0) + 1
+    gruplar: Dict[Tuple[int, int], Dict[int, list]] = {}
+    for h in hamal.values():
+        e = d.emek_arzi(h)
+        oran = (e // _ebob(e, h.kisi), h.kisi // _ebob(e, h.kisi))
+        gruplar.setdefault(oran, {}).setdefault(h.kisi, []).append(aclar.get(h.id, 0) / max(1, kis_gunleri))
+    sapma = 0.0
+    sonuc: Dict[str, float] = {}
+    for oran, boy in gruplar.items():
+        oranlar = {k: sum(v) / len(v) for k, v in boy.items()}
+        sonuc[f"{oran[0]}/{oran[1]}"] = max(oranlar.values())
+        if len(oranlar) > 1:
+            sapma = max(sapma, max(oranlar.values()) - min(oranlar.values()))
+    sonuc["sapma"] = sapma
+    return sonuc
+
+
+def _ebob(a: int, b: int) -> int:
+    while b:
+        a, b = b, a % b
+    return a

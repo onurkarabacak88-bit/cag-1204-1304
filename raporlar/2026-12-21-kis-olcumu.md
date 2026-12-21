@@ -1,0 +1,44 @@
+# Kış ölçümü (iş sırası madde 2): dört kol, sonra iki kol daha
+
+Tarih: 2026-12-21 · Ölçen: Claude · Araç: `deneme/kis_olcumu.py` (S5: deneme klasörü, çekirdeğe girmez)
+
+**Kurulum:**
+- 4 tohum, 10 yıl. İlk yıl ısınma, ölçülmedi.
+- Kış: aralık–mart.
+- "Küçük": 5'ten az boğazlı hamal hanesi. "Büyük": 5 ve üstü.
+- Kış açlığı: o hanelerin kış günlerinde aç kalma oranı.
+
+| Kol | Kış açlığı (küçük) | Kış açlığı (büyük) | Toplam açlık | Haksız | Şehir kesesi | Köy |
+|---|---|---|---|---|---|---|
+| A mevcut | 0,134 | **0,614** | 0,132 | 0 | 3.054 G | 710 G |
+| B ikinci kazanç (kalabalık evde ip, köy her ipi 40 pula alır) | 0,148 | **0,000** | 0,075 | 0 | 3.894 G | 556 G |
+| C veresiye (fırıncı 3 günlük ekmek parasına kadar; **deneysel**) | 0,106 | 0,575 | 0,116 | 0 | 3.165 G | 617 G |
+| D ihtiyat (hamal yazın kesesi hedefin altındaysa katık almaz) | 0,064 | 0,542 | 0,128 | 0 | 3.142 G | 685 G |
+| **E ip dokumacıya** (kalabalık evde ip; dokumacı ham malını önce şehirden alır, alıcı sınırlı) | 0,091 | **0,113** | **0,072** | 0 | 3.579 G | 646 G |
+| F ip her evde (3+ boğaz) | 0,000 | 0,392 | 0,087 | 0 | 3.580 G | 641 G |
+
+B'nin ip fiyatına duyarlılığı (3 tohum):
+- 20 pul: büyük 0,147.
+- 30 pul: büyük 0,021.
+- 40 pul: büyük 0,000.
+
+Fiyat beşte birine inse bile etki sürüyor.
+
+## Ne gösterdi
+1. **Kalabalık hamal hanesinin kış açlığının nedeni tek kazanç sahibi** (Claude'un teşhisi doğrulandı).
+   - Yalnız ikinci kazanç kolu (B, E) bu açlığı kaldırıyor.
+   - Veresiye (C) borcu büyütüp açlığı çok az kısıyor: 10 yıl sonunda açık veresiye 17 G.
+   - İhtiyat (D) küçük haneleri iyileştiriyor (0,134 → 0,064), büyükleri neredeyse hiç: kenara koyacak fazla yok.
+   - Fable'ın "yaz fazlası kışı örter" tezi küçük haneler için kısmen doğru, büyükler için değil.
+2. **B gerçekçi değil:** köy her ipi alıyor. E'de ipin alıcısı şehirdeki dokumacı ve talebi üretimi kadar. Etkinin çoğu korunuyor (büyük 0,614 → 0,113).
+3. **Rekabet önemli (F):** herkes ip eğirince sınırlı talep küçük hanelere dağılıyor; kalabalık hanelerin kış açlığı 0,392'de kalıyor. Ev emeği bir pazar; kimin satacağını talep belirliyor.
+4. **Codex'in ölçütü henüz tutmuyor:** `test_kis_aclik_calisan_bagimli_orani` aynı çalışan/kişi oranındaki hanelerin aynı riski taşımasını istiyor. 3 kişilik tek kazançlı hane ile 6 kişilik iki kazançlı hane aynı oranda (1/3). Ama ikincinin ikinci kazancı (ip, 30 pul) hamal gündeliğinin (100 pul) üçte biri. Sonuç: tohum 1'de 1/3 grubunda kış açlığı 0 ile 0,42 arasında.
+   - Gerçekte de evde ip eğiren kadının kazancı bir erkeğin gündeliğinden azdı (doğrulanmadı).
+   - Ölçütün kendisi tartışılmalı: oran, kazanç gücüyle tartılmalı mı? Test beklemede kaldı.
+
+## Çekirdeğe ne girdi (K-0022)
+E kolu.
+- `ev_emegi_esik` (5 boğaz, `tahmin`): kalabalık hanede ikinci bir çalışan akşam evde ip eğirir.
+- `ev_emegi_stok` (5): stok sınırı.
+- Dokumacı ham malını önce şehirde, aynı sur içindeki evlerden `ham_fiyat`'a alır (G10); bulamazsa köyden.
+- Ölçüm çekirdekte de aynı: toplam açlık 0,132 → 0,072, kalabalık hanenin kış açlığı 0,614 → 0,113, haksız 0, sapma 0.
