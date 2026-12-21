@@ -76,3 +76,37 @@ Yeni koşu:
 - Hamal olmayan kalabalık haneler (zanaatkâr, batan fırıncı) da kışın %24–28 aç; ilk rapor bunlara hiç bakmamıştı.
 - Sorun çözülmedi; K-0022 askıda.
 - Asıl çözüm kişi nesnesinin haneye bağlanması ve emeğin gerçek getirisi (iş 3'ün devamı). Ayrıca hamal dışı hanelerin kış geliri (zanaat satışı kervana bağlı).
+
+## EK (K-0024): Codex denetimi düzeltmelerinden sonra
+
+Ölçüm aracı da düzeltildi (Codex):
+- Yıl, 365 gün yerine çekirdeğin takvimiyle 360 gün sayılıyor.
+- Grup oranları havuzlanarak hesaplanıyor.
+- Güven aralığı tohum düzeyinde kümelenerek veriliyor.
+- Gözlemi olmayan grup 0 değil "gözlem_yok" yazılıyor.
+
+Bu yüzden sayılar önceki tabloyla birebir aynı takvimde değil.
+
+`python3 deneme/kis_olcumu.py 20 10 E` (20 tohum, 10 yıl, E çekirdek kolu):
+
+| Ölçü | K-0023 | K-0024 |
+|---|---|---|
+| Toplam açlık | 0,076 | 0,069 |
+| Kış açlığı, küçük hamal | — | 0,045 (±0,018) |
+| Kış açlığı, kalabalık hamal | 0,309 | 0,295 (±0,049) |
+| Haksız açlık | 0 | 0 |
+| Defter sapması | 0 | 0 |
+| Şehir kesesi | ~3.300 G | 3.456 G |
+
+Hane büyüklüğü kırılımı (havuzlu):
+
+| Hane | 2 kişi | 3 kişi | 4 kişi | 5 kişi | 6 kişi |
+|---|---|---|---|---|---|
+| Hamal | 0,00 | 0,00 | 0,12 | 0,19 | 0,47 |
+| Diğer | 0,01 | 0,07 | 0,10 | 0,24 | 0,27 |
+
+Okuma:
+- Tek iş, iş başında olma ve usta kapasitesi ekonomiyi kırmadı.
+- Altı kişilik hamal hanesinin kış açlığı hâlâ yarıya yakın.
+- Asıl sorun (kalabalık hanenin tek kazancı) yerinde duruyor. Bu, kişiyi haneye bağlama işinin (iş 3a) ve geçim oranı ölçütünün (3b) işidir.
+- Denge kararı için 200 koşu (O1) yapılmadı.
