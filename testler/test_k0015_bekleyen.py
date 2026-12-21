@@ -37,10 +37,17 @@ def test_gelecek_gelir_sabahtan_harcanamaz():
 
 
 def test_ayni_anda_is_ve_uretim_yok():
-    """Codex: çalışan ya da vekil bırakmayan usta, başka yerdeyken üretim yapmaz (üretim bir eylemdir, gün başı değil)."""
+    """Codex: çalışan ya da vekil bırakmayan usta, başka yerdeyken üretim yapmaz. Her işleme o anki yeriyle kaydedilir;
+    işleme gerçekten oluyor (sayı > 0) ve hiçbiri işyeri dışında değil; yerinde olmayan usta işleyemiyor."""
     d = Dunya(0)
     d.calistir(10)
-    assert d.yerinde_olmayan_uretim() == 0
+    islemeler = [k for k in d.gunluk_kayit if k["e"] == "isleme" and k["sonuc"] == "yapti"]
+    assert islemeler and d.yerinde_olmayan_uretim() == 0
+    usta = next(h for h in d.haneler if h.tur == "zanaat")
+    d.mal.uret({usta.hesap: 1000}, "ham", 1, "deneme", d.saat.gun, d.p.ham_alim_saati)
+    d.mekan.tasi(usta.id, "han")
+    d._zamanli_is("isleme", d.saat.gun, d.p.isleme_saati)
+    assert any(k["e"] == "isleme" and k["sonuc"] == "yerinde_degil" and k["hane"] == usta.id for k in d.gunluk_kayit)
 
 
 # ── Anayasa: G11 bilgi sınırı ──

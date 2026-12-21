@@ -189,6 +189,7 @@ ETKISIZ_GEREKCE = {
     "hirsizlik_tutar": "botların hırsızlığı dilim 5'e ertelendi (tasarımcı kararı); yalnız oyuncu niyetiyle çalışır",
     "hirsizlik_basari": "aynı: hırsızlık motoru dilim 5'te kadıyla",
     "hirsiz_yakalanma": "aynı: hırsızlık motoru dilim 5'te kadıyla",
+    "isci_alma_kat": "bağlayıcı değil: işçi gereken esnafın kesesi ölçülen aralıkta hep eşiğin üstünde (K-0019'da bir ölçümde etkili, K-0022'de yine etkisiz: sınırda)",
     "firin_saati": "yalnız defter ve mal hareketinin zaman damgası; davranış değiştirmez",
     "han_kapanis": "bağlayıcı değil: han işi sabah turlarında aranır; ölçülen aralıkta (10–24) kapanıştan önce biter",
     "bag_kapanis": "bağlayıcı değil: odun yedeği gün ortası turlarına yazılır; ölçülen aralıkta kapanıştan önce biter",

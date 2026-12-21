@@ -501,7 +501,9 @@ class Dunya:
                     self._kayit(h, "isleme", "yerinde_degil")   # ham mal ertesi güne kalır
                     continue
                 for x in hamlar:
-                    self.mal.donustur([(x.no, x.miktar)], mal_adi, x.miktar, "isleme", g, an)
+                    adet = x.miktar
+                    if self.mal.donustur([(x.no, adet)], mal_adi, adet, "isleme", g, an):
+                        self._kayit(h, "isleme", "yapti", adet=adet, yer=konum(self.mekan, h.id), isyeri=h.isyeri or "carsi")
 
     def zaman_sirasi_denetle(self) -> int:
         """D6: defterde anı, kendisinden önce işlenmiş bir hareketten erken olan hareket sayısı (0 olmalı)."""
@@ -509,8 +511,9 @@ class Dunya:
                    for a, b in zip(hs, hs[1:]) if (b.gun, b.saat) < (a.gun, a.saat))
 
     def yerinde_olmayan_uretim(self) -> int:
-        """D6: sahibi işyerinde değilken yapılmış işleme sayısı. İşleme yalnız usta yerindeyken yürür; ölçü kayıttan."""
-        return sum(1 for o in self.saat.gunluk if o.tur == "isleme_yerinde_degil_uretti")
+        """D6: sahibi işyerinde değilken yapılmış işleme sayısı. Her işleme o anki yeriyle kaydedilir; ölçü o kayıttan."""
+        return sum(1 for k in self.gunluk_kayit
+                   if k["e"] == "isleme" and k["sonuc"] == "yapti" and k["yer"] != k["isyeri"])
 
     def _stoktan_al(self, alici: str, mal: str, saticilar: List[Hane], fiyat: int, butce: int, tur: str, g: int, an: int) -> int:
         """Alıcı (köy ya da kervan) satıcıların stoğundan bütçesi kadar alır; harcanan pul döner."""
