@@ -19,7 +19,7 @@ Bu metin iki tasarımcıya ayrı ayrı gönderiliyor: Codex (ChatGPT) ve Kimi. �
 - **Teşhis (beş yapay zekâ):** "Ekonomi derin, hayat sığ; bot hiçbir şey istemiyor."
 - **Kimi'nin eki:** İnsan ilişkisel bir varlıktır. İlişkiler karşılıklı yüktür; itibar harcanır; miras itibar ve borçtur.
 - **Yeni kural M9:** Meslek, mal, bina, ihtiyaç katmanı ve eylem katalogda veridir; çekirdekte kod dalı olarak yazılmaz.
-- **Gelecek:** Oyun ileride çok oyunculu olacak. Aynı dünyada birden çok hane, insan ya da yapay zekâ tarafından aynı kurallarla oynanacak. Metin arayüzü baştan buna uygun olmalı.
+- **Gelecek:** Oyun ileride çok oyunculu olacak. Aynı dünyada birden çok hane aynı kurallarla yaşayacak. Metin arayüzü baştan buna uygun olmalı.
 
 ## İstenen taslak
 ### 1. Kâğıt üzerinde bir hafta
