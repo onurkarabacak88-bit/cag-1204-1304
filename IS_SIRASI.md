@@ -44,6 +44,15 @@ gerçek Kayseri'nin ölçeklenmiş bir dilimi: 16 hamal, 9 zanaat, 4 fırın (�
 - **Kendiliğinden giriş:** talep defteri bir meslekte süreğen açık gösterirse (ör. un) bir bot ya da oyuncu yeni işletme
   kurmaya "uyanır": sermaye, izin, yer ve zaman ister (değirmen: su hakkı, taş, usta). Tarihsel mekanizma araştırılacak.
 - **Ölçüm:** her büyüme adımında 10 yıllık sakin/kıtlık karşılaştırması, aynı tohum.
+- **Sürekli oyuncu kabulü ve gelmeyen oyuncu (tasarımcı 2026-12-22):** sunucu her zaman yeni oyuncu alır; gelmeyen
+  oyuncunun hanesi dünyanın kendi olaylarıyla çözülür. Taslak yaşam döngüsü:
+  - kısa yokluk (günler): **kâhya/vekil** aynı komutlarla temkinli oynar (borcunu öder, ekmeğini alır, yeni söz vermez);
+  - uzun yokluk (haftalar): **devir**. Hane yeni gelen oyuncuya akraba, varis, damat ya da çırak olarak geçer; kese, borç,
+    söz ve ün onunla birlikte devredilir (kayıt ve defter kırılmaz);
+  - ya da **göç**: hane malını satıp şehirden çıkar; boşalan yer oran tablosuna göre doldurulur;
+  - yeni oyuncu üç yoldan gelir: **göçmen** (handa, küçük keseyle), **devralan** (açık bir haneye), **nüfus artışı**
+    (hane bölünmesi, evlenme; K-0026 H6 iskeleti).
+  - Hiçbir yol oran tablosunu ve "tek nokta yok" ilkesini bozmaz.
 
 **Katalogla eklenecek örnekler (H0 sonrası, kayıt + gerekiyorsa genel mekanizma):** seyyar satıcı, asker (kale gündeliği), yapı ustası, kasap, oduncu, kervancı, hekim, attar.
 
