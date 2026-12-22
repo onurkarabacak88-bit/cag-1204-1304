@@ -236,4 +236,10 @@ Rapor: `raporlar/2026-12-21-grok-oyun.md`. Puanlama Grok'un ücretsiz sınırı 
 | Muhtesip bir kişidir (makam / kişi / onu oynayan ayrı); önce bot, insan sonra; gözü sınırlı; ceza parası hazineye, muhtesip harçla geçinir; atama sultanın temsilcisi, görünür ölçüt | Altı rol + tasarımcı, 22 Aralık; raporlar/2026-12-22-muhtesip-tartisma-sonuc.md |
 | Pişirmeyen fırın ceza değil inceleme sebebi; muhtesip teftişle nedenini ayırt eder, kasıt (istif) bulursa uyarır (K-0032 madde 7'yi yumuşatır) | Tasarımcı kabulü, 22 Aralık 18:02 |
 | İlk aşamada arif yok; haber muhtesibin turundan ve şikâyet eden komşudan gelir | Tasarımcı kabulü, 22 Aralık 18:02 |
-
+| Yakalanan esnaf rüşvet teklif edebilir ya da dostluğuna güvenebilir; muhtesip göz yumabilir | Tasarımcı kararı, 23 Aralık; K-0033 madde 5 |
+| Muhtesip haksız karar verebilir; bu huzuru bozar ve kadıya gidebilir. "Kanıtsız ceza yok" koddan çıkar, kadının ölçütü olur | Tasarımcı kararı, 23 Aralık (Mistral ve Grok istemişti, Claude karşıydı); K-0033 madde 6 |
+| Oyun sinyal vermez; araştırma gözcü, şahit ve şüpheli durumla ilerler | Tasarımcı kararı, 23 Aralık; K-0033 madde 2 |
+| Turlar asla otomatik olmaz; muhtesip kendi düzenini kurabilir | Tasarımcı kararı, 23 Aralık; K-0033 madde 4 ("tek komutla tur" önerisi geri çekildi) |
+| Kötü çalışan muhtesibi (hata, haksızlık, ihmal, tek pazara takılma) merkez uyarır, sonunda cezalandırır | Tasarımcı kararı, 23 Aralık; K-0033 madde 7 |
+| Bereketli ve adaletli çarşı ileride şehri geliştirir ve zenginleştirir | Tasarımcı yönü, 23 Aralık; K-0033 madde 9 |
+| Sır hilecinin değil görenin ağzından çıkar; dünya tarihi sabit, şehrin hikâyesi sunucuya ait | Claude önerisi (tasarımcının sorularına cevap), **onay bekliyor**; K-0033 madde 3, K-0034 |

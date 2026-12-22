@@ -131,3 +131,8 @@ hangi mallar satılıyordu** birincil kaynakla araştırılır, AI Studio denetl
 5. Sonra: ev ekmeği ve ücretli fırın.
 Tarih araştırması paralel: Kayseri muhtesibi, narh, un mu buğday mı, unun dayanma süresi, ekmek ağırlığı.
 
+## Muhtesip ve çarşı düzeni (K-0033, 23 Aralık) — önerildi, K-0032'nin 4. adımının yerine
+A) K-0032 adım 1–2 → B) malın ağırlığı ve `tart` → C) makam, bot muhtesip, dosya, yalnız uyarı → D) şikâyet, para cezası, kadı,
+haksız karar → E) rüşvet, hatır, sır ve temsilcinin asgari gözü → F) üç pazar, ihmal, gözcü → G) öbür hileler, huzur, kervan,
+şehir kesesi → H) makama insan oyuncu.
+Her dilim tek başına oynanır biter; insan deneyi geçmeden sonrakine geçilmez. Tarih çizgisi: K-0034.
