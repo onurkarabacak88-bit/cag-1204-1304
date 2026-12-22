@@ -1,6 +1,8 @@
 """Çağ 1204–1304 · sunucu. Evvel düzeni: FastAPI, Vite ile derlenmiş React `static/` altından sunulur."""
 import pathlib
 
+from typing import Optional
+
 from fastapi import FastAPI, HTTPException, Body
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
@@ -73,10 +75,13 @@ def hafta_zorla(oyun: str, kurucu: str):
 
 
 @app.get("/h/{oyun}/{anahtar}", response_class=PlainTextResponse)
-def hafta_metin(oyun: str, anahtar: str, k: str = ""):
-    """Yalnız GET ile oynamak için: k boşsa ekran, doluysa plan (komutlar ';' ile)."""
+def hafta_metin(oyun: str, anahtar: str, k: str = "", g: Optional[int] = None):
+    """Yalnız GET ile oynamak için: k boşsa ekran, doluysa plan (komutlar ';' ile). g (gün) zorunlu: aynı adres
+    ikinci kez açılırsa ertesi günün planı sayılmasın."""
     if k:
-        s = sunucu.plan_yolla(oyun, anahtar, k)
+        if g is None:
+            raise HTTPException(400, "plan için gün de gerekli: ?g=<gün>&k=<komutlar>")
+        s = sunucu.plan_yolla(oyun, anahtar, k, g)
         if s is None:
             raise HTTPException(404, "oyun ya da anahtar yok")
         hatali = any(not h.startswith("uyarı") for h in s["hatalar"])

@@ -685,7 +685,7 @@ class Dunya(BilgiMixin, HayatMixin):
             # tanıdığı müdavimlerinin ihtiyacından. Başkalarının bugünkü tercihini okumaz.
             pay = (max(x["satildi"] + x["mal_kalmadi"] for x in f.firin["gecmis"]) if f.firin["gecmis"] else
                    sum(self.ihtiyac(h) for h in self.haneler if (h.tercih.get("ekmek") == f.id and not h.firin) or h.id == f.id))
-            hedef = max(piyasa.pisirilecek(f.firin["gecmis"], pay, p), self.ihtiyac(f))   # en az kendi evine yetecek kadar
+            hedef = piyasa.pisirilecek(f.firin["gecmis"], pay, p) + (self.ihtiyac(f) if f.firin["gecmis"] else 0)   # Fable: kendi sofrası satışa sayılmaz
             # un ve buğday tek işlemde (D4). Değirmenci buğdayı kendi sermayesiyle alır (defter mahsup yapmaz);
             # alıştığı değirmenin sermayesi yetmezse fırın kalanını öbür değirmenlerden alır.
             unlar, toplam = [], 0

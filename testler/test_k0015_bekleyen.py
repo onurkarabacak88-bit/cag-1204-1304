@@ -276,10 +276,8 @@ def test_kis_aclik_beklenen_net_gecim_orani():
     assert sum(yetmeyen) >= 0.8 * (sum(yeten) + sum(yetmeyen))
 
 
-@pytest.mark.xfail(strict=True, reason="dilim 4 (K-0025 bulgusu): aynı kış öncesi dayanma oranında (0,75–1,0) 5–6 kişilik hamal "
-                   "hanesi ~0,37 aç, 4 kişilik 0; kış geliri yazınkinden düşük ve büyük hane payı kaldırmıyor. Kışlık "
-                   "geliri öngören ölçü ya da kış ekonomisi (iş 3b devamı, 7 veresiye) bekleniyor")
-def test_kis_aclik_calisan_bagimli_orani():
+def test_kis_aclik_calisan_bagimli_orani():   # K-0028 (Fable 2. denetim): fırın kendi sofrasını satış saymıyordu,
+    # her gün 7–8 somun eksik pişiyordu; açık kapanınca kalabalık hanenin kış farkı kalktı (eski xfail: K-0025 bulgusu)
     """K-0015'teki Codex ölçütü (aynı orandaki haneler aile büyüklüğünden bağımsız benzer risk taşır), K-0025'te
     'dayanma oranı'yla sınanır: çalışan/bağımlı oranı kese ve gelir dalgalanmasını görmüyordu ve kişi haneye
     bağlanınca boşa düştü (her grupta tek büyüklük, sapma 0: sahte yeşil). İddia aynı: aynı dayanma oranı aralığında

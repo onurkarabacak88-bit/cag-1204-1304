@@ -180,3 +180,32 @@ Tam metin: `raporlar/2026-12-21-k0028-fable-denetim.md`. Hüküm: "Açılış ek
 - Bu ayar **geçici** sayılır.
 - `/hafta` bir deney olarak yayında. Ekonominin eşdeğer olduğu iddia edilmiyor.
 - Uzun koşu ayarı 200 koşu ve O1 ile yapılacak.
+
+## İkinci denetim (Fable, 2742f8e) ve cevaplar
+
+Tam metin: `raporlar/2026-12-22-k0028-fable-ikinci-denetim.md`. Fable'ın hükmü: "Üç ana itirazım kapandı, ama sekiz yapay zekâlık hafta şimdi başlatılmamalı: tek bir `üret` komutu ortak dünyayı geri dönüşsüz kilitliyor; bu, ekmek açığı ve evdeki 'aynı yer' boşluğu düzelince başlatılabilir."
+
+**1. Mesleksiz hayatta `üret` çöküyordu, sunucu yarım günde kalıyordu.** Kabul.
+- `üret` artık "bu hanenin işlenecek girdisi yok" kaydı bırakıyor.
+- Sunucu günü bir bütün olarak işletiyor (`_gun_isle`): hata olursa dünya gün başındaki kayda döner ve planlar yeniden istenir.
+- GET ile plan göndermek için `g` (gün) zorunlu. Aynı adres iki kez açılırsa ertesi günün planı sayılmaz.
+
+**2. Ekmek her gün 7–8 somun eksik pişiyordu.** Kabul. Fırıncının kendi sofrası satış geçmişinde görünmüyordu; hedef artık satış talebiyle kendi evinin toplamı (`dunya.py`).
+- Beş tohumda ilk hafta aç hane: her gün 0.
+- `test_kis_aclik_calisan_bagimli_orani` (K-0025 bulgusu, xfail) geçti. Kalabalık hanenin kış açlığı bu kronik açıktan doğuyormuş. Xfail kaldırıldı; denetçinin bakacağı yer burası.
+
+**3. Evde "aynı yer" boştu.** Kabul. `_yaninda`: "ev" ortak bir yer değildir. Ödeme, isteme, kabul, onarım teslimi ve kulak vermede yüz yüze olma şartı var.
+
+**Küçükler:**
+- **Yapıldı:**
+  - Bot, deriyi tezgâhtan alabildiği için onarımı kabul ediyor. 5 tohumda 1 öneri, 1 kabul.
+  - Küflenen ekmek kaydı ve ekran metni eklendi; odun ekran metni eklendi.
+- **İleride:**
+  - Ret komutu ve düşen önerinin bildirimi.
+  - Öneri ekranında ücret, vade ve gereken girdi.
+  - `rutin` öneriyi kabul ettiğinde ekranda söylenmesi.
+  - Pasif üç hayat: Hasan, Yusuf, Yakub; fırıncı komutu.
+  - Bot ekranını okumanın onu "katılan" yapması.
+  - Kese satırında neden kodunun yönü.
+
+**10 yıllık ölçüm (ikinci denetimden sonra)** (`raporlar/2026-12-22-k0028-olcum-ikinci.md`): sakin açlık 0,079 (K-0028 öncesi) → 0,121 (birinci düzeltme) → **0,069**. Gerileme kapandı; haksız açlık ve sapma 0. Ayar hâlâ geçici (O1, 200 koşu yapılmadı).

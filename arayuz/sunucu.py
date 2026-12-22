@@ -71,16 +71,35 @@ def ekran(oyun: str, anahtar: str) -> Optional[str]:
         bekleyen = sorted(o["anahtar"][a] for a in o["katilan"] - o["hazir"])
         alt = (f"\n\nBu günün planını {'yolladın; ' if anahtar in o['hazir'] else 'henüz yollamadın; '}"
                f"planı bekleyenler: {', '.join(bekleyen) or 'kimse'}."
-               + ("" if o["basladi"] else " Oyun henüz başlamadı: oyuncular katılıyor."))
+               + ("" if o["basladi"] else " Oyun henüz başlamadı: oyuncular katılıyor.")
+               + f"\nPlan yollarken günü de yaz: ?g={o['d'].saat.gun + 1}&k=komutlar")
         return ot.ekran() + alt
 
 
-def plan_yolla(oyun: str, anahtar: str, metin: str) -> Optional[dict]:
-    """Planı verir. Katılan herkes hazırsa gün işler. Dönen: hatalar, gün işledi mi, yeni ekran."""
+def _gun_isle(o: dict) -> Optional[str]:
+    """Günü bir bütün olarak işletir: hata olursa dünya gün başındaki kayda döner, yarım gün kalmaz (Fable)."""
+    yedek = o["d"].kaydet()
+    try:
+        o["d"].calistir(1)
+    except Exception as e:   # noqa: BLE001 — her hata aynı geri dönüşü ister
+        o["d"] = Dunya.yukle(yedek)
+        o["hazir"] = set()
+        return f"gün işlenemedi, dünya gün başına döndü; planları yeniden yollayın ({type(e).__name__}: {e})"
+    o["hazir"] = set()
+    return None
+
+
+def plan_yolla(oyun: str, anahtar: str, metin: str, gun: Optional[int] = None) -> Optional[dict]:
+    """Planı verir. Katılan herkes hazırsa gün işler. Dönen: hatalar, gün işledi mi, yeni ekran.
+    gun verilirse dünyanın bugünkü günüyle aynı olmalı: aynı istek iki kez gelirse ertesi güne plan olmaz."""
     with KILIT:
         o, ot = _bul(oyun, anahtar)
         if o is None:
             return None
+        bugun = o["d"].saat.gun + 1
+        if gun is not None and gun != bugun:
+            return {"hatalar": [f"bu plan {gun}. gün için, dünya {bugun}. günde; plan alınmadı"], "gun_isledi": False,
+                    "ekran": ot.ekran()}
         if metin.strip().lower() in ("yardim", "yardım", "?"):
             return {"hatalar": [YARDIM], "gun_isledi": False, "ekran": ot.ekran()}
         o["katilan"].add(anahtar)
@@ -92,10 +111,11 @@ def plan_yolla(oyun: str, anahtar: str, metin: str) -> Optional[dict]:
         if len(o["katilan"]) == len(o["anahtar"]):
             o["basladi"] = True
         if o["basladi"] and o["katilan"] <= o["hazir"]:
-            o["d"].calistir(1)
-            o["hazir"] = set()
+            hata = _gun_isle(o)
+            if hata:
+                return {"hatalar": [hata], "gun_isledi": False, "ekran": Oturum(o["d"], ot.hane).ekran()}
             isledi = True
-        return {"hatalar": hatalar, "gun_isledi": isledi, "ekran": ot.ekran()}
+        return {"hatalar": hatalar, "gun_isledi": isledi, "ekran": Oturum(o["d"], ot.hane).ekran()}
 
 
 def baslat(oyun: str, kurucu: str) -> bool:
@@ -106,8 +126,7 @@ def baslat(oyun: str, kurucu: str) -> bool:
             return False
         o["basladi"] = True
         if o["katilan"] and o["katilan"] <= o["hazir"]:
-            o["d"].calistir(1)
-            o["hazir"] = set()
+            _gun_isle(o)
         return True
 
 
@@ -118,6 +137,4 @@ def gunu_zorla(oyun: str, kurucu: str) -> bool:
         if o is None or kurucu != o["kurucu"]:
             return False
         o["basladi"] = True
-        o["d"].calistir(1)
-        o["hazir"] = set()
-        return True
+        return _gun_isle(o) is None

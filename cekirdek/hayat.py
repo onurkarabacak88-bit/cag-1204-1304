@@ -424,7 +424,7 @@ class HayatMixin:
             y = self._yuk(n.get("y"))
             if y is None or y.borclu != h.id:
                 return self._kayit(h, e, "olmadi", neden="böyle bir borcun yok")
-            if konum(self.mekan, y.alacakli) != konum(self.mekan, h.id):
+            if not self._yaninda(y.alacakli, h.id):
                 return self._kayit(h, e, "bulamadi", muhatap=y.alacakli)
             q = y.kalan if y.edim != "pul" else min(y.kalan, self.defter.bakiye[h.hesap], n.get("miktar") or y.kalan)
             if y.edim != "pul":
@@ -436,7 +436,7 @@ class HayatMixin:
             y = self._yuk(n.get("y"))
             if y is None or y.alacakli != h.id:
                 return self._kayit(h, e, "olmadi", neden="böyle bir alacağın yok")
-            if konum(self.mekan, y.borclu) != konum(self.mekan, h.id):
+            if not self._yaninda(y.borclu, h.id):
                 return self._kayit(h, e, "bulamadi", muhatap=y.borclu)
             self._ogren(y.borclu, "talep", f"{y.no}", "duydu", self.an())
             self._kayit(h, e, "istedi", muhatap=y.borclu, y=y.no)
@@ -444,7 +444,9 @@ class HayatMixin:
             if konum(self.mekan, h.id) != (h.isyeri or "carsi"):
                 return self._kayit(h, e, "yerinde_degil")
             m = self.katalog_meslegi(h)
-            if m is not None and m.tip == "ev_emegi":
+            if m is None or m.girdi is None:
+                return self._kayit(h, e, "olmadi", neden="bu hanenin işlenecek girdisi yok")
+            if m.tip == "ev_emegi":
                 return
             if self._onarim_baslat(h):
                 return
@@ -466,6 +468,11 @@ class HayatMixin:
             self._kulak_ver(h)
         elif e == "kabul":
             self._kabul_et(h, n.get("oneri"))
+
+    def _yaninda(self, a: int, b: int) -> bool:
+        """İki hane yüz yüze mi? Herkesin evi ayrıdır: "ev" ortak bir yer değildir (Fable, ikinci denetim)."""
+        yer = konum(self.mekan, a)
+        return yer == konum(self.mekan, b) and yer != "ev"
 
     def _yuk(self, no) -> Optional[Yukumluluk]:
         return next((y for y in self._aciklar if y.no == no), None)
@@ -575,7 +582,7 @@ class HayatMixin:
         if m is None or not m.alet or not self.satilabilir(h.id, m.alet + "_yipranmis"):
             return self._kayit(h, "onarim_birak", "olmadi", neden="onarılacak alet yok")
         usta = next((o for o in self.haneler if self.katalog_meslegi(o) is not None
-                     and self.katalog_meslegi(o).hizmet == m.alet and konum(self.mekan, o.id) == konum(self.mekan, h.id)
+                     and self.katalog_meslegi(o).hizmet == m.alet and self._yaninda(o.id, h.id)
                      and (muhatap is None or o.id == muhatap)), None)
         if usta is None:
             return self._kayit(h, "onarim_birak", "bulamadi", muhatap=muhatap)
@@ -609,7 +616,7 @@ class HayatMixin:
             sahip = int(next(iter(x.sahipler))[1:])
             y = next((y for y in self.acik_yukumlulukler(elinde) if y.borclu == elinde and y.alacakli == sahip
                       and y.edim == x.mal), None)
-            if y is not None and konum(self.mekan, elinde) == konum(self.mekan, sahip):
+            if y is not None and self._yaninda(elinde, sahip):
                 self.emanetler.pop(no)
                 zamaninda = y.durum == "acik"
                 y.kalan = 0
@@ -621,7 +628,7 @@ class HayatMixin:
     def _kulak_ver(self, h) -> None:
         """Aynı yerdekilerin bildiği bir söz olayını söylenti olarak duyar (yanlış ya da eski olabilir)."""
         burasi = konum(self.mekan, h.id)
-        yaninda = [o for o in self.haneler if o.id != h.id and konum(self.mekan, o.id) == burasi]
+        yaninda = [o for o in self.haneler if o.id != h.id and self._yaninda(o.id, h.id)]
         n = self.p.soylenti_derinlik
         havuz = [b for o in yaninda for b in self.bilgiler.get(o.id, [])[-n:] if b.konu in ("soz_tuttu", "soz_bozdu", "satar")]
         if not havuz:
@@ -674,6 +681,7 @@ class HayatMixin:
         for h in self.haneler:   # bu gece küf yaşına girecek ekmek atılır: sabaha küflü ekmek kalmaz (K-0019 ölçütü)
             for n in self._ev_partileri(h):
                 if self.ekmek_yasi(n) + 1 >= kuf:
+                    self._kayit(h, "ekmek", "kuflendi", adet=self.mal.partiler[n].miktar)
                     self.mal.kayip(n, self.mal.partiler[n].miktar, "kuflendi", g, an)
         for h in self.haneler:
             m = self.katalog_meslegi(h)
@@ -720,7 +728,7 @@ class HayatMixin:
         if o is None:
             return self._kayit(h, "kabul", "olmadi", neden="böyle bir öneri yok")
         veren = self.haneler[o["veren"]]
-        if konum(self.mekan, veren.id) != konum(self.mekan, h.id):
+        if not self._yaninda(veren.id, h.id):
             return self._kayit(h, "kabul", "bulamadi", muhatap=veren.id)
         self.oneriler.remove(o)
         g, s = self.saat.gun, self.saat.saat
@@ -759,7 +767,7 @@ class HayatMixin:
         stok = gorunum.get("stok", {})
         for o in gorunum.get("oneriler", []):   # bot, girdisi yoksa siparişi; girdisi varsa onarımı kabul eder
             if m is not None and ((o["tur"] == "siparis" and stok.get(m["girdi"], 0) < m["girdi_birim"])
-                                  or (o["tur"] == "onarim" and stok.get(m["girdi"], 0) >= 1)):
+                                  or (o["tur"] == "onarim" and (stok.get(m["girdi"], 0) >= 1 or m["girdi_kaynak"] == "tezgah"))):
                 adimlar.append({"e": "kabul", "oneri": o["no"], "muhatap": o["veren"]})
         siparis = next((y["karsi"] for y in gorunum.get("yukumlulukler", [])
                         if m is not None and y["ben_borclu"] and y["edim"] == m["cikti"]), None)

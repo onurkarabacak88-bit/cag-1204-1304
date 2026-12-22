@@ -185,6 +185,8 @@ class Oturum:
             ("isleme", "tasindi"): f"tuttuğun gündelikçi yükünü taşıdı (+{k.get('adet')})",
             ("kulak_ver", "duydu"): None,
             ("git", "olmadi"): f"gidemedin ({k.get('neden', '')})",
+            ("ekmek", "kuflendi"): f"evde {k.get('adet')} ekmek küflendi, atıldı",
+            ("odun", "topladi"): "bağlardan odun topladın",
             ("firin", "pisirdi"): f"fırında {k.get('adet')} somun pişti",
         }.get((e, s))
         if metin is None and (e, s) == ("kulak_ver", "duydu"):
