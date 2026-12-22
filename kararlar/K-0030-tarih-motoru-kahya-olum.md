@@ -22,6 +22,10 @@ gerçekleşir; gelmeyen oyuncunun hanesine ne olur; ölüm.
    ama yoktan var etmez. Açlık ve susuzluk sınırları vardır: yoksul ve sahipsiz hane ölebilir. Uzun yoklukta devir ya
    da göç (IS_SIRASI "ileride").
 7. **Aynı hanede birden çok gerçek oyuncu** yaşayabilir (reis, eş, oğul, çırak).
+8. **Dünya karışıktır (tasarımcı, 2026-12-22):** hanelerin ve hane üyelerinin bir kısmı bot, bir kısmı gerçek kişidir.
+   Bir hanede reis gerçek, eşi bot olabilir; şehirde gerçek ve bot haneler yan yana yaşar. Bot ile gerçek kişi aynı
+   kurallarla, aynı komutlarla, aynı bilgi sınırıyla oynar (M5, G11, S7); dışarıdan kimin bot olduğu belli değildir.
+   Gerçek kişi geldikçe bir botun yerine geçer (devir), gidince yerini kâhya/bot alır.
 
 ## Neden
 Tarih sabit kalır, ama her sunucuda olayı farklı insanlar farklı yaşar. Çoğu oyuncu ayrıntılı tarihi bilmez; olayın
