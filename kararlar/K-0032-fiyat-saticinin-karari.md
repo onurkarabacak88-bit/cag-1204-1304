@@ -1,6 +1,6 @@
 # K-0032 · Fiyat satıcının kararıdır; oyun oyuncuya fiyat dayatmaz
 
-Tarih: 2026-12-22 · Durum: önerildi (rollerle tartışmada: raporlar/2026-12-22-firinci-tartisma.md)
+Tarih: 2026-12-22 · Durum: kabul (yön; rollerle tartışıldı: raporlar/2026-12-22-firinci-tartisma-sonuc.md)
 
 ## Sorun
 Tasarımcı (22 Aralık, 17:00): "Oyunda fırıncıya fiyat dayatımı bence uygun değil."
@@ -30,6 +30,21 @@ Seçenek 1.
 - "Kötü oyun oyuncuyu batırır, oyunu çökertmez" (K-0029). Fahiş fiyat koyan fırıncı satamaz ve batar. Şehri koruyan şey bant değil; öbür fırınlar ve talep defteri korur.
 - Tasarımcının ilkesi (UZLASMALAR, 22 Aralık): "kadı/muhtesip fahiş fiyata müdahale eder, cezalandırır ya da gözden kaçırır." Bu, bir insanın vereceği bir karardır, kodun dayattığı bir sınır değildir. Bant (seçenek 2) bunu otomatik bir yasağa çevirirdi.
 - Tarih: İslam şehirlerinde muhtesibin fırıncıyı denetlediği biliniyor. Narhın 1211 Kayseri'sinde ekmeğe ne ölçüde uygulandığı ise birincil kaynakla doğrulanmadı. Narh ilk kez K-0009'da ve "kıtlık ve suistimal" sınırıyla gelmişti. Bu karar narhı kaldırmıyor; onu "sessizce kesen kod" olmaktan çıkarıp "görülen ve hükme bağlanan ihlal" yapıyor. Tarih araştırması (çarşı malları araştırmasıyla birlikte) narhın biçimini netleştirecek.
+
+## Tartışmadan sonra (22 Aralık, 17:15): rollerin düzeltmeleri ve tasarımcının kararları
+
+Yedi rolün yedisi T10–T13'e katıldı; T11 ve T14'e koşulla katıldılar. Aşağıdakiler yukarıdaki "Karar" bölümünün yerini alır; çeliştiği yerde bu bölüm geçerlidir.
+
+1. **Kalem kalem devralma** (Fable, Codex, AI Studio, Kimi): fiyat, un alımı ve pişirme ayrı ayrı devralınır. `fiyat` yazan yalnız fiyatı, `pişir` yazan yalnız pişirmeyi devralır. Ekranın başında hangi kalemin kimde olduğu yazar. `rutin` yalnız boş turları doldurur, oyuncunun kararını ezmez. Geri vermek için açık komut: `fiyat ekmek olağan`.
+2. **Oyun öneri fiyatı ya da şehir ortalaması vermez; ama ustanın kendi hafızası görünür** (yedi rol): tarifi, kendi alış fiyatları, dünkü satışı, eve kalan bayat, ilan edilmiş narh. İlk gün karakter dünkü kendi fiyatını hatırlar; bu bir anıdır, zorunlu fiyat değildir. Bir kez konan fiyat kalıcıdır ve her sabah ekranda görünür.
+3. **Fiyat sabah verilir, gün boyu tektir** (Grok, Codex). Gün içinde değiştirmek tezgâh başında bir tur ister ve yalnız sonraki satışlara uygulanır.
+4. **Eldeki hammaddeyle pişirme** (yedi rol): `al un N`, `al odun N`, `pişir N`, `eve ayır N`. Bugünkü "aldığı bütün unu aynı sabah pişir" ve "bütün odunu yak" davranışı yalnız olağan düzende kalır. Odun tam sayı alt birimle tutulur, kesir kalmaz (AI Studio).
+5. **Stok serbest** (yedi rol): un partisi alış günü ve fiyatıyla tutulur; bozulma süresi ve depo sınırı parametredir (kaynak türü "tahmin", araştırma sürüyor). Kod stoku yasaklamaz.
+6. **Narh (tasarımcı kararı, 22 Aralık):** narh kimseyi kesmez. Narh çarşıda ilan edilir ve herkes görür; tavanı aşan satıcı, bot ya da oyuncu, eşit biçimde `narh_ihlali` olarak kaydedilir; sonucunu muhtesip ve kadı hükmü belirler. Gerekçe: Şeyzerî "muhtesip fiyat koymaz" der (Buckley çevirisi s. 37); Fable, AI Studio ve Gemini yalnız botları kesmenin bir istismar yolu olduğunu gösterdi. Bu, bot ekonomisini değiştirir; 10 yıllık sakin/kıtlık koşusuyla ölçülmeden yüklenmez.
+7. **Günlük pişirme (tasarımcı kararı):** fırıncı "bugün pişirmiyorum" diyebilir. Pişirmediği günler kayda geçer; tekrarında muhtesip uyarır, sonra ceza gelir (hüküm kararıyla). Şeyzerî'de her fırın günde belirli miktar pişirmekle yükümlüdür (s. 48).
+8. **İflas** (Fable, Codex): "bugün pişirmedi" sayacından çıkar, borca ve girdi alamamaya bağlanır. Fırının sönmesi ile mülkiyetin kaybı ayrı olaylardır. Bot ekonomisini değiştirir; 6. maddeyle birlikte ölçülür.
+9. **Ölçüt değişti** (AI Studio, Gemini, Codex): "bot dünyası 365 gün birebir aynı" yalnız fiyat komutu kullanılmadığında hiçbir şeyin değişmediğinin sınamasıdır. Asıl ölçüt korunum ve Codex'in dört senaryosudur: Yusuf hiç pişirmez; sürekli 100 pula satar; erişilebilir unun çoğunu alır; Yusuf ve bir bot fırın aynı gün durur.
+10. **Ev ekmeği (tasarımcı kararı):** pek çok aile ekmeğini evde ya da hamurunu çarşı fırınına ücretle vererek pişiriyordu (Özgüdenli ve Uzunağaç 2014, s. 50–52; Şeyzerî'de ücretli fırın bölümü, s. 49). Fırıncı işinden sonra ayrı bir iş olarak sıraya girer.
 
 ## Ölçüt
 beklemede: dilim 5 (rollerle tartışma bitince testler yazılır). Planlanan testler:

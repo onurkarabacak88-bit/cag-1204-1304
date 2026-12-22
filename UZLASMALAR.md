@@ -228,3 +228,9 @@ Rapor: `raporlar/2026-12-21-grok-oyun.md`. Puanlama Grok'un ücretsiz sınırı 
 | Oranlar (40 hane dağılımı) yalnız başlangıç dünyası, "tasarım" etiketiyle; büyümeyi piyasa belirler | Uzlaşıldı (Codex, Gemini, AI Studio, Fable) |
 | Gerçek dünya çeşitliliği: piyasa el değiştirir, zorunlu göç, açlıktan ölüm, hastalık, işsizlik ve işsizlikten taşınma isteği, kötü tercihle iş kurup batma, hatalı ticaretle iflas; kadı/muhtesip fahiş fiyata müdahale eder, cezalandırır ya da gözden kaçırır | Tasarımcı ilkesi (22 Aralık); her biri ayrı karar ve dilimle |
 | Bilgi herkese açık değil, keşif ölmez. Hafıza gerçek dünya gibidir: duyulan şey önemsenmezse unutulur, yeniden duyulunca hatırlanır; işe yarayan tanıdık akılda kalır, yaramayan bir anlık sohbettir; sevilen yere sık gidilir; müşteri bölgedeki fırıncıları bilir ama her fırıncı her müşteriyi hatırlamaz | Tasarımcı ilkesi (22 Aralık); görünürlük işleri (fiyat hafızası, Bildiklerin) buna uyar: görülen fiyat bilinir ama eskir ve unutulur |
+| Fırıncı kendi işinin sahibidir: fiyatı, un alımını, pişirmeyi kendisi belirler; oyun öneri fiyatı vermez, ustanın kendi hafızası görünür; kalem kalem devralma | Tasarımcı (T10–T13) + yedi rol; K-0032 |
+| Un stoklanabilir; bozulma ve depo sınırı parametredir; kod stoku yasaklamaz | Tasarımcı (T14) + yedi rol; K-0032 |
+| Narh kimseyi kesmez: ilan edilir, tavanı aşan herkes eşit kaydedilir, sonuç muhtesip/kadı hükmüyle (Şeyzerî: muhtesip fiyat koymaz) | Tasarımcı kararı, 22 Aralık; 10 yıllık ölçüm şartıyla |
+| Fırıncı pişirmemeyi seçebilir; tekrarında muhtesip uyarır, sonra ceza | Tasarımcı kararı, 22 Aralık |
+| Ev ekmeği ve hamuru ücretle pişiren çarşı fırını sıraya girer | Tasarımcı kararı, 22 Aralık |
+

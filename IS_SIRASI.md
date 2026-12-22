@@ -122,3 +122,12 @@ hangi mallar satılıyordu** birincil kaynakla araştırılır, AI Studio denetl
 - **Narhta ağırlık standardı** (Codex, K-0009).
 - **Katık kararı planlayıcıya** taşınır.
 - **Y4:** her kararı AI Studio denetler. Metin her zaman yapıştırılır, URL'ye güvenilmez; cevap alıntıyla soru metnine karşı sınanır (K-0014 ve K-0015'te uydurdu).
+
+## Fırıncı kendi işinin sahibi (K-0032, 22 Aralık) — revizyon sırasının önüne alındı
+1. `fiyat` komutu ve kalem kalem devralma; ekranda ustanın hafızası (tarif, alış fiyatları, dünkü satış), öneri fiyatı yok.
+2. `al un N`, `al odun N` (tam sayı alt birim), `pişir N`, `eve ayır N`; stok partisi, bozulma ve depo sınırı (tahmin).
+3. Narhın kesmemesi ve iflasın borca bağlanması: önce 10 yıllık sakin/kıtlık ölçümü ve Codex'in dört senaryosu.
+4. Muhtesip uyarısı (pişirmeyen fırın, narh ihlali, istifçilik) — hukuk kararıyla.
+5. Sonra: ev ekmeği ve ücretli fırın.
+Tarih araştırması paralel: Kayseri muhtesibi, narh, un mu buğday mı, unun dayanma süresi, ekmek ağırlığı.
+
