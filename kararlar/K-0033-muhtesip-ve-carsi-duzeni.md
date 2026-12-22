@@ -104,7 +104,7 @@ Yüzleşmenin kuralları (Fable'ın bulduğu delikleri kapatır):
   1. **Üst sınır** hem ceza başınadır hem hane başına dönemlik toplamdır. Üstünü tahsil edecek kimse yoktur; her gün küçük ceza keserek de kimse batırılamaz.
   2. **İtiraz edilen ceza hazineye gitmez, emanette bekler.** Haklı çıkan geri alır, haksız çıkanınki hazineye geçer. Böylece itiraz bedava erteleme olmaz. Parası yetmeyen kefil gösterir.
   3. Muhtesip dükkân kapatamaz, mal müsadere edemez; bunlar kadının işidir.
-- Kadı haksız bulursa ceza kalkar, tahsil edilmişse `Defter.aktar` ile iade edilir, muhtesibin kaydına "bozulan hüküm" yazılır. **Kadı** da bir kişidir: makamı, kesesi ve sınırlı zamanı vardır, günde ancak birkaç dosyaya bakar, yalnız önüne geleni bilir. İlk aşamada bottur ve rüşvet almaz; kadının da bozulabilmesi ayrı bir karardır, çünkü bütün emniyetler ona bağlıdır.
+- Kadı haksız bulursa ceza kalkar, tahsil edilmişse `Defter.aktar` ile iade edilir, muhtesibin kaydına "bozulan hüküm" yazılır. **Kadı** da bir kişidir: makamı, kesesi ve sınırlı zamanı vardır, günde ancak birkaç dosyaya bakar, yalnız önüne geleni bilir. İlk aşamada bottur. O da yanılabilir ve bozulabilir; onu 7b maddesindeki sultanın kulağı denetler. Kadının bozulması bu yüzden 7b ile aynı dilimde (F) açılır, daha önce açılmaz.
 - [R] Şikâyetin de bedeli vardır: şikâyet eden adını verir, tur harcar; iftirası ortaya çıkarsa o da kayda geçer. Haklı çıkan müşterinin zararını satıcı öder.
 
 ### 7. Merkezin gözü: muhtesibi kim denetler? [T]
@@ -133,6 +133,28 @@ Yalan, bu kaynaklar birbirini tutmayınca ortaya çıkar: defterde "perşembe un
 Açık bir şikâyet ya da dosya varken aynı pazarda durmak takıntı sayılmaz. Muhtesip sorulunca cevap verebilir: "Orada istif arıyorum."
 
 **Basamaklar:** haber salma ("temsilci un pazarını soruyor") → yazılı uyarı ve süre → huzura çağrılıp hesap verme → harçtan kesinti ya da para cezası → **azil** ve bir süre makamdan men. İspatlanan rüşvet basamak atlatır ve kadıya gider. Uyarı, yanlış teşhisi oyuncuya çözdürmez; neyin şikâyet edildiğini söyler, kimin haklı olduğunu söylemez.
+
+### 7b. Sultanın kulağı: kadıyı ve devlet erkânını kim denetler? [T, 23 Aralık 00:29]
+Tasarımcı: sultanlık oyuncuya kapalı bir makamdır. Kadı ya da devlet erkânından biri sürekli hata yapar, dengeyi aşırı bozar, şehirde huzursuzluğa ve zulme sebep olursa bu sultanın kulağına gider; gerçek hayatta da böyledir.
+
+**Zincir:** muhtesip → kadı ve temsilci → sultan. Her makamın üstünde biri vardır; en üstteki oynanmaz.
+
+- **Tek hata değil, süreğen zulüm.** Bir yanlış hüküm sultana gitmez. Ölçü tekrar, ağırlık ve kaç ayrı hanenin zarar gördüğüdür. Dünya kaydı bunu zaten tutar: bozulan hükümler, haksız cezalar, göçen haneler, kapanan tezgâhlar, düşen harç.
+- **Haber mutlaka ulaşır, ama yoldan ulaşır.** Zulüm büyüdükçe onu taşıyan kanal çoğalır ve hepsini susturmak imkânsızlaşır:
+  1. zulüm görenin dilekçesi ya da huzura kendisinin gitmesi;
+  2. başka şehirde konuşan kervancı;
+  3. şehirden göçen haneler;
+  4. hazineye giren paranın düşmesi. Bunu hiçbir makam gizleyemez.
+  Güçlü bir kadı bir iki kişiyi susturabilir; boşalan çarşıyı saklayamaz.
+- **Yol zaman alır:** haberin gitmesi ve cevabın gelmesi günler sürer. Kuşatma ve taht değişikliği sırasında sultanın kulağı kapalıdır; zulüm o günlerde büyüyebilir.
+- **Önce soruşturma:** sultan bir görevli gönderir. Görevli tanık dinler, defterlere bakar, suçlanan makam sahibi kendini savunur. Böylece birkaç oyuncu birleşip iftirayla kadı düşüremez; toplu iftira ortaya çıkarsa iftiracılar ceza görür.
+- **Hüküm basamakları:** ferman ile uyarı → zararın kendi kesesinden ödetilmesi → azil → mala el koyma ya da sürgün. Can cezası K-0030'daki isyan gibi en ağır durumlara kalır ve ayrı karardır.
+- Makam gider, oyuncu kalır: azledilen kendi hanesiyle, borcuyla ve düşen itibarıyla şehirde yaşamayı sürdürür.
+- **İyi yönetim de duyulur:** adaletli kadı ve muhtesip övgü fermanı alır, görevi uzar.
+- Sultana rüşvet verilemez, sultanla pazarlık yapılmaz. Tahttaki isim tarihe göre değişir (K-0034), makamın işi değişmez.
+- **Denge ölçümü kurgu dışındadır:** oyunun bakımı için şehir düzeyinde ölçüm tutulur, ama hiçbir ceza doğrudan ölçümden çıkmaz; her ceza yukarıdaki kanallardan gelen bir habere dayanır.
+
+**Tarih (ikincil kaynak, birincil metin görülmedi):** Türkiye Selçuklularında halk üzerindeki baskıları dinleyen Dîvân-ı Mezâlim vardı, başkanı sultandı; I. Gıyâseddin Keyhusrev ve I. Alâeddin Keykubad'ın burada şikâyet dinlediği aktarılır (makale.isam.org.tr, emîr-i dâd makalesi, İbn Bîbî'ye dayanarak). Emîr-i dâdın nâibleri mahallî mezâlim mahkemelerine başkanlık ederdi (TDV İslâm Ansiklopedisi, "Emîr-i Dâd"). Gönderilen görevli bu nâib olabilir. Kadı azlinin usulü ve Kayseri'de nâib bulunup bulunmadığı araştırılacak; basamaklar **tasarımdır**.
 
 ### 8. Pazarlar ve çarşının durumu
 - [T] Şehirde **birden çok pazar** olur. [Ö] İlk adım üç yer: çarşı (ekmek, katık, zanaat), un ve buğday pazarı, han (kervan malı, deri). Adları ve yerleri 1211 Kayseri araştırmasını bekler; "tasarım" diye yazılır. Pazar bir katalog kaydıdır (M9).
@@ -175,7 +197,7 @@ Bu hikâyede oyun bir kez bile "burada bir şey var" demez; her adımı bir insa
 | C | Makam ve bot muhtesip, düzen, gez/tart/teftiş, dosya, makam defteri; yalnız öğüt ve uyarı | "Muhtesip çoğu çarşamba gelir, dikkat et." |
 | D | Şikâyet, şahit, para cezası, itiraz ve emanet, kadı, iade; haksız karar | "Haksız ceza yedim, kadıda geri aldım." |
 | E | Rüşvet, hatır, tehdit, susma payı; sırrın bilenleri; temsilcinin asgari gözü (şikâyet, çelişki, uyarı, azil) | "Hasan'ın ağzını kapatamadım." |
-| F | Üç pazar; ihmal ve takıntı; gözcü | "Un pazarını boşladı, görevden aldılar." |
+| F | Üç pazar; ihmal ve takıntı; gözcü; bozulabilen kadı ve sultanın kulağı | "Kadı dinlemedi, dilekçemizi kervanla sultana yolladık." |
 | G | Karışım, bayat, istif; huzurun kervana ve müşteriye etkisi, şehir kesesi, yapılar | "Bu çarşının tartısı doğru diye Sivas'tan geliyorlar." |
 | H | Makama insan oyuncu | "Bugün iki şikâyet var, birine yetişebilirim." |
 
@@ -197,6 +219,9 @@ beklemede: dilim 5 (testler her dilimin başında kırmızı yazılır). Planlan
 - test_rusvet_defterde_var_gorunumde_yok: tarafların ve görenin dışında kimsenin görünümünde rüşvet yoktur.
 - test_temsilci_yalniz_onune_geleni_bilir: şikâyet ve defter boşluğu yoksa ihmal cezası çıkmaz.
 - test_acik_dosya_varken_takinti_sayilmaz.
+- test_surekli_zulum_sultana_ulasir: süreğen zulüm yapan kadı, bütün tanıkları sustursa da sonunda soruşturulur.
+- test_tek_hata_sultana_gitmez ve test_toplu_iftira_kadiyi_dusurmez.
+- test_sultan_makami_niyetle_alinamaz.
 - test_yeniden_tarti_yalniz_ayni_partiye.
 - test_dosya_basina_tek_teklif.
 - test_bot_malin_gercegini_okumaz.
@@ -208,4 +233,5 @@ beklemede: dilim 5 (testler her dilimin başında kırmızı yazılır). Planlan
 - **Claude, tasarımcıya (bilmece körlüğü):** Hiç sinyal vermemek, oyuncunun ortada bilmece olduğunu fark etmemesi tehlikesini taşır. Hileye uğrayan ve bunu hiç anlamayan oyuncu için hile yoktur. Bu yüzden sinyal kalkıyor, ama duyu kalıyor: sofranın yetmediği yazılır, sebebi yazılmaz. Dilim B'nin insan deneyi bunu ölçer; kimse tartmayı akıl etmezse cümleler güçlendirilir, işaret eklenmez.
 - **Claude, tasarımcıya (haksızlığın sınırı):** Sınırsız haksız yetki, insan muhtesip geldiğinde rakibini oyundan silme aracına döner. 6. maddedeki üç emniyet bu yüzden kodda kaldı.
 - **Claude, kendine:** Önceki raporda "kanıtsız ceza yok" kuralının kalmasını savunmuştum; Mistral ve Grok gevşetilmesini istemişti. Tasarımcının haksız karar isteği tartışmayı onların lehine çözdü. Kural koddan çıktı, kadının ölçütü oldu.
+- **Claude, tasarımcıya (sultanın kulağı):** Oyun mekanizması zulmü ölçüp doğrudan ceza keserse gizli bir puan sistemi doğar ve şikâyet etmenin anlamı kalmaz. Bu yüzden kayıt ölçer, ama haberi insanlar, kervan ve hazine taşır. Ulaşması kesin, zamanı oyuncuların elindedir.
 - **Claude, tasarımcıya (kapsam):** Bu sekiz dilimdir. Hepsi birden yazılırsa hiçbiri oynanmaz. Her dilim tek başına oynanır biter, sonra ötekine geçilir.

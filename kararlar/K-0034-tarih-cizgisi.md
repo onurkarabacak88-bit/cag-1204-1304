@@ -38,4 +38,4 @@ beklemede: dilim 6 (kuşatma dilimi). Planlanan testler:
 
 ## İtirazlar
 - **Fable (K-0030 tartışması):** Tarih sabit ve herkese açıksa oyuncular geleceği bilerek oynar. Cevap: Bilgi hazırlık yapmayı sağlar, olayı önlemeyi değil. Herkes stok yaparsa fiyat bugünden yükselir ve muhtesibin istif sorunu başlar; bilginin bedeli piyasadan doğar. Bu, tehlikeyi azaltır ama bitirmez; açık kalıyor.
-- **Claude, tasarımcıya:** Sultanın oyuncu eliyle değişmesi kısa vadede heyecanlı olur, ama 100 yıllık hedefi bozar. Bu yüzden dış halkayı açmayı önermiyorum.
+- **Claude, tasarımcıya:** Sultanın oyuncu eliyle değişmesi kısa vadede heyecanlı olur, ama 100 yıllık hedefi bozar. Bu yüzden dış halkayı açmayı önermiyorum. **Tasarımcı kararı (23 Aralık 00:29):** sultan oyuncu eliyle değişmez; sultanlık oyun içinde bir makam olarak işler (K-0033, 7b).

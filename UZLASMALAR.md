@@ -242,4 +242,5 @@ Rapor: `raporlar/2026-12-21-grok-oyun.md`. Puanlama Grok'un ücretsiz sınırı 
 | Turlar asla otomatik olmaz; muhtesip kendi düzenini kurabilir | Tasarımcı kararı, 23 Aralık; K-0033 madde 4 ("tek komutla tur" önerisi geri çekildi) |
 | Kötü çalışan muhtesibi (hata, haksızlık, ihmal, tek pazara takılma) merkez uyarır, sonunda cezalandırır | Tasarımcı kararı, 23 Aralık; K-0033 madde 7 |
 | Bereketli ve adaletli çarşı ileride şehri geliştirir ve zenginleştirir | Tasarımcı yönü, 23 Aralık; K-0033 madde 9 |
-| Sır hilecinin değil görenin ağzından çıkar; dünya tarihi sabit, şehrin hikâyesi sunucuya ait | Claude önerisi (tasarımcının sorularına cevap), **onay bekliyor**; K-0033 madde 3, K-0034 |
+| Sultan oyuncu eliyle değişmez. Kadı ya da devlet erkânı sürekli hata yapar, zulme ve huzursuzluğa sebep olursa sultanın kulağına gider ve cezalandırılır | Tasarımcı kararı, 23 Aralık; K-0033 madde 7b, K-0034 |
+| Sır hilecinin değil görenin ağzından çıkar; şehrin hikâyesi sunucuya ait; haksızlığın üç sınırı | Claude önerisi (tasarımcının sorularına cevap), **onay bekliyor**; K-0033 madde 3 ve 6, K-0034 |
