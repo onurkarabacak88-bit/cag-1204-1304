@@ -31,6 +31,20 @@ Her adım önce kırmızı testle başlar. Çekirdeğe dokunan her adım bir kar
 
 **Ertelenenler:** mudarebe, açılış keseleri, 200 koşuluk kış inceliği, inşaat simülasyonu (konut büyütme dışında), çok oyunculu, görsel. Hepsi H5'ten sonra.
 
+**İleride (oyuncu kabulünde düşünülecek, tasarımcı 2026-12-22): nüfus, fırın ve değirmen dengesi.** Bugünkü 40 hane
+gerçek Kayseri'nin ölçeklenmiş bir dilimi: 16 hamal, 9 zanaat, 4 fırın (≈ 10 haneye 1), 2 değirmen (≈ 20 haneye 1),
+4 zengin, 5 katalog hayatı. Hepsi "tasarım" kaynaklı; gerçek oranlar araştırılmadı (K-0005).
+- **Oran tablosu:** meslek başına "100 hanede kaç" oranı katalogda veri olarak durur. Sayı değil oran büyür; şehir
+  büyüdükçe dağılım korunur.
+- **Kapasite dengesi, yalnız sayı değil:** fırınların günlük pişirme kapasitesi ≥ şehrin ekmek ihtiyacı × tampon;
+  değirmenlerin öğütme kapasitesi (mevsimle, su azalınca düşer) ≥ fırınların un ihtiyacı. Denge sayıyla değil
+  kapasiteyle ölçülür.
+- **Oyuncu kabulü:** yeni oyuncu ya (a) açığı en büyük meslekten seçer, ya da (b) seçtiği meslekteki bir bot hanenin
+  yerine geçer (bot emekliye ayrılır, dağılım bozulmaz). Hiçbir meslek oyuncu yüzünden tekele dönmez (K-0029: tek nokta yok).
+- **Kendiliğinden giriş:** talep defteri bir meslekte süreğen açık gösterirse (ör. un) bir bot ya da oyuncu yeni işletme
+  kurmaya "uyanır": sermaye, izin, yer ve zaman ister (değirmen: su hakkı, taş, usta). Tarihsel mekanizma araştırılacak.
+- **Ölçüm:** her büyüme adımında 10 yıllık sakin/kıtlık karşılaştırması, aynı tohum.
+
 **Katalogla eklenecek örnekler (H0 sonrası, kayıt + gerekiyorsa genel mekanizma):** seyyar satıcı, asker (kale gündeliği), yapı ustası, kasap, oduncu, kervancı, hekim, attar.
 
 ## Eski iş sırası (K-0014 … K-0025; geçmiş kayıt olarak durur, yukarıdaki sıra geçerlidir)
