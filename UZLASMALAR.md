@@ -233,4 +233,7 @@ Rapor: `raporlar/2026-12-21-grok-oyun.md`. Puanlama Grok'un ücretsiz sınırı 
 | Narh kimseyi kesmez: ilan edilir, tavanı aşan herkes eşit kaydedilir, sonuç muhtesip/kadı hükmüyle (Şeyzerî: muhtesip fiyat koymaz) | Tasarımcı kararı, 22 Aralık; 10 yıllık ölçüm şartıyla |
 | Fırıncı pişirmemeyi seçebilir; tekrarında muhtesip uyarır, sonra ceza | Tasarımcı kararı, 22 Aralık |
 | Ev ekmeği ve hamuru ücretle pişiren çarşı fırını sıraya girer | Tasarımcı kararı, 22 Aralık |
+| Muhtesip bir kişidir (makam / kişi / onu oynayan ayrı); önce bot, insan sonra; gözü sınırlı; ceza parası hazineye, muhtesip harçla geçinir; atama sultanın temsilcisi, görünür ölçüt | Altı rol + tasarımcı, 22 Aralık; raporlar/2026-12-22-muhtesip-tartisma-sonuc.md |
+| Pişirmeyen fırın ceza değil inceleme sebebi; muhtesip teftişle nedenini ayırt eder, kasıt (istif) bulursa uyarır (K-0032 madde 7'yi yumuşatır) | Tasarımcı kabulü, 22 Aralık 18:02 |
+| İlk aşamada arif yok; haber muhtesibin turundan ve şikâyet eden komşudan gelir | Tasarımcı kabulü, 22 Aralık 18:02 |
 
