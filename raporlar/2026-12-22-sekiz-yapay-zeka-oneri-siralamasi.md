@@ -1,7 +1,7 @@
 # Sekiz yapay zekânın önerileri, birleştirilmiş ve sıralanmış (iki günün ardından)
 
 Girdi: `raporlar/2026-12-22-iki-gun-derlemesi.md` (sekizine de aynı metin). Her yapay zekâ karakterinden çıkıp denetçi
-olarak A–F biçiminde cevap verdi. Her birinin cevabının özeti bu dosyanın sonunda.
+olarak A–F biçiminde cevap verdi. Her birinin cevabının tam metni bu dosyanın sonunda.
 
 Sayım yöntemi: aynı şeyi öneren yapay zekâlar tek başlıkta toplandı. "8/8" = sekizi de bu başlığı önerdi (A listesinde,
 B çözümünde ya da C itirazında). Etki/maliyet, yapay zekâların verdiği değerlerin çoğunluğu.
@@ -86,71 +86,411 @@ Benim (Claude) iki notum:
 
 ---
 
-## Ek: her yapay zekânın cevabının özeti
+## Ek: her yapay zekânın cevabı, tam metin
 
-# Fable (Mihran)
-A: 1 tezgah aç fiyatı ezmesin, yedek 100 pul kalksın (H1, y/d) · 2 tek ekmek yolu, ret nedeni (H4, y/d) · 3 her komut oldu/olmadı + Dün tur tur (H4,H5,B1, y/d) · 4 tur cetveli + saatli önizleme + atılanlar (B1, y/o) · 5 Bildiklerin'e fiyat/gün/yer; kulak ver fiyat ve kim nerede söylentisi (B2,H6, y/o) · 6 otomatik işlemler adıyla; "olağan düzen" listesi aç/kapa (H5,B4, o/o) · 7 öner/reddet; kabul uzaktan, teslim aynı yerde (H6, y/o) · 8 fırın/değirmen ekranı + pişir/fiyat/ayır (H2, y/y) · 9 arz sinyali her uğranan fırına, büyüme un/odun sınırlı (H7, y/o) · 10 mal listesi, "böyle mal yok" ayrımı (B5/6, o/d)
-B: H1 teklif tek kaynak; fiyat yalnız `fiyat ekmek N` ile; sabah ekranında tezgâh+şehirde görülen fiyat aralığı · H4 `ekmek al`= açığı kapat, katık ayrı komut; olmadı nedeni · B1 önizleme; kuyruk atılır ama `git ev` atılırsa sonucu yazılır · H5 Dün'de satır + `düzen ham-deri kapat` · H6 iki aşamalı öneri, son görülen yer · H7 her uğranan fırına sinyal, büyüme stokla sınırlı, 10 yıl ölçümü
-C: (1) un yalnız değirmenciden = tek nokta bir kat yukarı; bot değirmen ya da kervan unu olmalı (2) arz kendiliğinden büyürse kıtlık ısırmaz; büyüme kâr güdüsü ve stoktan (3) paket tek karara fazla: 1–2, 3, 4 ayrı kararlar (4) sığmayan komutun atılması tanımsız (5) Yusuf için de aynı planlayıcı, ekran botun gördüğü kadar
-D: 1→2→3→5→4
-E: tek el; ikinci yetişkin adıyla görünsün, günde 1–2 basit görev
-F: söz verememek (deriyi Vartan'a şimdiden söz kesmek)
+Aşağıdaki metinler cevapların kendisidir; kısaltılmadı, yalnız biçimi (madde işaretleri, kalın başlıklar) düzeltildi. Sayfadan okunamayan birkaç kod bloğu olduğu yerde belirtildi. İki istisna var: AI Studio geçici sohbette çalıştığı için 1. tur metni sayfada kalmadı; onun cevabı o sırada aldığım notlardan düzgün cümlelerle yeniden yazıldı ve bu, başında açıkça söyleniyor. Fable'ın metni kendi transkriptinden aynen alındı.
 
-# ChatGPT (Meryem)
-A: 1 ekmek alış/satış tek tutarlı sistem (H1/H4, y/o) · 2 karşılanmayan talebi şehir genelinde ölç, üretime yansıt (H7, y/o) · 3 her komuta sonuç+neden+miktar (H4/H5, y/d) · 4 meslek ekranı: stok, girdi, süre, maliyet, otomatik işler (H2/H5, y/o) · 5 fırın/değirmen kararları oyuncuya (H2, y/y) · 6 görülen fiyat+zaman+mal kataloğu (B2/B5/B6, y/d) · 7 plan önizleme+süreler (B1, y/o) · 8 sipariş/veresiye/vadeli teslim/karşı teklif ortak söz sistemi (H6, y/y) · 9 kişi arama, haber bırakma, buluşma (H6, y/o) · 10 ikinci yetişkine görev, çocuk bakım düzeni (B4, o/o)
-B: H1 tek aktif satış kaydı, fiyat yalnız `fiyat ekmek 12`; Yusuf bilerek 100 isterse izin ver (meşru risk) · H4 `ekmek al`=açık, `al ekmek 6`, `katık al 7`; kısmi alımda ayrıntılı sonuç; fiyat sınırı `al ekmek 6 ençok 12` · H7 başarısız alışın nedeni kaydedilsin (stok yok/fiyat yüksek/para yok/kapalı); aynı müşteri dört fırında dört ihtiyaç sayılmasın; gün sonu karşılanmamış gerçek ihtiyaç; fırıncıya sabah "12 somun karşılanamadı, senden 4 müşteri pahalı bulup gitti" · H2/H5 otomatikler kapatılabilir/bütçeli; değirmenci kendi hesabına un ya da ücretle öğütme · B1 önizleme+düzeltme · B2/5/6 mal kataloğu herkese açık, fiyat/stok keşifle · H6 söz haberle (uzaktan), teslim fiziksel; komut örnekleri: `öner Hatice sipariş ip 3 birim 40 peşin 60 vade 5`, `öner Yusuf düzenli ekmek 3 günlük 10 süre 5`, `karşı 12 birim 45`, `ara İlyas`, `haber bırak Vartan yarın çarşı 8`; aynı stok iki kişiye vaat edilmesin · H3 hatalı kayıt izole edilsin, rastgele komut dizisi testleri + aynı tohumla yeniden oynatma
-C: (1) "karar yalnız o haneyi bozar" ilkesine itiraz: ortak dünyada kararlar başkalarını etkilemeli; korunacak olan alternatif ve tepki mekanizmaları (2) otomatik fazla üretime itiraz: açlık parasızlıktansa fazla üretim fırıncıyı batırır; talep+kârlılık+girdi birlikte (3) kuyruk atma eksik: önizleme ve düzeltme hakkı önce (4) un yalnız değirmenciden: alternatif değirmen, köy, pahalı kervan unu olmalı (5) pazarlığı erteleme: tek karşı teklif bile yeter
-D: 1→2→4→3→5; H7 ilk pakete
-E: tek el; ikinci yetişkin ayrı günlük görev alır, ikinci 12 turluk plan yok
-F: kendi ticari anlaşmalarını kurmak ("Hatice'ye siparişi ben tasarlamadım, oyun benim adıma yaptı")
+### Fable — Debbağ Mihran
 
-# Kimi (Hatice)
-A: 1 sessiz başarısızlık yasağı (H1,H4,H5, y/d) · 2 fırın/değirmen oyuncuya: pişir N, fiyat, stok (H1,H2, y/y) · 3 plan zamanlayıcı: tur/saat maliyeti, sığmayan tek tek bildirilir, plan reddedilmez (B1, y/d) · 4 fiyat görünürlüğü: Bildiklerin + kulak ver fiyat dedikodusu (B2, y/d) · 5 öner/ara/reddet + karşı teklif (H6, y/o) · 6 düzenli anlaşma (söz) komutu: tekrarlayan alım-satım, şart, başlangıç/bitiş, ihlal cezası (İSTEDİM, y/o) · 7 şehir talep defteri: sabah "dün X talep açık, ort. fiyat Y" (H7, y/d) · 8 mal kataloğu, "yok" ile "satan yok" ayrımı (B5/6, o/d) · 9 han buluşma noktası: öneri kabulü her zaman handa mümkün (H6, o/d) · 10 girdi yedekliliği: un/deri/yün için bot taban üretimi + kervan ithalatı (H1'in yeni tek noktası, y/o)
-B: H1 iki ayrı kanal (şehir teklifi / oyuncu tezgâhı), sessiz yedek fiyat yok; fiyat maliyet+kâr, 3 günlük medyanın 3 katını aşarsa uyarı; Yusuf ekranında fırın satırı (35 somun, 12 pul, maliyet 9, un 2 ölçek, odun yeterli) · H4 tek satın alma çözümleyici; neden: "fırında ekmek kalmamış (un yok)" / "para yetmiyor (gerek 36, var 20)"; katık asla ekmek yerine sessizce alınmaz · H6 `ara İlyas` son görülen yere; yoksa kulak ver ipucu; handa kabul her zaman; `sözleş <kişi> <saat> <yer>` randevu · B1 her komutun tur maliyeti listede; sığmayan atılır, plan reddedilmez; tur ile saat tek birim olsun · B2 görülen tezgâh fiyatı kaydedilir; görülmeyen yalnız kulak ver ile; `fiyat sor <mal>` · H7 talep defteri (miktar + ödenebilecek azami fiyat); bot fırınlar haftalık sınırlı büyür; oyuncu fırıncı talebi ve bot büyümesini görür · not: listede B3 yok
-C: un yalnız değirmenciden ilkeyi çiğner; bot değirmen tabanı + kervan unu şart, Yakub avantajlı fiyatla oynar, tekel değil. Pazarlık ertelenmesin: dört oyuncunun ortak isteği, 3. maddeyle gelsin
-D: 1→2→3→4→5
-E: tek el; ikinci yetişkin aynı plan içinde görevlendirilebilsin (eş odun toplar, tezgâhı tutar)
-F: belirli birini bulup yüz yüze düzenli anlaşma kurmak; "oyun bana eşya veriyor, ilişki vermiyor"
+Not: Yalnız `raporlar/2026-12-22-iki-gun-derlemesi.md` dosyasını okudum; kod ve başka dosya okumadım, hiçbir dosya yazmadım. Aşağıdaki çözümler davranış düzeyindedir, koddaki yerini doğrulamadım.
 
-# Gemini (Yakub)
-A: 1 tezgâh fiyatı fırın arzını ezmesin (ayrık fiyat katmanı) + ekran null-safe şema (H1,H2,H3, y/d) · 2 zorunlu "olmadı: neden" kodu + ekmek al/al ekmek birleşmesi (H4,B5/6, y/d) · 3 fırın/değirmen ekranı + pişir N, öğüt N, haneye ekmek ayırma (H2,H5, y/o) · 4 otomatik işlemler Dün'de aktör+nedenle (H5,B1, y/d) · 5 çoklu fırın talep sinyali, boş tezgâh ve yüksek fiyat bütün fırınlara/Bedros'a (H7, y/d) · 6 toptan ret yerine sırayla kırpma + tur/saat önizleme (B1, o/d) · 7 Bildiklerin'e son fiyat, gözlem saati, mal listesi (B2,B5/6, o/d) · 8 öner/reddet/ara (son konum + kısa ömür), öneri süre sınırı (H6, o/o) · 9 2. yetişkin görünür + hane içi görev satırı (B4, o/d) · 10 kademeli iflas/borç/kredi + tezgâh/fırın kiralama-devir (K-0029, d/y)
-B: H1 oyuncu tezgâhı ayrı slot; fırının baz arzı ve taban/tavan fiyat bandı korunur; aşırı fiyat "alıcı bulmadı"; ekranda "35 somun @ 100 pul (piyasa üstü, satılmadı)" · H4 aynı ayrıştırıcı; "olmadı: ekmek stoğu yok (katık alınmadı)"; katık yalnız açıkça istenince · H7 şehir geneli talep açığı sayacı; gece fırınlar (Bedros dahil) orana göre kapasite günceller; Dün'de "şehirde 6 kişi ekmeksiz kaldı; fırınlar yarın üretimi artırdı" · B1 kuyruk kesilir, atlanan komutlar listesi; komut yazarken tur maliyeti ve saat aralığı
-C: (1) un yalnız değirmenciden = SPOF; değirmenciye öncelik/marj ver ama düşük kapasiteli bot/yedek öğütme kanalı kalsın (2) `ara <kişi>` son görülen yere kör yürüyüş tur yakar; yerine "haber sor" ya da öneriye randevu/yer notu
-D: 1→4→2→3→5
-E: tek el; 2. yetişkinin adı ve tek satırlık hane içi görevi (su taşıma, un eleme, çocuk gözetimi)
-F: değirmenin fiziksel varlığı ve öğütme karşılığı pay (ör. çuvaldan %10 un/kepek); yoksa değirmenci tüccar/hamal kopyası
+A) GELİŞTİRME ÖNERİLERİ
 
-# Google AI Studio (Yusuf)
-A: 1 fırın/değirmen tam oyuncu kontrolü (pişir N, fiyat, stok, haneye ayır), yedek 100 pul maliyet tabanlı (H1,H2, y/o) · 2 müşteri bütün açık tezgâhları fiyata göre tarar; boş/pahalı her fırına ve botlara arz sinyali (H7,H1, y/o) · 3 iki ekmek komutu tek yapı + zorunlu "olmadı: neden" (H4,B5/6, y/d) · 4 ekrana işyeri stoğu, görülen fiyatlar, mal kataloğu, komutların tur maliyeti (B1,B2,B5/6,H2, y/d) · 5 öneri kabulünü yer şartından ayır: han/çarşı kayıt kutusuyla asenkron (H6, y/o) · 6 öner/reddet/karşı teklif/düzenli teslimat sözü (İSTEDİM, y/o) · 7 un arzını tek oyuncuya bağlama: 1–2 bot değirmenci ya da taban buğday/un piyasası (y/d) · 8 otomatik işlemler adıyla; tezgâhın açık kalma kuralı net (H5,B1, o/d) · 9 sığan turları çalıştır, taşanları saat çizelgesiyle bildir (B1, o/d) · 10 ikinci yetişkine günlük tek yardımcı görev (eş tezgâha bak/alışveriş/odun/ev) (B4, o/d)
-B: H1/H2 fırın otomatiği kapanır; pişir N, eve ayır N; tezgah aç <mal> [fiyat] fiyatsız malı satmaz ya da son fiyatı kullanır; ekranda "Fırın: un 2, odun 1, ekmek 35 (12 pul)", "tezgâh açıldı… (sen ayrılana kadar açık)" · H4 `ekmek al` makrosu kaldırılsın, `al katık N`; "ekmek alamadın (açık tezgâh yoktu / en ucuz 100 pul, bütçeni aştı); katık alındı" · H6 öneri gelen kutusuna; kabul/reddet yer şartsız, ertesi gün; sabah "Gelen Öneriler: [#4] İlyas — 1 yün, 20 peşin, ertesi gün teslim" · H7 boş bulunan fırına "mal kalmadı", bütçe üstüne "pahalı", hiç tezgâh yoksa bot fırınlara "ekmek açığı"; fırıncıya "14 müşteri bulamadı, 8 pahalı buldu" · B1/B2/B5/6 tur maliyetleri tek satır; Bildiklerin'e birim fiyat; geçerli mallar listesi, katalog dışına "böyle bir mal yok"
-C: (1) un yalnız değirmenciden kendi ilkesiyle çelişir; 1–2 bot değirmen ya da taban fiyatlı un şart (2) `ara` + yer şartı eşzamanlı oyunda zaman yakar; soruşturup mesaj bırakma ya da han/çarşı buluşma noktası (3) `ekmek al`ı yamamak yerine kaldır, tek `al <mal> N` düzeni
-D: 1→2→4→3→5
-E: tek el; günde tek yardımcı görev
-F: fırına gerçekten sahip olamamak ("35 somunum varken soframa 4 ekmek koyamadım; usta değil seyirci kaldım")
+1. `tezgah aç` hiçbir zaman mevcut fiyatı ezmesin, yedek fiyat (100 pul) tümden kalksın — H1 — etki: yüksek — maliyet: düşük
+2. Tek ekmek yolu: `ekmek al` = "bugünkü açığı kapat", içeride `al ekmek N` ile aynı kod; ret nedeni yazılır — H4 — etki: yüksek — maliyet: düşük
+3. Her komut "oldu / olmadı: neden" döndürsün, "Dün" tur tur dökülsün (tur, saat, komut, sonuç) — H4, H5, B1 — etki: yüksek — maliyet: düşük
+4. Ekrana "Tur cetveli": yürüyüş ve iş süreleri, çarşı/han saatleri; plan sunulunca saatli önizleme ve atılan komutların listesi — B1 — etki: yüksek — maliyet: orta
+5. "Bildiklerin"e görülen fiyat, görülen gün ve yer; `kulak ver` de fiyat ve "kim nerede" söylentisi versin — B2, H6, fiyat sorma İSTEDİM'i — etki: yüksek — maliyet: orta
+6. Otomatik işlemler "Dün"de adıyla, karşı tarafıyla ve fiyatıyla yazılsın; ekranın başına "Hanenin olağan düzeni" listesi gelsin, satırları aç/kapa — H5, B4 — etki: orta — maliyet: orta
+7. `öner <kişi> ...` ve `reddet <no>`; öneri bir söz kaydıdır, kabul için aynı yerde olmak gerekmez, teslim ve ödeme için gerekir — H6, öneri/söz İSTEDİM'leri — etki: yüksek — maliyet: orta
+8. Fırın ve değirmen ekranı (stok, un, odun, fırın kapasitesi, `pişir N`, `fiyat`, haneye ayır) — H2 — etki: yüksek — maliyet: yüksek
+9. Arz sinyali her uğranan fırına yazılsın ("mal kalmadı" / "pahalı buldu"), fırın ertesi gün yalnız unu ve odunu yettiği kadar fazla pişirsin — H7 — etki: yüksek — maliyet: orta
+10. Mal listesi ve "böyle bir mal yok" ile "satan yok" ayrımı — B5/B6 — etki: orta — maliyet: düşük
 
-# Grok (İlyas)
-A: 1 sessiz başarısızlık yok, her reddin nedeni (H1/H4/B5, y/d) · 2 fırın/değirmen stok/girdi/fiyat/üretim görünsün ve komutla yönetilsin (H2, y/o) · 3 her komutun tur/saat maliyeti; sığmayan atılıp bildirilsin (B1, y/d) · 4 görülen tezgâh/fiyat Bildiklerin'e (B2, y/d) · 5 öner/ara (İSTEDİM, y/o) · 6 ekmek al / al ekmek tek yol (H4, y/d) · 7 otomatik işlemler Dün'de isimle (H5, o/d) · 8 doymayan şehirde bütün fırınlara boş/pahalı sinyali (H7, y/o) · 9 mal kataloğu; "bulunamadı / stok yok / fiyat bilmiyorsun" ayrımı (B5/6, o/d) · 10 veresiye/söz şartları ekranda (peşin, teslimde, faiz) (İSTEDİM, o/o)
-B: H1 tezgâh teklifi ezmesin; fırıncı yalnız `fiyat ekmek N` ya da `pişir N`; "bugünkü teklif X somun × Y pul" · H2 kalıcı blok "İşyeri: Fırın · Un 40 · Odun 12 · Alet sağlam · Bugün pişirilebilir 35" · H4 tek komut `al ekmek N`; "olmadı: stok yok / para yetmedi / fırın kapalı / fiyat 100 pul (çok pahalı)" · H6+B1 Bildiklerin'de son konum ("Vartan: çarşı, 14:00"); "olmadı: Vartan handa, sen çarşıdasın"; plan satırında [tur 3 / ~09:00] · H7 sinyal bütün fırınlara; ertesi gün bot + oyuncu fırını arzı %20–40 artsın
-C: Bedros'un fiyatını yalnız görünce bilmek H7'yi zayıf bırakır; şehir doymazsa Bedros da arz artırmalı, stok/fiyat tepkisi otomatik ve görünür
-D: 1→2→4→3→5
-E: tek el; ikinci yetişkin "işgücü havuzu" (işçi olarak kullan / evde bırak)
-F: fiyat ve stokların görünmemesi
+B) ÇÖZÜM ÖNERİLERİ
 
-# gpt-oss (Vartan)
-A: 1 "neden alınmadı" mesajı (H1,H4, y/d) · 2 fırın/değirmen ekranında iş/stok göstergesi (H2, y/o) · 3 kabul öncesi `konum göster` (H6, y/o) · 4 tur-saat göstergesi + komut-saat haritası (B1, y/d) · 5 fiyat+envanter listesi, "bulamadın" vs "yok" (B2,B5/6, y/o) · 6 ikinci yetişkine ayrı iş (B4, o/d) · 7 otomatik günlük rapor, kapatılabilir (H5, o/d) · 8 "pahalı fırın" uyarısı + alternatif fırın önerisi (H7, o/d) · 9 öner/ara (3, y/o) · 10 hane yönetim modu seçeneği (d/d)
-B: H1/H4 "Alındı / Yetersiz pul / Katık alındı" · H2 "İş/Girdi/Stok" satırları + "otomatik çalışıyor" uyarısı (oyuncuya devretmeyi önermiyor) · H6 `konum göster`; kabul önce konum kontrolü · B1 her turda saat, sığmayan "son komut atlandı"
-C: H7 çözümü eksik: yalnız fiyat göstermek şehir geneli arz-talep dengesini kurmaz
-D: H1/H4 → B1 → H6 konum+kabul → H2 ekran → fiyat/envanter
-E: ayrı plan
-F: şeffaf, anlık fiyat-stok-konum bilgisi
-Not: Fırın/değirmenin oyuncuya geçişini ve sosyal komutları savunmuyor; daha çok görünürlük odaklı. Vartan'ın kendi durumuna (girdi bulamama) değinmedi.
+- **H1:** Fırının günlük teklifi (miktar, fiyat) tek kaynak olsun. `tezgah aç ekmek` yalnız "tezgâhın başındayım" anlamına gelsin, fiyata dokunmasın. Fiyat ancak `fiyat ekmek N` ile değişsin. Fiyatı olmayan mal tezgâha konmasın: "olmadı: ekmeğe fiyat koymadın, son fiyatın 10 pul; `fiyat ekmek 10` yaz." Fırıncı sabah ekranında şunu görsün: "Tezgâhın: 35 somun, tanesi 10 pul (dün şehirde gördüğün: 9–11)". Test: `tezgah aç` öncesi ve sonrası fiyat aynı kalmalı.
+- **H4:** `ekmek al` hanenin o günkü açığını hesaplar (3 − evdeki) ve `al ekmek N` ile aynı yoldan alır. Katık ayrı komut olur (`katık al` / `katık al 7`). Olmadıysa satır yazılır: "olmadı: Yusuf'un fırını tanesi 100 pul istiyor, alışılmış fiyatın 10 katı; öbür fırına gitmedin" ya da "olmadı: çarşı 6'da açılır, sen 5'te vardın". İlyas üç kez yazıp nedenini öğrenemedi; bu iki günün en pahalı sessizliği buydu.
+- **B1:** Plan sunulunca sunucu günü işletmeden bir önizleme döndürsün: "1. tur 05:00 git çarşı (2 tur) · 3. tur 07:00 ekmek al · … · 12. tur dolu; ATILDI: bekle". Plan bütünüyle reddedilmesin. Ama sondan körlemesine atmak da yanlış: atılan komut `git ev` ise oyuncu gece dışarıda kalır. Kural şu olsun: sığmayan kuyruk atılır, atılanlar ertesi günün "Dün"ünde ilk satırdır ve gün sonunda ev dışındaysan bunun sonucu açıkça yazılır.
+- **H5:** Her otomatik işlem "Dün"de kendi satırını alsın: "sabah kendiliğinden: Kasap Artin'den 1 ham deri aldın, 14 pul (hanenin olağan düzeni)". Ekranın başında "Olağan düzen: ham deri alımı AÇIK" görünsün; oyuncu `düzen ham-deri kapat` diyebilsin. Benim ekranımda "çarşıda ham deri satan bulamadın" yazarken sabah ham deri alınmış; iki bilgi çelişiyordu.
+- **H6:** Öneri iki aşamalı olsun. Kabul uzaktan olur ve söz defterine "kabul edildi, teslim bekliyor" diye düşer. Teslim ve ödeme aynı yerde yapılır. Ekranda öneri satırı karşı tarafın bilinen son yerini taşısın: "İlyas: onarım önerisi #3 · son gördüğün: dün çarşıda, öğleden sonra". Kimin nerede olduğu her şeyi bilen bir harita olmasın; yalnız görülen ve duyulan bilinsin.
+- **H7:** Sinyal müşterinin alıştığı fırına değil, o gün gerçekten uğradığı her fırına yazılsın. Ertesi gün artış stok sınırlı olsun: fırın unu, odunu ve fırın kapasitesi yettiği kadar büyütür; yetmezse değirmenciye ve oduncuya talep olarak geçer. Ölçüm depo kuralına göre 30 günle değil, 10 yıllık koşuyla ve aynı tohumla sakin/kıtlık karşılaştırmasıyla yapılmalı; yoksa kıtlık senaryosunda arzın yoktan büyüdüğü fark edilmez.
 
-# Mistral (Hasan)
-A: 1 sessiz başarısızlık yok, "olmadı: sebep" (H1,H4,B5, y/d) · 2 fiyatlı mal listesi, Bildiklerin'de fiyat (B2,B5, y/o) · 3 komutun saati, sığmayanın bildirilmesi (B1, y/d) · 4 fırın/değirmen oyuncuya, pişir/fiyat, Bedros (H2, y/y) · 5 ara/öner/reddet (İSTEDİM, y/o) · 6 otomatik işlemler Dün'de (H5, o/d) · 7 veresiye koşulları ve komisyon net (İSTEDİM, o/d) · 8 ikinci yetişkine ayrı plan (B4, o/o) · 9 doymayan şehirde fırınlar ertesi gün arzı artırsın (H7, y/d) · 10 fırın/değirmen stoğu ekranda (H2, y/o)
-B: H1 fiyat elle ayarlanabilsin (`fiyat ekmek 100`), stok+fiyat geri bildirimi · H4 `ekmek al [adet]`, varsayılan 1, net hata + alternatif fırın listesi · B2 tezgâh başına fiyat listesi (örneği oyunda olmayan peynir/zeytin; yanlış) · H6 `ara` son bilinen konuma; kabulde yakınlık onayı
-C: Bedros aynı komutlarla oynarsa fiyat savaşı; Bedros'un fiyatları gizli/duyumla öğrenilsin (bence zaten G11 ile böyle; itiraz kısmen yanlış anlama)
-D: H1/H4 → fiyat/mal listesi → fırın/değirmen → sosyal → pazar dinamiği (tasarımcı numaralarıyla yaklaşık 1→2→4→3→H7)
-E: ayrı plan (eş de hamallık yapsın)
-F: düzenli gelir kaynağı (ör. Meryem'le düzenli ekmek anlaşması)
-Not: iki gün boyunca oyunda olmayan malları aradı; öneriler genel, oyunun verisine az bağlı.
+C) İTİRAZ
 
+1. **"Un yalnız değirmenciden" ilkenin kendisiyle çelişiyor.** İlke "şehrin ekmeği tek oyuncunun fiyatına bağlı kalamaz" diyor. H1'de tek fırıncının 100 pulu üç haneyi aç yatırdı. Değirmeni tek oyuncuya verip unu yalnız ona bağlamak aynı tek noktayı bir kat yukarı taşır ve bu sefer 4 fırını birden söndürür. Değirmen oyuncuya geçecekse en az bir bot değirmeni ya da kervanla gelen un olmalı.
+2. **"Doymayan şehir ertesi gün arzı büyütür" bu haliyle bir emniyet supabı, ekonomi değil.** Girdi sınırı yazılmamış. Arz kendiliğinden büyürse kıtlık hiç ısırmaz ve fırıncının kötü kararı sonuçsuz kalır. Bu, ilkenin öbür yarısını ("kötü oyun oyuncuyu batırır") boşaltır. Büyüme rakip fırınların kâr güdüsünden ve stoğundan gelmeli.
+3. **Paket tek karara (K-0029) fazla.** Hata düzeltmesi, arayüz, yeni sosyal komutlar ve iki mesleğin oyuncuya devri ayrı ölçülmeli. Hepsi birlikte girerse 10 yıllık koşuda hangi değişikliğin neyi bozduğu ayrılamaz. Madde 1–2 bir karar, 3 ayrı, 4 ayrı olmalı.
+4. **"Sığmayan komut atılır" eksik:** hangi komutun atılacağı ve eve dönüşün atılması halinde ne olacağı tanımlı değil (B1 çözümüne bakın).
+5. Küçük bir not: "Bedros aynı komutlarla oynar" doğru yön, ama "oyuncuya özel dal yok" kuralı gereği Yusuf için de aynı planlayıcı çalışmalı; fırın ekranı botun gördüğünden fazlasını ya da azını göstermemeli.
+
+D) SIRALAMA
+
+1 → 2 → 3 → 5 → 4. Önce sessiz hatalar ve görünürlük gelmeli, çünkü onlar olmadan öbür maddelerin sonucu okunamıyor. Sosyal komutlar İSTEDİM'lerin çoğunu tek hamlede karşılıyor. İkinci yetişkin ucuz bir karar ve dördü etkiliyor. Fırın/değirmen devri en pahalı ve en riskli madde; sağlam günlük ve fiyat görünürlüğü üstüne kurulmalı.
+
+E) İKİNCİ YETİŞKİN
+
+Tek el; hane tek planla yönetilsin ama ikinci yetişkin ekranda adıyla görünsün ve günde bir iki basit görev alabilsin (ekmek al, odun topla, tezgâhı bekle). Ayrı tam plan komut yükünü ikiye katlar, bot hanelerle simetriyi de zorlaştırır.
+
+F) MİHRAN'IN GÖZÜNDEN EN ÇOK EKSİK OLAN TEK ŞEY
+
+Birine söz söyleyememek. Derim dört gün sepide yatarken Saraç Vartan derisiz kaldı ve ikimiz aynı çarşıdaydık. "İki deri 4. gün senin, şu fiyata" diyebilseydim hem benim haftamın hem onun haftasının bir anlamı olurdu. Şimdi yalnız bekleyip bana öneri gelmesini umabiliyorum.
+
+### ChatGPT — Tüccar Meryem
+
+A) GELİŞTİRME ÖNERİLERİ
+
+1. Ekmek alış ve satış işlemlerini tek bir tutarlı sistemde birleştir — H1/H4 — etki: yüksek — maliyet: orta
+2. Karşılanmayan talebi şehir genelinde ölç, fırınların üretim kararlarına yansıt — H7 — etki: yüksek — maliyet: orta
+3. Her komuta sonuç, başarısızlık nedeni ve gerçekleşen miktar döndür — H4/H5 — etki: yüksek — maliyet: düşük
+4. Meslek ekranına stok, girdi, üretim süresi, maliyet ve otomatik işlemleri ekle — H2/H5 — etki: yüksek — maliyet: orta
+5. Fırın ve değirmenin üretim, fiyatlandırma ve satış kararlarını oyuncuya ver — H2/İSTEDİM — etki: yüksek — maliyet: yüksek
+6. Görülen fiyatları, görüldüğü zamanı ve mal kataloğunu göster — B2/B5/B6 — etki: yüksek — maliyet: düşük
+7. Plan önizlemesi ve komut sürelerini göster — B1 — etki: yüksek — maliyet: orta
+8. Sipariş, veresiye, vadeli teslimat ve karşı teklif komutlarını ortak bir söz sistemiyle kur — H6/İSTEDİM — etki: yüksek — maliyet: yüksek
+9. Kişi arama, haber bırakma ve buluşma kararlaştırma ekle — H6/İSTEDİM — etki: yüksek — maliyet: orta
+10. İkinci yetişkine görev, çocuklara bakım düzeni tanımla — B4/İSTEDİM — etki: orta — maliyet: orta
+
+B) ÇÖZÜM ÖNERİLERİ
+
+**H1 — Tezgâh açmak fiyatı değiştirmemeli.** Her malın satıcıya ait tek bir aktif satış kaydı olsun. `tezgah aç ekmek` mevcut kaydı güncellesin, fiyatı korusun. Fiyat yalnızca `fiyat ekmek 12` gibi açık bir kararla değişsin. Tanımsız fiyat varsa satış başlatılmasın.
+
+Oyuncunun göreceği sonuç: "Tezgâh açıldı. 35 somun, tanesi 10 pul. Önceki fiyat korundu."
+
+Yusuf bilinçli olarak 100 pul isterse buna izin verilmeli. Satamamak meşru bir ticari risktir.
+
+**H4 — Ekmek ve katık alışverişini ayır.**
+- `ekmek al` → Hanenin günlük ekmek açığını tamamlar.
+- `al ekmek 6` → Altı somun almaya çalışır.
+- `katık al 7` → Yedi günlük katık almaya çalışır.
+
+İki ekmek komutu aynı satın alma mekanizmasını kullanmalı. Bir satıcıdan yeterli ekmek bulunamazsa erişilebilir diğer satıcılar değerlendirilmeli.
+
+"3 ekmek istedin, 2 alabildin. 20 pul ödedin. Kalan 1 ekmek için açık tezgâhta stok yok."
+
+Ayrıca fiyat sınırı koyabilmeliyim: `al ekmek 6 ençok 12`.
+
+**H7 — Talep ile satın alma gücünü ayır.** Her başarısız alışverişin sebebi kaydedilmeli.
+
+| Sebep | Ekonomik karşılığı |
+|---|---|
+| Stok tükenmiş | Üretimi artırmak için sinyal |
+| Fiyat yüksek | Fiyat rekabeti fırsatı |
+| Müşterinin parası yok | Yoksulluk veya kredi ihtiyacı |
+| Fırın kapalı | Erişim veya çalışma saati sorunu |
+
+Aynı müşterinin dört fırını dolaşması dört ayrı ihtiyaç sayılmamalı. Gün sonunda hanenin karşılanmamış gerçek ihtiyacı hesaplanmalı.
+
+Fırıncı ertesi sabah şöyle bir bilgi alabilir: "Dün çarşıda 12 somunluk ihtiyaç karşılanamadı. Senin fırınından 4 müşteri fiyatı yüksek bulup ayrıldı."
+
+Botlar bu bilgiyle, mevcut sermayeleri ve girdileri ölçüsünde üretim kararlarını değiştirsin. İnsan oyuncu kararı kendisi versin.
+
+**H2/H5 — Mesleğin ekonomik hesabını görünür kıl.** Örnek fırıncı ekranı, temsili değerlerle. *(Örnek ekran sayfada kod bloğu olarak verilmişti; sayfa metninden okunamadı.)*
+
+Otomatik işlemler kapatılabilmeli veya bütçeyle sınırlandırılmalı. Değirmenci de kendi hesabına un üretmekle müşterinin tahılını ücret karşılığı öğütmek arasında seçim yapabilmeli.
+
+**B1 — Planı göndermeden önce doğrula.** Plan önizlemesi, yürüyüşleri ve iş sürelerini hesaba katmalı. *(Örnek önizleme kod bloğu olarak verilmişti; okunamadı.)* Saatler gerçek oyun takviminden gelmeli. Oyuncu planı düzeltebilmeli. Özellikle bir yürüyüş başarısız olursa konuma bağlı sonraki komutların durumu yeniden değerlendirilmeli.
+
+**B2/B5/B6 — Dünyanın kurallarıyla karakterin bilgisini ayır.** Mal kataloğu herkese açık olsun. Fiyat, stok ve satıcı bilgisi ise keşifle edinilsin. Böylece Hasan iki gününü var olmayan malları arayarak kaybetmez. Fiyat eskiyebilir, satıcı başka yere gidebilir. Ticari bilgi toplamak hâlâ değerlidir.
+
+**H6 — Sözleşme ile fiziksel teslimatı ayır.** Öneri yapmak ve kabul etmek haber yoluyla mümkün olsun. Malın, paranın veya aletin el değiştirmesi ise fiziksel buluşma ya da ücretli taşıma gerektirsin. *(Örnek komutlar kod bloğu olarak verilmişti; okunamadı.)* Her sözün tarafları, teslim tarihi, kalan borcu, peşinatı ve ihlal sonucu görünmeli. Kabul edilen siparişlerde aynı stok iki kişiye birden vaat edilmemeli.
+
+**H3 — Tek hatalı kaydın etki alanını sınırla.** Mevcut düzeltme ve test gerekli ama yeterli değil. Hatalı kayıt gösterim sırasında ayrıştırılmalı, diğer kayıtlar gösterilmeye devam edilmeli. Eksik alanlar ve sıra dışı komut dizileri otomatik test edilmeli. Aynı tohumla yeniden oynatma, bu testlerin önemli bir parçası olmalı.
+
+C) İTİRAZ
+
+1. "Bir karar yalnız o haneyi bozabilir" ilkesine itiraz ediyorum. Ortak dünya kuruyorsanız kararların başkalarını etkilemesi gerekir. Mihran deri üretmezse Vartan'ın zorlanması, Meryem yünü toplarsa Hatice'nin alternatif araması oyunun değerli tarafıdır. Korunması gereken şey şehrin ekonomik sonuçlardan muafiyeti değil, alternatiflere ve tepki verebilecek mekanizmalara sahip olmasıdır.
+2. Doymayan şehrin ertesi gün otomatik olarak daha fazla üretmesine itiraz ediyorum. Açlığın sebebi parasızlıksa fazla üretim sorunu çözmez. Fırıncı zarar eder, ertesi gün daha ağır bir kriz doğabilir. Üretim artışı ancak karşılanmamış talep, beklenen kârlılık ve mevcut girdiler birlikte değerlendirilerek gerçekleşmeli.
+3. Sığmayan komutun doğrudan atılması eksik bir çözüm. Son komutum borç ödemekse, planın başındaki gereksiz bir dinleme yüzünden sözümü bozabilirim. Önizleme ve düzeltme hakkı öncelikli olmalı.
+4. "Un yalnız değirmenciden" kararına koşullu itirazım var. Şehirde tek erişilebilir değirmenci Yakub olacaksa ekmek krizini bir üretim basamağı geriye taşımış olursunuz. Alternatif değirmen, köyden tedarik veya daha pahalı kervan unu bulunmalı. Bunların sürekli ucuz ya da sınırsız olması gerekmiyor.
+5. Pazarlığı fazla ertelemeyin. Dört oyuncu bağımsız olarak fiyat konuşmak istemiş. İlk sürümde serbest diyalog gerekmiyor. Fiyatı değiştirilmiş tek bir karşı teklif bile ticareti anlamlı ölçüde geliştirir.
+
+D) SIRALAMA
+
+1 → 2 → 4 → 3 → 5. Önce temel alışveriş güvenilir hâle gelmeli, ardından oyuncu dünyayı ve kararlarının sonuçlarını okuyabilmeli, mesleğini yönetebilmeli, diğer oyuncularla anlaşmalar kurabilmeli ve son olarak hane içi yönetim genişletilmeli. H7'yi ayrıca ilk pakete dahil ederdim.
+
+E) İKİNCİ YETİŞKİN
+
+Tek elden yönetilen hanede ikinci yetişkin ayrı bir günlük görev almalı, kendi zamanını ve emeğini kullanmalı, fakat oyuncuya ikinci bir 12 turluk plan yazma zorunluluğu getirilmemeli.
+
+F) MERYEM'İN GÖZÜNDEN EN BÜYÜK EKSİK
+
+Kendi ticari anlaşmalarımı kurabilmek.
+
+Hatice'nin ipini aldım, ona sipariş verdim. İki günün en anlamlı ticari olayı buydu. Fakat bunu ben tasarlamadım; oyun benim adıma yaptı.
+
+Ben İlyas'tan yün almak, Hatice'ye peşin sermaye vermek, eğirdiği ipin satışını üstlenmek ve kazancı paylaşmak isterdim. Hatice sözünü tutmazsa zararıma katlanır, tutarsa gelecek hafta daha büyük bir iş teklif ederdim.
+
+Bir tüccar olarak asıl oynamak istediğim şey, kime ne kadar güveneceğime kendi paramla karar vermek.
+
+### Kimi — Dul Hatice
+
+A) GELİŞTİRME ÖNERİLERİ
+
+1. Sessiz başarısızlık yasağı — her reddedilen/boş dönen komut nedenini ekrana yazar — H1, H4, H5 — etki: yüksek — maliyet: düşük
+2. Üretim meslekleri oyuncuya geçer: fırın/değirmen `pişir N`, fiyat, stok ekranıyla — H1, H2 — etki: yüksek — maliyet: yüksek
+3. Plan zamanlayıcı: her komutun tur/saat maliyeti yazılır, güne sığmayan komut tek tek bildirilir, kalan plan reddedilmez — B1 — etki: yüksek — maliyet: düşük
+4. Fiyat görünürlüğü: görülen tezgâhın fiyatı Bildiklerin'e düşer; `kulak ver` fiyat dedikodusu getirir — B2 — etki: yüksek — maliyet: düşük
+5. Sosyal komutlar: `öner <kişi> ...`, `ara <kişi>`, `reddet <no>` ve öneriye karşı teklif — H6 + en çok yazılan İSTEDİM — etki: yüksek — maliyet: orta
+6. Düzenli anlaşma (söz) komutu: tekrarlayan alım-satım, şartı, başlangıç/bitiş günü ve ihlal cezasıyla — İSTEDİM — etki: yüksek — maliyet: orta
+7. Şehir talep defteri: karşılanamayan talep toplanır, sabah her üreticiye "dün X talep açık kaldı, ödenen ort. fiyat Y" raporu düşer — H7 — etki: yüksek — maliyet: düşük
+8. Mal kataloğu; "böyle bir mal şehirde yok" ile "var ama şu an satan yok" ayrımı — B5/B6 — etki: orta — maliyet: düşük
+9. Hanı buluşma noktası yap: öneri kabulü ve sözleşme her zaman handa mümkün olsun — H6 — etki: orta — maliyet: düşük
+10. Girdi yedekliliği: un/deri/yün için bot taban üretimi + kervan ithalatı; oyuncu üretici bunlara göre avantajlı fiyatla oynar — H1'in kaydırdığı yeni tek hata noktası — etki: yüksek — maliyet: orta
+
+B) ÇÖZÜM ÖNERİLERİ
+
+**H1 — İki ayrı satış kanalı, bir asla sessiz yedek fiyat yok.** Fırının günlük üretimi "şehir teklifi"ne, `tezgah aç` ise oyuncunun kendi tezgâhına yazılır; ikisi aynı kaydı asla paylaşmaz. Fiyat, maliyet + kâr ile hesaplanır ve 3 günlük medyanın 3 katından saparsa sınırda tutulup oyuncuya uyarı verilir. Yusuf ekranında: "Fırın: bugün 35 somun · tanesi 12 pul (maliyet 9) · un: 2 ölçek · odun: yeterli" ve tezgâh listesi ayrı satırda.
+
+**H4 — Tek satın alma çözümleyici.** `ekmek al [N]` artık `al ekmek N` ile aynı yolu izler: bilinen fırın bulunur, yürüme turu işlenir, stok+para kontrol edilir. Başarısızlık her zaman nedenle döner: "ekmek alınamadı: fırında ekmek kalmamış (un yok)" veya "para yetmiyor (gerek 36, var 20)". Katık asla sessizce "ekmek yerine" satın alınmaz.
+
+**H6 — `ara` komutu + han pazarlığı.** `ara İlyas` seni onu son gördüğün yere götürür; orada değilse `kulak ver` bir ipucu verir ("onu sabah değirmen önünde görmüşler"). Öneri kabulü iki taraf da handaysa her zaman mümkündür; `sözleş <kişi> <saat> <yer>` randevusu eklenir.
+
+**B1 — Zaman şeffaflığı.** Komut listesine her komutun tur maliyeti yazılır (`git çarşı` 1 tur, `üret` 7 tur, vs.); plan işlenirken sığmayan komut atılır ama bütün plan reddedilmez: "12 tura sığmadı: 'al yün 2' atlandı." Ayrıca "tur" ile "saat" iki ayrı birim gibi davranıyor; tek birime indirgenmeli (1 tur = 1 saat), yoksa oyuncu sürekli çarpıyor.
+
+**B2 — Fiyatlar Bildiklerin'e düşer.** Bir tezgâhı gördüğünde fiyat kaydedilir: "Yusuf: ekmek 12 pul." Görmediğin tezgâhın fiyatı yalnızca `kulak ver` ile ve garantili biçimde gelir ("Meryem, Yusuf'un ekmeğini 100 puldan aldığından yakınıyor"). `fiyat sor <mal>` komutu satıcıya yönelik kısa yol olur.
+
+**H7 — Talep defteri.** Her başarısız alım denemesi (miktar + oyuncunun ödeyebileceği azami fiyat) şehir düzeyinde toplanır. Sabah her fırıncı/değirmenci rapor alır: "Dün 41 somun ekmek talebi karşılanamadı; ortalama ödenen 11 pul." Bot fırınlar büyür ama haftalık sınırlı; oyuncu fırıncı hem talebi hem bot büyümesini görür — sonuçlar ekranda, kimsenin bilmediği bir simülasyon olarak değil.
+
+(Küçük not: listede B3 yok; düşürüldüyse metinde belirtilmeli, yoksa numaralandırma hatası.)
+
+C) İTİRAZ
+
+Tasarımcının 4. maddesindeki "un yalnız değirmenciden" hükmü, kendi ilkesini ihlal ediyor. "Şehrin ekmeği tek oyuncuya bağlı kalamaz" ilkesi fırından una taşınıyor: Yakub pasifleşir ya da fiyatı şişirirse şehir yine aç kalır, bu kez suçlu fırıncı değil değirmenci olur. Bot değirmen tabanı + kervan un ithalatı şart; Yakub bunlara göre avantajlı fiyatla oynar, tekel değil. Ayrıca "pazarlık sonra" ertelemesine katılmıyorum: pazarlık dört oyuncunun ortak İSTEDİM'i ve çarşının kalbi; karşı teklif zaten öneri mekaniğinin içinde doğar, 3. maddeyle birlikte gelmeli.
+
+D) SIRALAMA (tasarımcının 1–5)
+
+1 → 2 → 3 → 4 → 5. 1 ve 2 ucuz, temel ve sekiz oyuncunun hepsini kör eden hataları kapatıyor; 3 sekizin sekizine dokunan en ucuz büyük kazanım (İSTEDİM trafiğinin çoğunu açar); 4 iki ölü mesleği diriltiyor ama maliyeti en yüksek, o yüzden 3'ten sonra; 5 bir karar sorusu, kod önceliği taşımıyor.
+
+E) İKİNCİ YETİŞKİN
+
+Tek elden yönetilsin: 12 tur zaten kıt, ikinci plan bölünmeyi ve eşgüdüm yükünü getirir; asıl düzeltilmesi gereken B4 — ikinci yetişkin aynı plan içinde görevlendirilebilsin (örn. eş odun toplar, eş tezgâhı tutar).
+
+F) HATİCE'NİN GÖZÜNDEN EN EKSİK ŞEY
+
+Belirli birini bulup onunla yüz yüze konuşarak düzenli bir anlaşma kuramamak: ipim satılıyor, yünüm geliyor ama hepsi ekranda adsız sayılara dönüyor — oyun bana eşya veriyor, ilişki vermiyor; bir dul için asıl hayat, kiminle hangi sözü yaşadığındadır.
+
+### Gemini — Değirmenci Yakub
+
+A) GELİŞTİRME ÖNERİLERİ
+
+1. Tezgâh fiyatını günlük fırın arzıyla ezmeyen ayrık fiyat katmanı ve sunucu/ekran null-safe şeması — H1, H2, H3 — etki: yüksek — maliyet: düşük
+2. Tüm komutlarda zorunlu "olmadı: neden" gerekçe kodu ve `ekmek al` / `al ekmek N` birleşmesi — H4, B5/B6 — etki: yüksek — maliyet: düşük
+3. Fırın ve değirmene gerçek stok/alet/üretim ekranı ve `pişir N`, `öğüt N`, hane içi ekmek ayırma — H2, H5, İSTEDİM — etki: yüksek — maliyet: orta
+4. Otomatik işlemlerin (değirmen, ham deri, odun, fırın girdisi) "Dün" dökümünde aktör ve neden adıyla yazılması — H5, B1 — etki: yüksek — maliyet: düşük
+5. Çoklu fırın talep sinyali: boş tezgâh ve yüksek fiyat eşiği aşımının tüm açık fırınlara/Bedros'a yayılması — H7 — etki: yüksek — maliyet: düşük
+6. Plan doğrulayıcıda "tümünü reddet" yerine sırayla kırpma ve tur/saat önizlemesi — B1 — etki: orta — maliyet: düşük
+7. "Bildiklerin"e görülen son fiyat, gözlem saati ve katalog/mal listesi eklenmesi — B2, B5/B6 — etki: orta — maliyet: düşük
+8. Sosyal komut seti: `öner`, `reddet`, `ara <kişi>` (son bilinen konum + kısa TTL) ve öneri durum/süre sınırı — H6, İSTEDİM — etki: orta — maliyet: orta
+9. Hanedeki 2. yetişkinin görünürlüğü ve "hane içi görev" satırı (tek plan altında) — B4, İSTEDİM — etki: orta — maliyet: düşük
+10. Kademeli iflas/borç/kredi döngüsü ve tezgâh/fırın kiralama-devir mekaniği — K-0029 — etki: düşük — maliyet: yüksek
+
+B) ÇÖZÜM ÖNERİLERİ
+
+**H1 (Fırıncı tezgâhının şehri aç bırakması):** `tezgah aç` komutu, oyuncunun tezgâhını ayrı bir `oyuncu_tezgah` slotuna açar; fırının baz arzı ve taban/tavan fiyat bandı ([min, max]) korunur. Aşırı yüksek fiyat girilirse teklif "alıcı bulmadı" olarak kayda geçer, şehrin temel ekmek havuzu silinmez. Oyuncu ekranında "Tezgâh: 35 somun @ 100 pul (piyasa üstü — satılmadı)" görünür.
+
+**H4 (Ekmek alım tutarsızlığı):** `ekmek al` ve `al ekmek N` aynı ayrıştırıcıya bağlanır; stok/bütçe yetersizse katığa sessiz kaymak yerine "olmadı: ekmek stoğu yok (katık alınmadı)" döner. Katık alımı yalnızca açıkça istendiğinde veya `ekmek al 7` gibi tanımlı modda çalışır.
+
+**H7 (Fırın arz tepkisizliği):** Her başarısız ekmek araması (boş tezgâh veya referans fiyatın üzerinde etiket) şehir geneli `talep_acigi` sayacını artırır. Gece sonunda açık/bot fırınlar (Bedros dahil) bu açığa oranla ertesi günkü pişir kapasitesini günceller. "Dün" ekranında "şehirde 6 kişi ekmeksiz kaldı; fırınlar yarınki üretimi artırdı" satırı yer alır.
+
+**B1 (Plan reddi ve saat körlüğü):** Sunucu planı toptan düşürmek yerine 12 turu aşan kuyruğu keser ve `atlanan_komutlar` listesini döner. Komut yazımında her eylemin tahmini tur maliyeti (ör. git: 1 tur, iş ara: 2 tur) ve tahmini saat aralığı gösterilir.
+
+C) İTİRAZ
+
+1. Madde 4'teki "un yalnız değirmenciden" kuralı erken aşamada tek noktadan boğulma (SPOF) üretir: Tek aktif oyuncu değirmenci (Yakub) çevrimdışı kaldığında, planı kırpıldığında ya da stok/çökme yaşadığında tüm fırınların (ve dolaylı olarak şehrin) un zinciri kilitlenir. Çözüm: değirmenciye öncelik ve marj avantajı ver ama şehirde en azından düşük kapasiteli bir bot/yedek öğütme kanalı veya acil buğday-kırma cezası bırak.
+2. Madde 3'teki `ara <kişi>` (bildiğin son yerine gider) kuralı bilgi sızıntısı ve hayalet takip yaratır: Oyuncuların birbirini bilmediği bir oyunda "son görülen yer"e kör yürümek, kişi o saatte handa/bağda değilse boşa tur yakar ve H6 (aynı yerde olma şartı) sorununu yalnızca geciktirir. Bunun yerine çarşıda/handa "haber sor" veya öneriye "randevu/yer notu" eklemek daha tutarlı.
+
+D) SIRALAMA
+
+Öncelik sırası: 1 → 4 → 2 → 3 → 5. Gerekçe: Önce motorun çökmesini, sessiz başarısızlıkları ve tek oyuncunun şehri aç bırakmasını kapatmadan (1 ve 4) görünürlük (2), meslek derinliği (3) ve sosyal komutlar (5) yalnızca daha gürültülü hata üretir.
+
+E) İKİNCİ YETİŞKİN
+
+Tek elden yönetilsin ama ekran/plan içinde ikinci yetişkinin adı ve tek satırlık "hane içi görevi" (ör. su taşıma, un eleme, çocuk gözetimi) açıkça görünsün.
+
+F) EKSİK OLAN TEK ŞEY
+
+Değirmenci Yakub'un gözünden en çok eksik olan şey: değirmenin kendi fiziksel varlığı ve "öğütme karşılığı pay" (ör. çuvaldan %10 un/kepek) kurabilme imkânı — aksi halde değirmenci tüccar/hamal kopyası gibi kalıyor.
+
+### Google AI Studio — Fırıncı Yusuf
+
+AI Studio "geçici sohbet" (Temporary chat) kipinde çalıştığı için 1. turun tam metni sayfada artık yok. Aşağıdaki metin, o sırada cevaptan çıkardığım notların düzgün cümlelere çevrilmiş hâlidir; AI Studio'nun kendi kelimeleri değildir, içerik ve sıralama aynıdır. Tırnak içindeki örnek ekran satırları cevabın kendisinden alınmıştır.
+
+A) GELİŞTİRME ÖNERİLERİ
+
+1. Fırın ve değirmen tam olarak oyuncunun kontrolüne geçsin (`pişir N`, `fiyat`, stok, haneye ayırma); 100 pulluk yedek fiyat kalksın, yerine maliyet tabanlı fiyat gelsin — H1, H2 — etki: yüksek — maliyet: orta
+2. Müşteri bütün açık tezgâhları fiyata göre tarasın; boş ya da pahalı bulunan her fırına ve bot fırınlara arz sinyali gitsin — H7, H1 — etki: yüksek — maliyet: orta
+3. İki ekmek komutu tek yapıya insin ve her başarısızlıkta "olmadı: neden" zorunlu olsun — H4, B5/B6 — etki: yüksek — maliyet: düşük
+4. Ekrana işyeri stoğu, görülen fiyatlar, mal kataloğu ve komutların tur maliyeti gelsin — B1, B2, B5/B6, H2 — etki: yüksek — maliyet: düşük
+5. Öneri kabulü yer şartından ayrılsın: han ya da çarşıdaki kayıt kutusuyla eşzamansız işlesin — H6 — etki: yüksek — maliyet: orta
+6. `öner`, `reddet`, karşı teklif ve düzenli teslimat sözü eklensin — İSTEDİM — etki: yüksek — maliyet: orta
+7. Un arzı tek oyuncuya bağlanmasın: bir iki bot değirmenci ya da taban fiyatlı bir buğday/un piyasası olsun — etki: yüksek — maliyet: düşük
+8. Otomatik işlemler adıyla yazılsın; tezgâhın ne zamana kadar açık kaldığı kuralı netleşsin — H5, B1 — etki: orta — maliyet: düşük
+9. Güne sığan turlar çalıştırılsın, taşanlar saat çizelgesiyle bildirilsin — B1 — etki: orta — maliyet: düşük
+10. İkinci yetişkine günde tek bir yardımcı görev verilebilsin (`eş tezgâha bak / alışveriş / odun / ev`) — B4 — etki: orta — maliyet: düşük
+
+B) ÇÖZÜM ÖNERİLERİ
+
+**H1/H2:** Fırının otomatik işleyişi kapanır; fırıncı `pişir N` ve `eve ayır N` komutlarıyla çalışır. `tezgah aç <mal> [fiyat]` fiyatı bilinmeyen malı satışa koymaz ya da son fiyatı kullanır. Ekranda "Fırın: un 2, odun 1, ekmek 35 (12 pul)" ve "tezgâh açıldı… (sen ayrılana kadar açık)" gibi satırlar görünür.
+
+**H4:** `ekmek al` makrosu kaldırılır, katık için `al katık N` kullanılır. Başarısızlıkta oyuncu "ekmek alamadın (açık tezgâh yoktu / en ucuz 100 pul, bütçeni aştı); katık alındı" gibi bir açıklama görür.
+
+**H6:** Öneri karşı tarafın gelen kutusuna düşer; kabul ve ret yer şartı olmadan yapılır, teslim ertesi gündür. Sabah ekranında "Gelen Öneriler: [#4] İlyas — 1 yün, 20 peşin, ertesi gün teslim" gibi bir satır çıkar.
+
+**H7:** Boş bulunan fırına "mal kalmadı", bütçenin üstünde bulunan fırına "pahalı" kaydı düşer; hiç açık tezgâh yoksa bot fırınlara "ekmek açığı" sinyali gider. Fırıncı sabah "14 müşteri bulamadı, 8 pahalı buldu" gibi bir rapor görür.
+
+**B1/B2/B5/B6:** Komutların tur maliyetleri tek satırda gösterilir; "Bildiklerin"e birim fiyat yazılır; geçerli malların listesi verilir, katalog dışı bir mal istenirse "böyle bir mal yok" denir.
+
+C) İTİRAZ
+
+1. "Un yalnız değirmenciden" kuralı tasarımcının kendi ilkesiyle çelişir; bir iki bot değirmen ya da taban fiyatlı un şarttır.
+2. `ara` komutu ile yer şartı birlikte, eşzamanlı oynanan bir oyunda zaman yakar; bunun yerine soruşturup mesaj bırakma ya da han/çarşı buluşma noktası olmalıdır.
+3. `ekmek al` yamanmamalı, kaldırılmalı; tek `al <mal> N` düzenine geçilmeli.
+
+D) SIRALAMA
+
+1 → 2 → 4 → 3 → 5.
+
+E) İKİNCİ YETİŞKİN
+
+Tek elden yönetilsin; ikinci yetişkin günde tek bir yardımcı görev alsın.
+
+F) YUSUF'UN GÖZÜNDEN EN ÇOK EKSİK
+
+Fırına gerçekten sahip olamamak: "35 somunum varken soframa 4 ekmek koyamadım; usta değil seyirci kaldım."
+
+### Grok — Köylü İlyas
+
+A) GELİŞTİRME ÖNERİLERİ
+
+1. Hiçbir komut sessizce başarısız olmasın; her reddin açık nedeni yazılsın — H1/H4/B5 — etki: yüksek — maliyet: düşük
+2. Fırın ve değirmen stok/girdi/fiyat/üretim satırları oyuncuya görünsün ve komutlarla yönetilsin — H2 — etki: yüksek — maliyet: orta
+3. Plan yazılırken her komutun tahmini tur/saat maliyeti gösterilsin; sığmayanlar atılıp bildirilsin — B1 — etki: yüksek — maliyet: düşük
+4. Görülen her tezgâh/fiyat "Bildiklerin"e otomatik yazılsın — B2 — etki: yüksek — maliyet: düşük
+5. `öner <kişi> <tür> …` ve `ara <kişi>` komutları eklensin — İSTEDİM (sosyal) — etki: yüksek — maliyet: orta
+6. Ekmek alımında `ekmek al` ile `al ekmek N` tek yola indirilsin, stok/fiyat kontrolü net olsun — H4 — etki: yüksek — maliyet: düşük
+7. Otomatik işlemler (ham deri, un satışı, odun toplama vb.) "Dün"de isimle listelensin — H5 — etki: orta — maliyet: düşük
+8. Doymayan şehir ertesi gün tüm fırınlara "boş/pahalı" sinyali göndersin — H7 — etki: yüksek — maliyet: orta
+9. Mal kataloğu + "bulunamadı / stok yok / fiyat bilmiyorsun" ayrımı — B5/B6 — etki: orta — maliyet: düşük
+10. Veresiye/söz şartları (peşin, teslimde, faiz) ekranda görünsün — İSTEDİM — etki: orta — maliyet: orta
+
+B) ÇÖZÜM ÖNERİLERİ
+
+- **H1:** `tezgah aç ekmek` fırının günlük üretim teklifini ezmesin. Fırıncı yalnızca `fiyat ekmek N` veya `pişir N` yazabilsin. Oyuncu ekranında "bugünkü teklif: X somun × Y pul" görsün; yanlış komut "olmadı: fırın stokunu bozmaz, fiyat komutu kullan" desin.
+- **H2:** Fırıncı/değirmenci ekranına kalıcı blok ekle: "İşyeri: Fırın · Un: 40 · Odun: 12 · Alet: sağlam · Bugün pişirilebilir: 35". Komutlar bu stoktan düşsün.
+- **H4:** Tek komut kalsın: `al ekmek N`. Başarısızsa "olmadı: stok yok / para yetmedi / fırın kapalı / fiyat 100 pul (çok pahalı)" diye açık metin dönsün. `ekmek al` eski kısayol olarak aynı mantığa yönlendirilsin.
+- **H6 + B1:** Her oyuncunun son bilinen konumu "Bildiklerin"de görünsün (ör. "Vartan: çarşı, 14:00"). `kabul` veya `öner` aynı yerde değilse "olmadı: Vartan handa, sen çarşıdasın" desin. Plan satırında her komutun yanında [tur 3 / ~09:00] gibi saat tahmini çıksın.
+- **H7:** Müşteri "eli boş" veya "pahalı buldum" kaydı bıraktığında sinyal tüm fırınlara gitsin. Ertesi gün bot fırınlar + oyuncu fırını arzı otomatik %20–40 artırsın; fiyat rekabeti görülsün.
+
+C) İTİRAZ
+
+Madde 4'teki "rakip fırıncı Bedros aynı komutlarla oynar" yeterli değil. Bedros'un fiyatını yalnız "gördüysen veya duyduysan" bilmek, bilgi asimetrisini korur ama H7'yi zayıf bırakır: şehir doymadığında Bedros'un da arz artırması gerekir. Aksi halde tek oyuncu fırını hâlâ şehrin ekmek arzını tek başına bozabilir. Bedros'un stok ve fiyat tepkisi de otomatik ve görünür olmalı.
+
+D) SIRALAMA
+
+1 → 2 → 4 → 3 → 5. Önce sessiz başarısızlıkları ve görünürlüğü düzelt (oyuncu ne olduğunu anlasın), sonra meslek kontrolünü ver, en son sosyal katmanı ekle; aksi halde yeni komutlar da aynı karanlıkta kaybolur.
+
+E) İKİNCİ YETİŞKİN
+
+Tek elden yönetilsin; ikinci yetişkin "işgücü havuzu" olarak görünsün (işçi olarak kullan / evde bırak), ayrı plan karmaşası yaratmasın.
+
+F) İLYAS'IN GÖZÜNDEN EN ÇOK EKSİK
+
+Fiyatların ve stokların görünmemesi; neyin satıldığını, neyin kaç pul olduğunu bilmeden pazarlık ve plan yapmak imkânsız.
+
+### gpt-oss — Saraç Vartan
+
+(gpt-oss revizyon turuna rol olarak çağrılmadı; yalnız bu turda cevabı var.)
+
+A) GELİŞTİRME ÖNERİLERİ
+
+1. Tekrar eden "sessiz boş dönüş" hatasını (H1, H4) komut yanıtına "neden alınmadı" mesajı ekleyerek gider — etki: yüksek — maliyet: düşük
+2. Fırın ve değirmen ekranındaki eksik iş/yetenek/stoğu (H2) oyuncuya otomatik bir "iş yok/stoğu 0" göstergesi ekleyerek çöz — etki: yüksek — maliyet: orta
+3. "Öneri kabulü aynı yerde olmalı" kuralını (H6) `konum göster` komutuyla destekleyerek, kabul öncesi oyuncuya konum bilgisi verir — etki: yüksek — maliyet: orta
+4. Tur-saat göstergesi (B1) ve komut-saat haritası ekleyerek planın hangi turda olduğu netleştirilir — etki: yüksek — maliyet: düşük
+5. Malların fiyat ve envanter listesini (B2, B5/B6) her çarşı/han ekranına yansıtmak, "bulamadın" ile "yok" ayrımını gösterir — etki: yüksek — maliyet: orta
+6. Hanenin ikinci yetişkinine ayrı iş atama yeteneği (B4) eklenir; "ikinci yetişkin" seçeneği komut listesine eklenir — etki: orta — maliyet: düşük
+7. Otomatik işlemler (H5) ayrı bir "otomatik günlük rapor" olarak gösterilir; oyuncular bunları kapatabilir/azaltabilir — etki: orta — maliyet: düşük
+8. Fırın ve değirmen fiyat kontrol mekaniği (H7) eklenir; "pahalı fırın" uyarısı ve alternatif fırın önerisi görünür — etki: orta — maliyet: düşük
+9. `öner <kişi> <sipariş/onarım/satış> …` ve `ara <kişi>` sosyal komutları (3) eklenir; oyuncular doğrudan istek ve konum sorgulayabilir — etki: yüksek — maliyet: orta
+10. "İkinci yetişkin ayrı plan mı?" sorusuna yanıt olarak "hanenin yönetim modu" seçeneği (tek/çok oyunculu) eklenir — etki: düşük — maliyet: düşük
+
+B) ÇÖZÜM ÖNERİLERİ
+
+- **H1 / H4:** `ekmek al` komutunun iki varyantını (sessiz ve miktarlı) ayırıp, başarılı/başarısız sonuçta "Alındı / Yetersiz pul / Katık alındı" mesajı gösterilir. Böylece oyuncu neden ekmek alamadığını anlar.
+- **H2:** Fırın ve değirmen ekranına "İş: none", "Girdi: 0", "Stok: 0" satırları eklenir; ayrıca "Bu tesis otomatik çalışıyor, manuel müdahale gerekmez" uyarısı görünür.
+- **H6:** `konum göster` komutunu ekleyerek, bir oyuncunun bulunduğu haneyi diğerine bildirir; `kabul <no>` önce otomatik konum kontrolü yapar, eşleşmezse "Karşı taraf aynı yerde değil" uyarısı verir.
+- **B1:** Her turda "Saat X: Y" göstergesi ve "Plan-satırı Z-tur" etiketi eklenir; sığmayan komut "plan çok uzun, son komut atlandı" mesajı ile bildirilir, böylece oyuncular planlarını yeniden düzenleyebilir.
+
+C) İTİRAZ
+
+Tasarımcının önerdiği "paketin 1–5 maddesini uygulamak" önerisi eksik; özellikle H7 çözümü eksik, çünkü fırın fiyatlarının yalnızca tek fırın üzerinden kontrol edilmesi şehir genelinde fiyat dengelemesi sağlamaz. Sadece fiyat görüntüsü eklemek, fiyat rekabeti ve arz-talep mekanizmasını iyileştirmez; bu, hâlâ tek fiyatlı bir ekmek krizine yol açar.
+
+D) SIRALAMA
+
+1. H1/H4 düzeltmesi – Çünkü temel bir "neden alınmadı" eksikliği tüm ekonomik akışı bozar.
+2. Tur-saat ve plan görünürlüğü (B1) – Oyuncuların planlarını kontrol etmesi ve zamanlamayı anlaması kritiktir.
+3. Konum göster ve kabul (H6) – İş/onarım tekliflerinin gerçekleşmesi için temel koordinasyon sağlar.
+4. Fırın/değirmen eksik ekran (H2) – Oyuncuların bu tesislerde pasif kalmasını önler, aktif katılımı artırır.
+5. Fiyat ve envanter listesi (B2/B5/B6) – Piyasa şeffaflığı ve pazarlık isteklerini destekler.
+
+E) İKİNCİ YETİŞKİN
+
+İkinci yetişkin ayrı bir plan almalı; bu, hane içi iş dağılımını dengeler ve yetişkinlerin aynı anda iki işi yürütmesini mümkün kılar.
+
+F) EN ÇOK EKSİK ŞEY
+
+Şeffaf ve anlık fiyat-stok-konum bilgisi – oyuncuların nerede ne satıldığını, fiyatları ve kendi konumlarını bilebilmesi olmadan "dolu dolu" bir yaşam ve ticaret mümkün değil.
+
+### Mistral — Hamal Hasan
+
+A) GELİŞTİRME ÖNERİLERİ
+
+1. H1/H4 Düzeltme: Komutların sessizce başarısız olmaması — "olmadı: [sebep]" mesajı ekle (H1, H4, B5) — etki: yüksek / maliyet: düşük
+2. Fiyat ve mal listesi arayüzü — Her tezgâhta fiyatlı mal listesi, "Bildiklerin"de fiyatlar (B2, B5) — etki: yüksek / maliyet: orta
+3. Planlama iyileştirmesi — Hangi komutun hangi saatte çalışacağı, sığmayan komutların bildirilmesi (B1) — etki: yüksek / maliyet: düşük
+4. Fırın/değirmen oyuncu kontrolüne geçiş — `pişir N`, `fiyat <mal> N` komutları, rakip fırıncı "Bedros" (H2, B2) — etki: yüksek / maliyet: yüksek
+5. Sosyal komutlar genişletmesi — `ara <kişi>`, `öner <kişi> <sipariş>`, `reddet <no>` (İSTEDİM: pazarlık, yer bulma) — etki: yüksek / maliyet: orta
+6. Otomatik işlemlerin görünürlüğü — "Dün"de adlarıyla kayıt (H5) — etki: orta / maliyet: düşük
+7. Veresiye koşullarının netleştirilmesi — Hangi mallarda veresiye mümkün, komisyon oranları (İSTEDİM: düzenli anlaşmalar) — etki: orta / maliyet: düşük
+8. İkinci yetişkinin ayrı planlama opsiyonu — Haneye ikinci yetişkin eklenmesi (B4, İSTEDİM: ikinci yetişkine iş verme) — etki: orta / maliyet: orta
+9. Pazar dinamikleri iyileştirmesi — Doymayan şehirde fırınların ertesi gün arzı artırması (H7) — etki: yüksek / maliyet: düşük
+10. Ekranda fırın/değirmen stoğu ve girdileri — Stoktaki un, ekmek, ham deri vb. görünürlük (H2) — etki: yüksek / maliyet: orta
+
+B) ÇÖZÜM ÖNERİLERİ
+
+**H1 (Fırıncı `tezgah aç` fiyatı ezmesi).** Çözüm: Fırıncı `tezgah aç ekmek` komutunu verdiğinde, sistem önce fırının mevcut stokunu ve girdilerini kontrol eder. Eğer stok yeterliyse, fiyatı elle ayarlamasına izin verir (`fiyat ekmek 100` gibi). Aksi takdirde varsayılan fiyatı kullanır. Oyuncuya "fırın stok: 35 ekmek, fiyat: 100 pul" şeklinde geri bildirim verir. Oyuncu görecek: Fırının mevcut stoku ve fiyatı, elle müdahale imkânı.
+
+**H4 (`ekmek al` komutunun sessizce yalnız katık vermesi).** Çözüm: `ekmek al` komutu her zaman `ekmek al [adet]` olarak çalışır. Eğer adet belirtilmezse varsayılan 1 olarak kabul edilir. Sistem, "ekmek bulunamadı" ya da "fırın stokta değil" gibi net hata mesajları verir. Oyuncu görecek: Hata mesajı ve alternatif fırınlar listesi.
+
+**B2 (Fiyatların görünürlüğü eksikliği).** Çözüm: Her tezgâhta satılan malların fiyatları, mal adıyla birlikte listelenir. Örneğin:
+
+```
+Çarşı · Peynir Tezgâhı
+- Peynir (100 pul/kg)
+- Zeytin (50 pul/kg)
+```
+
+Oyuncu görecek: Açık fiyat listesi, pazarlık imkânı.
+
+**H6 (Öneri kabulünde "aynı yerde olma" şartı).** Çözüm: `ara <kişi>` komutu eklenir. Oyuncu, `ara Saraç Vartan` dediğinde, sistem son bilinen konumuna götürür (örneğin "Saraç Vartan son görüldü: Saraç Çarşısı"). Öneri kabulünde de "yakınında mısın?" şeklinde basit bir mesajla onay alır. Oyuncu görecek: Kişinin son konumu, yakınlık onayı.
+
+C) İTİRAZ
+
+Tasarımcının önerisinde eksik: Fırın ve değirmenin oyuncuya geçmesi (4. madde) konusunda, rakip fırıncı "Bedros"un nasıl yönetileceği net değil. Bedros'un da aynı komutları kullanması, fiyat savaşlarına yol açabilir. Önerilen sistemde, Bedros'un fiyatları gizli tutulmalı ya da yalnızca duyum yoluyla öğrenilebilmeli. Aksi takdirde, fiyat manipülasyonu ve haksız rekabet oluşur.
+
+D) SIRALAMA
+
+1. H1/H4 Düzeltme — Fiyat manipülasyonu ve sessiz başarısızlıklar oyunun temelini sarsıyor.
+2. Fiyat ve mal listesi arayüzü — Fiyatlar olmadan pazarlık ve planlama imkânsız.
+3. Fırın/değirmen oyuncu kontrolü — Otomatik işlemler oyuncuyu oyundan koparıyor.
+4. Sosyal komutlar genişletmesi — İletişim eksikliği, oyuncuların birbirini bulmasını zorlaştırıyor.
+5. Pazar dinamikleri iyileştirmesi — Şehrin doymaması, fırınların kapanmasına yol açabilir.
+
+E) İKİNCİ YETİŞKİN
+
+Ayrı planlama — İkinci yetişkinin ayrı bir planlama aracı olması, hanenin verimliliğini artırır. Örneğin, hamal Hasan'ın hanesinde eşi de hamallık yapabilir ve farklı saatlerde çalışabilir.
+
+F) HAMAL HASAN'IN GÖZÜNDEN EN BÜYÜK EKSİK
+
+Düzenli gelir kaynağı — Hamallık dışında, hanenin geçimini sağlayacak başka bir iş ya da anlaşma (örneğin, Meryem'le düzenli ekmek anlaşması) olmalı. Aksi takdirde, kese sürekli daralıyor ve hayatta kalmak zorlaşıyor.
