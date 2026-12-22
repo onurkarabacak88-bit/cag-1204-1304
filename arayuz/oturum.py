@@ -45,7 +45,9 @@ def pul_metni(pul: int) -> str:
     return f"{g} G {p} pul" if g else f"{p} pul"
 
 
-def _mal(m: str) -> str:
+def _mal(m: Optional[str]) -> str:
+    if not m:   # mesleği olmayan hanenin "tezgah aç"ı mal adı taşımaz (canlı oyun, 2. gün: ekran çöktü)
+        return "mal"
     return MAL_ADI.get(m, m.replace("_", " "))
 
 
