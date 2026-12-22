@@ -45,6 +45,10 @@ def pul_metni(pul: int) -> str:
     return f"{g} G {p} pul" if g else f"{p} pul"
 
 
+EYLEM_ADI = {"topla": "topla", "uret": "üret", "kulak_ver": "kulak ver", "tezgah_ac": "tezgâh aç", "al": "al",
+             "onarim_birak": "onarıma bırak", "kabul": "kabul", "ode": "öde", "talep": "iste"}
+
+
 def _mal(m: Optional[str]) -> str:
     if not m:   # mesleği olmayan hanenin "tezgah aç"ı mal adı taşımaz (canlı oyun, 2. gün: ekran çöktü)
         return "mal"
@@ -189,10 +193,28 @@ class Oturum:
             ("git", "olmadi"): f"gidemedin ({k.get('neden', '')})",
             ("ekmek", "kuflendi"): f"evde {k.get('adet')} ekmek küflendi, atıldı",
             ("odun", "topladi"): "bağlardan odun topladın",
+            ("odun", "stok_dolu"): "odun toplamadın: evdeki odun stoğu dolu",
+            ("ekmek_al", "aldi"): f"{k.get('adet')} ekmek aldın" + (f", {k.get('katik')} günlük katık" if k.get("katik") else ""),
+            ("ekmek_al", "eksik"): (f"{k.get('adet')} ekmek alabildin, {k.get('eksik')} eksik kaldı ({k.get('neden', '')})"
+                                    + (f"; {k.get('katik')} günlük katık aldın" if k.get("katik") else "")),
+            ("firin", "bayat_eve"): f"satılmayan {k.get('adet')} ekmek bayatladı, eve aldın",
+            ("kulak_ver", "bir_sey_duymadi"): "kulak verdin ama kayda değer bir şey duymadın",
+            ("onarim_birak", "olmadi"): f"onarıma bırakamadın ({k.get('neden', '')})",
+            ("onarim_birak", "bulamadi"): f"onarıma bırakamadın: usta ({kim('muhatap')}) orada değildi",
+            ("gundelik", "calismadi"): "tutulduğun işe gitmediğin için gündelik alamadın",
+            ("is_ara", "calisiyor"): "zaten gündelikteydin, başka iş arayamadın",
+            ("ekmek_al", "calisiyor"): "gündelikteyken çarşıya çıkamadın, ekmek alınamadı",
+            ("ekmek_al", "gerek_yok"): "ekmek almadın: evde yetecek ekmek ve katık vardı",
+            ("tezgah_ac", "zaten_acik"): f"tezgâhın zaten açıktı: {k.get('adet')} {_mal(k.get('mal'))}, tanesi {k.get('fiyat')} pul",
+            ("tezgah_ac", "olmadi"): f"tezgâh açamadın ({k.get('neden', '')})",
             ("firin", "pisirdi"): f"fırında {k.get('adet')} somun pişti",
         }.get((e, s))
         if metin is None and (e, s) == ("kulak_ver", "duydu"):
             return ""
+        if metin is None and s == "calisiyor":
+            return f"{EYLEM_ADI.get(e, e)}: gündelikteydin, yapamadın"
+        if metin is None and s == "bos":   # K-0031: yapacak bir şey bulamayan eylem
+            return f"{EYLEM_ADI.get(e, e)}: olmadı ({k.get('neden', '')})"
         return metin if metin is not None else f"{e}: {s}"
 
     def _bildikleri(self) -> List[str]:

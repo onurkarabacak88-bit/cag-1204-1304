@@ -1,11 +1,15 @@
 # K-0030 · Tarih motoru, kâhya ve ölüm (gerçek oyunculu sunucu vizyonu)
 
-Tarih: 2026-12-22 · Durum: önerildi (tasarımcının yönü; kod yok, ileride)
+Tarih: 2026-12-22 · Durum: kabul (yön; kod yok, ileride) · 3. madde aşağıdaki uzlaşmayla değişti
 
 ## Sorun
 Oyun ileride yalnız gerçek kişilerin oynadığı sunucularda (Travian benzeri) yaşanacak: şehirler, kervanlar, savaşlar,
 sunucular arası göç. Gerçek tarih sabittir (CLAUDE.md). Üç soru açık: tarihteki olay oyuncuların içinden nasıl
 gerçekleşir; gelmeyen oyuncunun hanesine ne olur; ölüm.
+
+## Seçenekler
+1. Tarih yalnız arka planda akar; oyuncular olayların içinde yer almaz.
+2. Olay sabit, aktörleri oyuncuların ve botların içinden çıkar (tasarımcının yönü; aşağıda).
 
 ## Karar (tasarımcı, 2026-12-22)
 1. **Olay sabittir.** O tarihte isyan, kuşatma, azil olmuşsa oyunda da olur. Sonuç tarihteki gibidir (isyan bastırıldıysa
@@ -26,6 +30,13 @@ gerçekleşir; gelmeyen oyuncunun hanesine ne olur; ölüm.
    Bir hanede reis gerçek, eşi bot olabilir; şehirde gerçek ve bot haneler yan yana yaşar. Bot ile gerçek kişi aynı
    kurallarla, aynı komutlarla, aynı bilgi sınırıyla oynar (M5, G11, S7); dışarıdan kimin bot olduğu belli değildir.
    Gerçek kişi geldikçe bir botun yerine geçer (devir), gidince yerini kâhya/bot alır.
+
+## Uzlaşma (22 Aralık 2026, yedi rolün itirazı ve tasarımcının kabulüyle)
+3. madde şöyle değişti: olay ve tarihteki ana sonuç sabittir. Başlatıcı tek bir hane değil, **görünen olaylarla**
+(aç yatılan gün, satamama, kırılan söz, el konan mal, haksız hüküm; G5: gizli sayı yok) eşiği geçen haneler kümesidir.
+Onlara olaydan önce örgütlenme, destek verme ya da uzak durma seçeneği sunulur. Kimse üstlenmezse olay adı bilinmeyen bir
+topluluk ya da bot haneler eliyle olur. Katılan da kaçan da kendi seçiminin bedelini öder. Motor hatasından doğan olaylar
+(sessiz başarısızlık gibi) eşiğe sayılmaz.
 
 ## Neden
 Tarih sabit kalır, ama her sunucuda olayı farklı insanlar farklı yaşar. Çoğu oyuncu ayrıntılı tarihi bilmez; olayın

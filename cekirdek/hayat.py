@@ -411,7 +411,17 @@ class HayatMixin:
         self.yukumluluk_ac(v.id, w.id, "pul", p.gundelik - pesin, p.veresiye_gun, "gundelik")
 
     # ── eylemler ──
+    BOS_NEDEN = {"topla": "toplanacak mal ya da sipariş verilecek üretici yoktu", "uret": "evde eğirme akşam yapılır",
+                 "kulak_ver": "kayda değer bir şey duymadın", "tezgah_ac": "satacak malın yoktu"}
+
     def _hayat_eylem(self, h, n: dict) -> None:
+        """K-0031: her hayat eylemi en az bir kayıt bırakır; yapacak bir şey bulamayan eylem nedenini yazar."""
+        once = len(self.gunluk_kayit)
+        self._hayat_eylem_yap(h, n)
+        if len(self.gunluk_kayit) == once:
+            self._kayit(h, n["e"], "bos", neden=self.BOS_NEDEN.get(n["e"], "yapılacak bir şey yoktu"))
+
+    def _hayat_eylem_yap(self, h, n: dict) -> None:
         g, e, an, p = self.saat.gun, n["e"], self.saat.saat, self.p
         tur_saat = max(1, (p.sofra_saati - p.gun_basi) // max(1, len(self.tur_saatleri())))
         if e not in ("uret",):
@@ -483,9 +493,22 @@ class HayatMixin:
         satilacak = mal or (m.cikti if m else None)
         if m is not None and mal is None and m.tip == "dogal":
             satilacak = next((x for x, _ in m.yan_cikti), m.cikti)   # odunu fırın yakıt için kendisi alır
+        var = self.teklifler.get(h.id)
+        if var is not None and var.mal == satilacak and self.serbest_partiler(h.id, satilacak):   # K-0031 (H1): ezilmez
+            return self._kayit(h, "tezgah_ac", "zaten_acik", mal=satilacak, adet=var.miktar, fiyat=var.fiyat)
+        dukkan = next((dk for x, dk in self._saticilar(satilacak) if x.id == h.id), None) \
+            if satilacak in ("ekmek", "un", "katik") else None
+        if dukkan and isinstance(dukkan.get("tezgah"), int) and dukkan["tezgah"] in self.mal.partiler:
+            from .teklif import Teklif   # K-0031 (H1): dükkânın kendi malı kendi fiyatından, ezilmeden
+            fiyat = max(1, dukkan["fiyat_binde"] // BINDE)
+            self.teklifler[h.id] = Teklif(h.id, h.hesap, satilacak, fiyat, self.mal.partiler[dukkan["tezgah"]].miktar, 1,
+                                          self.saat.gun * GUN_SAAT + self.p.sofra_saati, parti=dukkan["tezgah"])
+            return self._kayit(h, "tezgah_ac", "acti", mal=satilacak, adet=self.teklifler[h.id].miktar, fiyat=fiyat)
         partiler = self.serbest_partiler(h.id, satilacak) if satilacak else []
         if not partiler:
-            return self._kayit(h, "tezgah_ac", "mal_yok", mal=satilacak)
+            return self._kayit(h, "tezgah_ac", "mal_yok", mal=satilacak or "mal")
+        if not self._fiyat_bilinir(satilacak):   # K-0031: yedek fiyat (gündelik) yok; fiyatı bilinmeyen mal tezgâha konmaz
+            return self._kayit(h, "tezgah_ac", "olmadi", mal=satilacak, neden="bu malın çarşıda bilinen bir fiyatı yok")
         durum = self.tezgah_durum.get(h.id) if m is not None and satilacak == m.cikti else None
         fiyat = (durum["fiyat_binde"] // BINDE) if durum else self._mal_fiyati(satilacak)
         x = partiler[0]
@@ -499,11 +522,36 @@ class HayatMixin:
                 self._ogren(o.id, "satar", f"{satilacak}:{h.id}", "gordu", self.an())
         self._kayit(h, "tezgah_ac", "acti", mal=satilacak, adet=x.miktar, fiyat=fiyat)
 
+    def _fiyat_bilinir(self, mal: str) -> bool:
+        return (any(m.cikti == mal and self._sayi(m.fiyat) for m in self.katalog.meslekler.values())
+                or mal in ("yun", "ham", "odun") or (mal in ("ekmek", "un", "katik") and bool(self._saticilar(mal))))
+
+    def _alisveris_kayitli(self, h, an: int, katik_gun: int = 1) -> None:
+        """K-0031: 'ekmek al' sonucunu ve eksik kaldıysa nedenini kaydeder (sessiz başarısızlık yok)."""
+        burasi, ekmek0, katik0 = konum(self.mekan, h.id), self.ev_ekmegi(h), self.ev_katigi(h)
+        acik = [f for f in self.haneler if f.id != h.id and f.id in self.teklifler and self.teklifler[f.id].mal == "ekmek"
+                and konum(self.mekan, f.id) == burasi]
+        self._alisveris(h, an, katik_gun=katik_gun)
+        alinan, eksik = self.ev_ekmegi(h) - ekmek0, max(0, self.ihtiyac(h) - self.ev_ekmegi(h))
+        v = dict(adet=alinan, katik=self.ev_katigi(h) - katik0)
+        if not eksik:
+            return self._kayit(h, "ekmek_al", "aldi", **v)
+        stoklu = [f for f in acik if self.tezgah(f) > 0 or self.serbest_partiler(f.id, "ekmek")]
+        if not acik:
+            neden = "burada açık fırın yoktu"
+        elif not stoklu:
+            neden = "fırınlarda ekmek kalmamıştı"
+        else:
+            neden = f"paran yetmedi (en ucuz ekmek {min(self.teklifler[f.id].fiyat for f in stoklu)} pul)"
+        self._kayit(h, "ekmek_al", "eksik", eksik=eksik, neden=neden, **v)
+
     def _mal_fiyati(self, mal: str) -> int:
         """Malın olağan fiyatı: onu üreten katalog kaydından; yan ürün ve eski mallar sicildeki fiyatıyla."""
         for m in self.katalog.meslekler.values():
             if m.cikti == mal and self._sayi(m.fiyat):
                 return self._sayi(m.fiyat)
+        if mal in ("ekmek", "un", "katik") and self._saticilar(mal):   # K-0031: dükkân malı çarşının fiyatından
+            return max(1, min(dk["fiyat_binde"] for _, dk in self._saticilar(mal)) // BINDE)
         return {"yun": self.p.yun_fiyat, "ham": self.p.ip_satis, "odun": self.p.odun_geliri}.get(mal, self.p.gundelik)
 
     def _al(self, h, mal: Optional[str], adet: int) -> None:

@@ -217,3 +217,14 @@ Rapor: `raporlar/2026-12-21-grok-oyun.md`. Puanlama Grok'un ücretsiz sınırı 
 | "Kendiliğinden plan" pytest değil, insan deneyi | Uzlaşıldı (Fable, AI Studio, Gemini) |
 | Uygulama (21 Aralık akşamı): altı madde koda geçti, `/hafta` ortak dünya | Claude; denetim bekliyor (Fable) |
 | Hasan haftada söz yaşamıyor | Bulgu; H6 (konut, kira) ile |
+
+## Sekiz yapay zekâ haftası ve revizyon (22 Aralık 2026)
+| Konu | Durum |
+|---|---|
+| Canlı oyun, iki gün, sekiz yapay zekâ (raporlar/2026-12-22-sekiz-yapay-zeka-bir-hafta.md) | Yapıldı; 3. günde ekran çöküşü, düzeltildi |
+| K-0029: kötü oyun oyuncuyu batırır, oyunu çökertmez | Tasarımcı kabul; rollerin düzeltmeleriyle (un çoğul kaynak, büyüme girdi/kredi sınırlı, "haksız açlık" tanımlanır, test ikiye bölünür) |
+| K-0030 T7: olay sabit; başlatıcı görünen olaylarla eşiği geçen haneler kümesi; kimse üstlenmezse adsız topluluk ya da botlar; katılan da kaçan da bedel öder | Tasarımcı kabul (yedi rolün itirazıyla uzlaşma) |
+| Bir haftalık revizyon planı (11 madde) ve mimari: çekirdekte yedi genel parça, meslek kod değil katalog; dunya.py küçülür | Tasarımcı kabul (raporlar/2026-12-22-revizyon-plani-ve-mimari.md) |
+| Oranlar (40 hane dağılımı) yalnız başlangıç dünyası, "tasarım" etiketiyle; büyümeyi piyasa belirler | Uzlaşıldı (Codex, Gemini, AI Studio, Fable) |
+| Gerçek dünya çeşitliliği: piyasa el değiştirir, zorunlu göç, açlıktan ölüm, hastalık, işsizlik ve işsizlikten taşınma isteği, kötü tercihle iş kurup batma, hatalı ticaretle iflas; kadı/muhtesip fahiş fiyata müdahale eder, cezalandırır ya da gözden kaçırır | Tasarımcı ilkesi (22 Aralık); her biri ayrı karar ve dilimle |
+| Bilgi herkese açık değil, keşif ölmez. Hafıza gerçek dünya gibidir: duyulan şey önemsenmezse unutulur, yeniden duyulunca hatırlanır; işe yarayan tanıdık akılda kalır, yaramayan bir anlık sohbettir; sevilen yere sık gidilir; müşteri bölgedeki fırıncıları bilir ama her fırıncı her müşteriyi hatırlamaz | Tasarımcı ilkesi (22 Aralık); görünürlük işleri (fiyat hafızası, Bildiklerin) buna uyar: görülen fiyat bilinir ama eskir ve unutulur |

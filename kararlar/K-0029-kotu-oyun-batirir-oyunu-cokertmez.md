@@ -1,6 +1,6 @@
 # K-0029 · Kötü oyun oyuncuyu batırır, oyunu çökertmez (fırın ve değirmen oyuncuya geçer)
 
-Tarih: 2026-12-22 · Durum: önerildi
+Tarih: 2026-12-22 · Durum: kabul (tasarımcı, 22 Aralık; rollerin düzeltmeleriyle)
 
 ## Sorun
 Sekiz yapay zekânın canlı haftasının ilk iki günü (raporlar/2026-12-22-sekiz-yapay-zeka-bir-hafta.md):
@@ -38,6 +38,14 @@ Kollar (taslak): `pişir N`, `fiyat <mal> N`, un yalnız değirmenciden alınır
 rakibin fiyatı yalnız görüldüyse ya da duyulduysa bilinir (G11). Değirmenci kime kaça un satacağını seçer.
 Rakip fırıncı (Bedros, ikinci halka): oyuncu yoksa bot aynı komutlarla oynar (M5, oyuncuya özel dal yok).
 
+## Rollerin düzeltmeleri (22 Aralık 2026, kabul)
+- Un tek kaynağa bağlanmaz: birden çok değirmen (bot taban) ve pahalı kervan unu (Fable, Codex, Kimi, Gemini, AI Studio).
+- Ertesi gün büyüme un, odun, işyeri kapasitesi ve kredi ile sınırlıdır; karşılıksız mal doğmaz (Fable, Codex, AI Studio).
+- Talep defteri üç nedeni ayırır: mal kalmadı, pahalı buldu, ödeyemedi; aynı ihtiyaç bir kez sayılır (Codex).
+- "Haksız açlık": hanenin bulunduğu yerde ya da erişebildiği çarşıda, kesesinin yettiği fiyattan ekmek varken aç yatması.
+- Doymayan şehir testi ikiye bölünür: girdi yeterliyse açlık sıfıra döner; yetersizse un açığıyla orantılı kalır.
+- Paket dört karara bölünür: K-0031 (kayıt sözleşmesi ve sessiz başarısızlık yasağı), görünürlük, talep defteri, işyeri/tarif.
+
 ## Neden
 Tasarımcının deneyim tanımı ("yapamıyorsa fırını batırmalı") ve canlı haftanın kanıtı. Şehrin dört fırını zaten
 var; eksik olan rakip sayısı değil, fırıncının elindeki koldur.
@@ -45,8 +53,8 @@ var; eksik olan rakip sayısı değil, fırıncının elindeki koldur.
 ## Ölçüt
 - `test_kotu_fiyat_yalniz_firinciyi_batirir`: bir fırın fiyatı 10 katına çıkarınca şehrin haksız açlığı artmaz,
   o fırının kesesi düşer.
-- `test_hicbir_komut_ekrani_dusurmez`: bütün komutlar × bütün hayatlar, bir hafta rastgele planla; ekran ve gün düşmez.
-- `test_ekmek_alinamazsa_neden_soylenir`.
+- `test_rastgele_hafta_sessiz_eylem_yok_ve_ekran_dusmez` (K-0031): bütün komutlar × bütün hayatlar, bir hafta rastgele planla; ekran ve gün düşmez.
+- `test_ekmek_al_sonucu_kaydedilir_ve_nedeni_yazilir` (K-0031).
 - `test_iki_firin_fiyatla_musteri_paylasir`.
 - `test_doymayan_sehir_yarin_fazla_pisirtir`: bir fırın pahalıya kaçınca ertesi gün öbür fırınların pişirdiği artar,
   üçüncü gün haksız açlık sıfıra döner.

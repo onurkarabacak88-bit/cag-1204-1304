@@ -422,9 +422,8 @@ class Dunya(BilgiMixin, HayatMixin):
         return self.mal_mutabakati("katik")
 
     def _alisveris(self, h: Hane, an: int, katik_gun: int = 1) -> None:
-        """Ekmek önce, sonra katık (kesesi kalırsa). Müşteri satıcı seçer; tükenmiş satıcı 'mal kalmadı' sinyali alır.
-        K-0025 (Codex, K-0016 bulgu 43): niyet 'katik_gun' verirse katık o kadar günlük alınır (haftalık stok); yarının
-        ekmek parası yine önce ayrılır. Katık bozulmaz (kuru katık; bozulma dilim 8)."""
+        """Ekmek önce, sonra katık (kesesi kalırsa); tükenmiş satıcı 'mal kalmadı' sinyali alır. K-0025: 'katik_gun' kadar
+        günlük katık (haftalık stok), yarının ekmek parası önce ayrılır. Sonucun kaydı: _alisveris_kayitli (K-0031)."""
         g = self.saat.gun
         burasi = konum(self.mekan, h.id)
         eksik = self.ihtiyac(h) - self.ev_ekmegi(h)
@@ -961,7 +960,7 @@ class Dunya(BilgiMixin, HayatMixin):
             self._kayit(h, e, "calisiyor")
             return
         if e == "ekmek_al" and self.ihtiyac(h) <= self.ev_ekmegi(h) and self.katik_ihtiyac(h) <= self.ev_katigi(h):
-            return                                                    # eksik yoksa çarşıya yürümez
+            return self._kayit(h, e, "gerek_yok")                     # eksik yoksa çarşıya yürümez (K-0031: sessiz değil)
         izinli = EYLEM_YERI.get(e)
         if izinli and konum(self.mekan, h.id) not in izinli:          # K-0010: eylem kendi yerine kendisi gider
             hedef_yer = sorted(izinli)[0] if e != "is_ara" and e != "isci_al" else "han"
@@ -991,6 +990,7 @@ class Dunya(BilgiMixin, HayatMixin):
                     self.saat.yaz("narh_ihlali", h.id, fiyat=fiyat, narh=self.narh["ekmek"])
                 self.teklifler[h.id] = Teklif(h.id, h.hesap, "ekmek", fiyat, self.tezgah(h), 1, g * GUN_SAAT + p.sofra_saati,
                                               parti=h.firin["tezgah"])
+                self._kayit(h, "tezgah_ac", "acti", mal="ekmek", adet=self.tezgah(h), fiyat=fiyat)   # K-0031
         elif e == "cebe_el":
             hedef = self.haneler[n["hedef"]]
             ok, neden = yapabilir_mi(self.mekan, h.id, "cebe_el", an, karsi=hedef.id)
@@ -1006,7 +1006,7 @@ class Dunya(BilgiMixin, HayatMixin):
             else:
                 self._kayit(h, e, "fark_edilmedi", hedef=hedef.id)
         elif e == "ekmek_al":
-            self._alisveris(h, an, katik_gun=n.get("katik_gun", 1))
+            self._alisveris_kayitli(h, an, katik_gun=n.get("katik_gun", 1))
 
     def _katik_sofrasi(self, h: Hane, g: int) -> None:
         """Katık ekmeğin yanındadır; yoksa aç kalınmaz ama 'katıksız gün' kaydı düşer (sağlık motoru dilim 8)."""

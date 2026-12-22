@@ -54,6 +54,10 @@ gerçek Kayseri'nin ölçeklenmiş bir dilimi: 16 hamal, 9 zanaat, 4 fırın (�
     (hane bölünmesi, evlenme; K-0026 H6 iskeleti).
   - Hiçbir yol oran tablosunu ve "tek nokta yok" ilkesini bozmaz.
 
+**Revizyon haftası (22 Aralık 2026, tasarımcı kabul):** `raporlar/2026-12-22-revizyon-plani-ve-mimari.md` 11 madde, sırayla.
+1–3 (kayıt sözleşmesi, sessiz başarısızlık yasağı, korunum) → K-0031. Mal kataloğundan önce: **1211 Kayseri çarşısında
+hangi mallar satılıyordu** birincil kaynakla araştırılır, AI Studio denetler (tasarımcı, K-0005); o zamana dek mallar "tasarım".
+
 **Katalogla eklenecek örnekler (H0 sonrası, kayıt + gerekiyorsa genel mekanizma):** seyyar satıcı, asker (kale gündeliği), yapı ustası, kasap, oduncu, kervancı, hekim, attar.
 
 ## Eski iş sırası (K-0014 … K-0025; geçmiş kayıt olarak durur, yukarıdaki sıra geçerlidir)
