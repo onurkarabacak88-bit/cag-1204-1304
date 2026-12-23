@@ -26,6 +26,8 @@ _LISTE = (
     # dükkân sahibinin sabah kararları (K-0032)
     Eylem("fiyat", "karar"), Eylem("gramaj", "karar"), Eylem("un_al", "karar"), Eylem("odun_al", "karar"),
     Eylem("pisir", "karar"), Eylem("eve_ayir", "karar"),
+    # dükkân el değiştirir (K-0036)
+    Eylem("devral", "tur", "carsi"), Eylem("dukkan_birak", "tur"),
     # herkes
     Eylem("tart", "tur", "carsi", hedef=True), Eylem("sikayet", "tur", "carsi", hedef=True), Eylem("sor", "tur", hedef=True),
     Eylem("cevap", "tur"), Eylem("itiraz", "tur"), Eylem("teklif", "tur", hedef=True), Eylem("reddet", "tur"),

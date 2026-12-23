@@ -242,8 +242,8 @@ class Oturum:
             gorulen.add(anahtar)
             parca = str(b.deger).split(":")
             carsi = carsi_metin.bilgi(self, b, kaynak[b.kaynak])
-            if carsi:
-                cik.append(carsi)
+            if carsi is not None:
+                cik += [carsi] if carsi else []
             elif b.konu == "satar":
                 cik.append(f"{self._ad(int(parca[1]))} {_mal(parca[0])} satıyor ({kaynak[b.kaynak]})")
             elif b.konu == "soz_bozdu" and int(parca[0]) != self.hane:

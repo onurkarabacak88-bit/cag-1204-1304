@@ -24,6 +24,7 @@ from . import piyasa
 from .teklif import Teklif, kabul
 from .ticaret import satis
 from .hayat import HayatMixin
+from .kiraci import KiraciMixin, devral_ekle
 from .usta import UstaMixin
 from .carsi_duzeni import CarsiMixin
 from .eylemler import TABLO
@@ -60,7 +61,7 @@ TURLER = ("hamal", "zanaat", "firinci", "degirmenci", "zengin")   # sayı ve kes
 
 
 @dataclass
-class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin):
+class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin, KiraciMixin):
     tohum: int
     zar: Zar = field(init=False)
     saat: Saat = field(default_factory=Saat)
@@ -91,10 +92,10 @@ class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin):
             self.akislar[ad] = alt_zar(self.tohum, ad)
         return self.akislar[ad]
 
-    def _satici(self, fiyat: int) -> dict:
+    def _satici(self, fiyat: int, zar: Optional[Zar] = None) -> dict:
         p = self.p
         return {"fiyat_binde": fiyat * BINDE, "ilan_binde": fiyat * BINDE,   # K-0025: ilk gün de rakip dünkü ilanı görür
-                "uyum_binde": self.zar.aralik(p.uyum_alt_binde, p.uyum_ust_binde),
+                "uyum_binde": (zar or self.zar).aralik(p.uyum_alt_binde, p.uyum_ust_binde),
                 "gecmis": [], "bugun": self._bos_gun(), "sabah_gecmisi": []}
 
     @staticmethod
@@ -136,6 +137,7 @@ class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin):
                 adaylar = [x for x, _ in self._saticilar(mal) if x.id != h.id]
                 if adaylar:
                     h.tercih[mal] = self.zar.sec(adaylar).id
+        self._mahalleleri_kur()
         self.defter.hesap_ac(KOY, p.koy_kese)   # K-0012: köy gerçek bir hesaptır; şehre satar, şehirden alır
         self.baslangic = self.defter.toplam()
 
@@ -146,7 +148,7 @@ class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin):
                      "yukumlulukler", "meslek", "stok", "uretimde", "emanet_bende", "emanet_onda", "oneriler",
                      "dukkan", "carsi")   # ikinci satır: K-0028, üçüncü: K-0032, K-0033
     GORUNUM_KAMUSAL = ("saatler", "acik", "gun")
-    GORUNUM_BILGI = ("bildikleri", "kapilar_kapali")
+    GORUNUM_BILGI = ("bildikleri", "kapilar_kapali", "bos_dukkanlar")
 
     def gorunum(self, h: Hane) -> dict:
         return {
@@ -165,6 +167,7 @@ class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin):
             "acik": {y: acik_saatler(self.p, y) for y in ("carsi", "han", "bag")},
             **self.hayat_gorunumu(h),                                               # K-0028: kendi sözleri, stoğu, mesleği
             "dukkan": self.dukkan_gorunumu(h), "carsi": self.carsi_gorunumu(h),
+            "bos_dukkanlar": self.bos_dukkan_gorunumu(h),                           # K-0036: tellaldan duyduğu
         }
 
     def tur_saatleri(self) -> List[int]:
@@ -290,7 +293,7 @@ class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin):
             return "hamal"
         if h.firin:
             return "firinci"
-        if h.tur == "degirmenci":
+        if h.degirmen:
             return "degirmenci"
         return "esnaf"
 
@@ -299,7 +302,7 @@ class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin):
 
     def bot_niyeti(self, h: Hane) -> List[dict]:
         g = self.gorunum(h)
-        return self.carsi_plani(self.hayat_plani(planlayici.karar(h.id, g), g), g)   # K-0028: isteyen bot; K-0033: çarşı işleri
+        return devral_ekle(self.carsi_plani(self.hayat_plani(planlayici.karar(h.id, g), g), g), g)   # K-0028: isteyen bot; K-0033: çarşı işleri
 
     def niyet_ver(self, gun: int, hane: int, liste: List[dict], aktor: Optional[int] = None) -> None:
         """D3: aktör yalnız kendi hanesi adına, yalnız katalogdaki eylemlerle niyet verir."""
@@ -382,7 +385,7 @@ class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin):
         if self.narh and g >= self.narh["bitis"]:
             self.saat.yaz("narh", -1, bitti=True)
             self.narh = {}
-        un_ort = piyasa.ortalama([d.degirmen["fiyat_binde"] for d in degirmenler])
+        un_ort = piyasa.ortalama([d.degirmen["fiyat_binde"] for d in degirmenler] or [koy * BINDE])
         if self.narh:   # narh yenileme (Fable): girdi maliyeti tavanı aştıysa muhtesip tavanı yükseltir, yoksa üretim durur
             if self.narh["un"] < koy * BINDE:
                 un = piyasa.narh_tavani(koy * BINDE, p)
@@ -671,19 +674,15 @@ class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin):
         for f in firinlar:   # girdi alamayan fırın iflas eder: dükkân kapanır, hane gündelikçiliğe düşer (düşüş yolu)
             if not f.firin["bugun"]["pisirildi"] and self._girdi_alamiyor(f):
                 f.firin["pisiremedi"] = f.firin.get("pisiremedi", 0) + 1
-                if f.firin["pisiremedi"] >= p.iflas_gun and sum(1 for x in self.haneler if x.firin) > 1:   # şehrin son fırını kapanmaz
-                    self.saat.yaz("iflas", f.id, meslek="firinci", kese=self.defter.bakiye[f.hesap])
-                    self._kayit(f, "iflas", "dukkan_kapandi")
-                    f.firin, f.isyeri = None, None
+                if f.firin["pisiremedi"] >= p.iflas_gun and self._kapanabilir("firin"):
+                    self._iflas(f, "firin")
         for dg in degirmenler:   # K-0012: un satamayan ve buğday alamayan değirmen de kapanır (aynı düşüş yolu)
             if dg.degirmen["bugun"]["satildi"] or self.defter.bakiye[dg.hesap] >= koy:
                 dg.degirmen["satamadi"] = 0
                 continue
             dg.degirmen["satamadi"] = dg.degirmen.get("satamadi", 0) + 1
-            if dg.degirmen["satamadi"] >= p.iflas_gun and sum(1 for x in self.haneler if x.degirmen) > 1:   # son değirmen kapanmaz
-                self.saat.yaz("iflas", dg.id, meslek="degirmenci", kese=self.defter.bakiye[dg.hesap])
-                self._kayit(dg, "iflas", "degirmen_kapandi")
-                dg.degirmen, dg.isyeri = None, None
+            if dg.degirmen["satamadi"] >= p.iflas_gun and self._kapanabilir("degirmen"):
+                self._iflas(dg, "degirmen")
         firinlar = [h for h in self.haneler if h.firin]
         ort = piyasa.ortalama([f.firin["fiyat_binde"] for f in firinlar])
         self.fiyat_gecmisi.append((g, ort))
@@ -733,7 +732,7 @@ class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin):
                         continue
                     adim = listeler[h.id][tur]
                     bu = "kurulum" if adim["e"] == "firin_isle" or (h.firin and adim["e"] == "tezgah_ac") else ("dukkanci" if (h.firin or h.bakkal) else "musteri")
-                    if bu == evre:
+                    if bu == evre and h.id not in kese_sonra:   # bu turda dükkân tutan sınıf değiştirir, ikinci kez oynamaz (K-0036)
                         self._uygula(h, adim, firinlar)
                         kese_sonra[h.id] = self.defter.bakiye[h.hesap]
             if carsi_turlari and tur == carsi_turlari[-1]:

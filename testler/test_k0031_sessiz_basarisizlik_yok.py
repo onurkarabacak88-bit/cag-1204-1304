@@ -13,6 +13,7 @@ KOMUTLAR = [
     "kabul 2", "bekle", "rutin",
     # K-0032, K-0033
     "fiyat 12", "fiyat olağan", "gramaj 80", "gramaj olağan", "un al 30", "odun al 2", "pişir 25", "pişir olağan", "eve ayır 4",
+    "devral 1", "devral 2", "dükkânı bırak",
     "tart yusuf", "tart firinci-26", "sor hasan", "sor muhtesip", "şikayet yusuf gramaj", "şikayet muhtesip ihmal",
     "şikayet kadı haksızlık", "cevap 1 kabul", "cevap 2 inkar", "itiraz 1", "rüşvet 1 50", "hatır 2", "sus payı yusuf 20",
     "reddet 1", "gez", "teftiş yusuf", "teftiş firinci-27", "suçla yusuf narh", "hüküm 1 ceza 100", "hüküm 2 bırak",

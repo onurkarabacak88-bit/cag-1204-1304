@@ -15,6 +15,9 @@ Dükkân sahibinin sabah kararları (tur harcamaz; bir kez dokunduğun iş "ola�
   gramaj 90  /  gramaj olağan                somunu ölçülünün yüzde kaçı ağırlıkta keseceğin
   un al 40  ·  odun al 3                     bu sabah depoya alınacak un (somunluk) ve odun (yük)
   pişir 45  ·  eve ayır 6                    bu sabah pişecek somun ve eve kalacak pay (söylemezsen o gün olmaz)
+Dükkân:
+  devral <no>                                boş duran fırını ya da değirmeni tut (çarşıda; devir bedeli eski ustaya)
+  dükkânı bırak                              dükkânını boşalt; bir başkası tutabilir, tutarsa bedelini alırsın
 Çarşı ve hak:
   tart <kişi>                                tezgâhındaki maldan birini terazide tarttır
   sor <kişi>                                 yanındakine çarşıda ne duyduğunu, ne gördüğünü sor
@@ -45,6 +48,7 @@ KARAR = {"birak": "birak", "ogut": "ogut", "uyari": "uyari", "uyar": "uyari", "c
 HUKUM_ADI = {"birak": "bıraktın", "ogut": "öğüt", "uyari": "uyarı", "ceza": "ceza"}
 BASAMAK = {"haber": "temsilci işini soruyor", "uyari": "yazılı uyarı aldın", "hesap": "huzura çağrıldın, hesap verdin",
            "azil": "görevden alındın"}
+DUKKAN_ADI = {"firin": "fırın", "degirmen": "değirmen"}
 YER_ADI = {"carsi": "çarşı"}
 
 
@@ -108,6 +112,11 @@ def komut(ot, k: List[str]) -> Optional[Tuple[Optional[dict], str]]:
         return _gunluk("pisir", k, 1, "pişir 45")
     if iki == ["eve", "ayir"]:
         return _gunluk("eve_ayir", k, 2, "eve ayır 6")
+    if bas == "devral":
+        no = _sayi(k, 1)
+        return ({"e": "devral", "dukkan": no}, "") if no is not None else (None, "hangi dükkân? (ör. devral 1)")
+    if [_kat(x) for x in iki] == ["dukkani", "birak"]:
+        return {"e": "dukkan_birak"}, ""
     if bas in ("tart", "sor"):
         return _hedefli(ot, bas, k)
     if bas == "teftis":
@@ -175,7 +184,7 @@ def uyarilar(ot, kararlar: List[dict]) -> List[str]:
 
 # ── ekran bölümleri ──
 def bolumler(ot, g: Dict) -> List[str]:
-    return _dukkan(g.get("dukkan") or {}) + _dosyalarim(ot, g.get("carsi") or {}) + _makam(ot, g.get("carsi") or {})
+    return _dukkan(g.get("dukkan") or {}) + _bos_dukkanlar(ot, g.get("bos_dukkanlar") or {}) + _dosyalarim(ot, g.get("carsi") or {}) + _makam(ot, g.get("carsi") or {})
 
 
 def _dukkan(k: Dict) -> List[str]:
@@ -195,6 +204,12 @@ def _dukkan(k: Dict) -> List[str]:
         sat.append("  senin üstündeki işler: " + (", ".join(sen[x] for x in k["devir"]) or "yok, dükkân olağan düzende")
                    + (f" · somunu ölçülünün {yuzde(k['gramaj'])}'i kesiyorsun" if k["gramaj"] else ""))
     return sat
+
+
+def _bos_dukkanlar(ot, b: Dict) -> List[str]:
+    return [f"Boş dükkân #{x['no']}: {DUKKAN_ADI[x['tur']]}, eski ustası {'sensin' if x['eski'] == ot.hane else ot._ad(x['eski'])}, "
+            + (f"devir bedeli {x['bedel']} pul" if x["bedel"] else "bedelsiz geri açabilirsin")
+            + (f" — devral {x['no']}" if b["alabilir"] else "") for x in b.get("liste", [])]
 
 
 def _delil(ot, d: Dict) -> str:
@@ -252,6 +267,8 @@ def oneri(ot, o: Dict) -> Optional[str]:
 
 
 def bilgi(ot, b, kaynak: str) -> Optional[str]:
+    if b.konu == "bos_dukkan":
+        return ""   # ekranda kendi bölümünde durur
     if b.konu not in ("tarti", "hafif", "tartisi_dogru", "rusvet"):
         return None
     p = [int(x) for x in str(b.deger).split(":")]
@@ -298,6 +315,10 @@ def kayit(ot, k: Dict) -> Optional[str]:
         ("pisir", "olagan"): "pişirmeyi olağan düzene bıraktın", ("eve_ayir", "olagan"): "eve ayırmayı olağan düzene bıraktın",
         ("firin", "yakmadi"): f"fırını yakmadın; depoda {k.get('un')} ölçü un duruyor",
         ("firin", "un_bozuldu"): f"depoda {k.get('adet')} ölçü un bozuldu, atıldı",
+        ("devral", "aldi"): f"{DUKKAN_ADI.get(k.get('tur'))} senin oldu" + (f", {kim('muhatap')} ustaya {k['pul']} pul devir bedeli verdin" if k.get("pul") else "")
+                            + "; yarın sabahtan itibaren kararlar sende",
+        ("devral", "devredildi"): f"dükkânını {kim('muhatap')} tuttu, {k.get('pul')} pul devir bedeli aldın",
+        ("dukkan_birak", "birakti"): f"{DUKKAN_ADI.get(k.get('tur'))} işini bıraktın; dükkân boş, isteyen tutabilir",
         ("tart", "tartti"): f"{kim('hedef')} tezgâhından bir {_mal(k.get('mal'))} tarttırdın: ölçülünün {yuzde(k.get('olcu', 0))}'i",
         ("sor", "bilmiyor"): f"{kim('muhatap')}: \"bir şey bilmiyorum\" dedi", ("sor", "bulamadi"): f"{kim('muhatap')} orada değildi, soramadın",
         ("sikayet", "yazdirdi"): f"{kim('hedef')} hakkında şikâyetini yazdırdın ({TUR_ADI.get(k.get('sebep'))}), "
@@ -328,7 +349,7 @@ def kayit(ot, k: Dict) -> Optional[str]:
 
 
 EYLEM = {"fiyat": "fiyat", "gramaj": "gramaj", "un_al": "un al", "odun_al": "odun al", "pisir": "pişir", "eve_ayir": "eve ayır",
-         "tart": "tart", "sor": "sor", "sikayet": "şikâyet", "cevap": "cevap", "itiraz": "itiraz", "teklif": "teklif",
+         "devral": "devral", "dukkan_birak": "dükkânı bırak", "tart": "tart", "sor": "sor", "sikayet": "şikâyet", "cevap": "cevap", "itiraz": "itiraz", "teklif": "teklif",
          "reddet": "reddet", "duzen": "düzen", "gez": "gez", "teftis": "teftiş", "sucla": "suçla", "hukum": "hüküm",
          "beyan": "beyan", "hukmet": "hükmet"}
 assert MAKAM_EYLEMLERI <= set(EYLEM)

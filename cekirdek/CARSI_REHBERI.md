@@ -8,8 +8,9 @@
 | Ceza basamakları, kusurlar | `eylemler.py` `BASAMAKLAR`, `carsi_duzeni.py` `_kusurlar` | |
 | Botların huyu ve kararı | `carsi_planlayici.py` | Saf işlev; dünyaya dokunmaz |
 | Fırıncının sabahı | `usta.py` | |
+| Dükkânın kapanması, bırakılması, devralınması | `kiraci.py` | Yeni devredilebilir dükkân türü: `DUKKANLAR` tablosuna bir satır |
 | Ekrandaki cümle, komutun yazılışı | `arayuz/carsi_metin.py` | "Şüpheli", "hileli" yazılamaz, test yakalar |
-| Kurumu bütünüyle kapatmak | `makam_muhtesip=0, makam_kadi=0, hamur_sapma_binde=0` | Dünya eskisiyle birebir aynı işler |
+| Kurumu bütünüyle kapatmak | `makam_muhtesip=0, makam_kadi=0, hamur_sapma_binde=0, devir_acik=0` | Dünya eskisiyle birebir aynı işler |
 
 **Yeni kalıcı alan** eklersen: `carsi_duzeni.py` `_carsi_baslat` içinde boş değerini ver, adını `ALANLAR` ya da `HANE_ALANLARI`'na yaz.
 Eski kayıtta yoksa boş başlar; kayıt sürümü artmaz.

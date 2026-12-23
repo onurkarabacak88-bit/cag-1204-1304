@@ -66,7 +66,7 @@ Son güncelleme: 2026-12-20 (K-0011 sonrası).
 | 10× tavan değil, inceleme eşiği; şok iki kez sayılmaz | Codex | Uygulandı (tavan yok, şok yalnız köy fiyatında) |
 | Değirmenci buğdayı kendi sermayesiyle alır | Ölçümde bulundu | Uygulandı |
 | Batan fırıncı gündelikçiliğe düşer (düşüş yolu) | Tasarımcının "düşme de olmalı" isteği | Uygulandı |
-| **Yeni dükkân açılması / devralınması (yükseliş yolu)** | 10 yıllık koşu bulgusu | **Açık, öncelik 2** (dilim 4) |
+| **Dükkânın devralınması (yükseliş yolu)** | 10 yıllık koşu bulgusu; tasarımcı "evet çöz", 23 Aralık | **Uygulandı**, K-0036. Yeni bina yapılması hâlâ açık |
 | Ambar, hasat, ihtikâr maliyetleri | Codex, Fable | Açık (dilim 3b) |
 | Sınırlı dış dünya: kervan bütçesi, kapasite, mevsim; köy de alıcı; dış ticaret hesabı | Dördü de; 10 yıllık koşu (para 47 kat) | Uygulandı (K-0012): şehir kesesi 10 yılda düz |
 | Gündelik ve mal alımı ayrı bütçeler | Fable, Codex | Uygulandı (K-0012) |

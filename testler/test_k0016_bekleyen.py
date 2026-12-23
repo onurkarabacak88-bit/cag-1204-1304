@@ -79,12 +79,18 @@ def test_kisi_sorulur_cevap_kaynakli_ve_yanilabilir():
 
 
 # ── İş 10: iflas (Fable, Codex) ──
-@D4
 def test_son_firinci_iflas_edebilir_firin_devredilebilir():
-    """Codex: işletmecinin iflası ile şehrin üretim kapasitesinin kaybı ayrıdır. Fable: iflas ödenemeyen
-    yükümlülükten doğar, 'pişirememekten' değil. Son fırın koruması devralma kurulunca kalkar."""
+    """Codex: işletmecinin iflası ile şehrin üretim kapasitesinin kaybı ayrıdır. Son fırın koruması devralmayla kalktı
+    (K-0036). Fable'ın "iflas ödenemeyen yükümlülükten doğar" maddesi açıktır: IS_SIRASI madde 10."""
     d = Dunya(0)
-    assert hasattr(d, "devral")
+    d.calistir(3)
+    for f in [h for h in d.haneler if h.firin]:
+        d.defter.aktar(f.hesap, "koy", d.defter.bakiye[f.hesap], "test_yoksullasma", d.saat.gun, d.saat.saat)
+        d._iflas(f, "firin")
+    assert not any(h.firin for h in d.haneler) and len(d.bos_dukkanlar) == 4
+    d.calistir(60)
+    assert any(h.firin for h in d.haneler), "bina duruyordu, para vardı, kimse tutmadı"
+    assert d.defter.denetle(d.baslangic) == 0
 
 
 # ── Kişi nesnesi: yankesici (Codex) ──

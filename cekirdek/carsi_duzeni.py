@@ -57,6 +57,7 @@ class Dosya:
 class CarsiMixin:
     # ── kuruluş ──
     def _carsi_baslat(self) -> None:
+        self._kiraci_baslat()
         self.makamlar: Dict[str, int] = {}
         self.sicil: Dict[str, dict] = {}
         self.dosyalar: List[Dosya] = []
@@ -728,14 +729,16 @@ class CarsiMixin:
         if tahsildar is not None and p.harc_pul:
             pay = p.harc_pul * p.harc_makam_binde // BINDE
             for h in self.haneler:
-                if (h.id in self.teklifler or (h.bakkal and self.katik_stogu(h))) and self.defter.bakiye[h.hesap] >= p.harc_pul:
+                dukkanli = h.id in self.teklifler or (h.isyeri == "carsi" and self.makami(h.id) is None)   # zanaatkâr da harç öder
+                if dukkanli and h.id != tahsildar and self.defter.bakiye[h.hesap] >= p.harc_pul:
                     self.defter.islem([(h.hesap, self.haneler[tahsildar].hesap, pay), (h.hesap, HAZINE, p.harc_pul - pay)],
                                       "carsi_harci", g, an)
         if KADI in self.makamlar:
             self.defter.aktar(HAZINE, self.haneler[self.makamlar[KADI]].hesap, p.kadi_ucret, "kadi_ucreti", g, an, kismi=True)
 
     # ── kayıt (D1, D2) ──
-    ALANLAR = ("makamlar", "sicil", "sikayetler", "makam_defteri", "arzlar", "sorusturma", "susanlar", "duzen", "azledilenler")
+    ALANLAR = ("makamlar", "sicil", "sikayetler", "makam_defteri", "arzlar", "sorusturma", "susanlar", "duzen", "azledilenler",
+               "bos_dukkanlar", "dukkan_sayac")   # son ikisi K-0036
     HANE_ALANLARI = ("huylar", "korkular", "sofra_izi", "son_sofra")   # anahtarı hane kimliği olanlar (JSON'da yazıya döner)
 
     def carsi_kaydet(self) -> dict:
@@ -753,4 +756,4 @@ class CarsiMixin:
 
     def _carsi_ozeti(self) -> list:
         return [sorted(self.makamlar.items()), [(d.no, d.sanik, d.durum, d.karar, d.tahsil) for d in self.dosyalar],
-                len(self.sikayetler), len(self.makam_defteri), sorted(self.korkular.items()), [a["durum"] for a in self.arzlar]]
+                [(d["no"], d["tur"], d["eski"]) for d in self.bos_dukkanlar], len(self.sikayetler), len(self.makam_defteri), sorted(self.korkular.items()), [a["durum"] for a in self.arzlar]]

@@ -136,5 +136,6 @@ A) K-0032 adım 1–2 → B) malın ağırlığı ve `tart` → C) makam, bot mu
 haksız karar → E) rüşvet, hatır, sır ve temsilcinin asgari gözü → F) üç pazar, ihmal, gözcü, bozulabilen kadı ve sultanın kulağı → G) öbür hileler, huzur, kervan,
 şehir kesesi → H) makama insan oyuncu.
 Her dilim tek başına oynanır biter; insan deneyi geçmeden sonrakine geçilmez. Tarih çizgisi: K-0034.
-**Sıradaki:** (1) insan deneyi: Yusuf ve Hatice'yi oynayan iki kişiyle bir hafta; (2) üç pazar ve gözcü; (3) kapanan dükkânın devralınması
-(uzun koşuda fırın sayısı yalnız azalıyor, yeni açan yok); (4) makama insan oyuncu.
+**Yapıldı:** kapanan dükkânın devralınması (K-0036); K-0016'nın "son fırın koruması kalkar" maddesi de kapandı.
+**Sıradaki:** (1) insan deneyi: Yusuf, Hatice ve Hasan'ı oynayan üç kişiyle bir hafta; (2) üç pazar ve gözcü; (3) hamalın
+kesesinde biriken para (yılda 5–8 bin pul gerçek bir yoksula fazla) ve kira; (4) makama insan oyuncu.

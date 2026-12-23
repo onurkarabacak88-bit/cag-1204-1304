@@ -131,17 +131,17 @@ class UstaMixin:
                 lazim -= q
         if somun <= 0 or not girdi:
             return 0
-        sapma = self._hamur_payi()
+        sapma = self._hamur_payi(g < f.firin.get("acemi", 0))
         f.firin["tezgah"] = self.mal.donustur(girdi, "ekmek", somun, "pisirme", g, an, gramaj - sapma, f.id)
         return somun
 
-    def _hamur_payi(self) -> int:
+    def _hamur_payi(self, acemi: bool = False) -> int:
         """Doğal eksik: her hamurda biraz, arada bir hamurun ya da terazinin şaştığı günde çok. Niyet değil, iş kazasıdır."""
         p, z = self.p, self.akis("hamur")
         if not p.hamur_sapma_binde:
             return 0
         sapma = z.aralik(0, p.hamur_sapma_binde)
-        return p.kotu_hamur_sapma if z() * BINDE < p.kotu_hamur_binde else sapma
+        return p.kotu_hamur_sapma if z() * BINDE < (p.acemi_hamur_binde if acemi else p.kotu_hamur_binde) else sapma
 
     def _yakit(self, f, somun: int, g: int, an: int) -> None:
         """Fırın odunu önce kendi stoğundan, sonra hamallardan, kalanını köyden alır ve yakar (K-0012: odun şehrin içinde)."""
@@ -179,8 +179,9 @@ class UstaMixin:
             self._kayit(f, "firin", "bayat_eve", adet=kalan)
         f.firin["tezgah"] = None
         self._un_bozulur(f, g, an)
-        d = self._satici_sec(f, "un", [(x, x.degirmen) for x in degirmenler], kayit=True)
-        maliyet = d.degirmen["fiyat_binde"] + p.odun_geliri * p.odun_somun_binde   # yenileme maliyeti: un + odun (Codex)
+        d = self._satici_sec(f, "un", [(x, x.degirmen) for x in degirmenler], kayit=True) if degirmenler else None
+        un_binde = d.degirmen["fiyat_binde"] if d else koy * BINDE   # K-0036: şehirde değirmen kalmadıysa yalnız depodaki un pişer
+        maliyet = un_binde + p.odun_geliri * p.odun_somun_binde   # yenileme maliyeti: un + odun (Codex)
         self._fiyat_guncelle(f, f.firin, maliyet, "ekmek")
         f.firin["sabah_gecmisi"] = (f.firin["sabah_gecmisi"] + [[g, f.firin["fiyat_binde"]]])[-p.narh_suresi:]
         # G11 (K-0024, Fable 2.2): fırıncı talebi kendi satış geçmişinden bilir; geçmiş yoksa (açılış) önceki yıllardan
@@ -188,10 +189,12 @@ class UstaMixin:
         pay = (max(x["satildi"] + x["mal_kalmadi"] for x in f.firin["gecmis"]) if f.firin["gecmis"] else
                sum(self.ihtiyac(h) for h in self.haneler if (h.tercih.get("ekmek") == f.id and not h.firin) or h.id == f.id))
         hedef = piyasa.pisirilecek(f.firin["gecmis"], pay, p) + (self.ihtiyac(f) if f.firin["gecmis"] else 0)   # Fable: kendi sofrası satışa sayılmaz
+        if g - f.firin.get("devir_gun", -p.acilis_gun) < p.acilis_gun:   # K-0036: yeni usta müşterisini daha tanımıyor
+            hedef = max(hedef, p.acilis_somun)
         istek = self._emir(f, "pisir", hedef)
         un_lazim = -(-istek * self._gramaj(f) // BINDE)
         alinacak = min(self._emir(f, "un", max(0, un_lazim - self.un_stogu(f))), max(0, p.un_depo - self.un_stogu(f)))
-        alinan = self._un_al(f, d, degirmenler, alinacak, koy, g, an) if alinacak > 0 else 0
+        alinan = self._un_al(f, d, degirmenler, alinacak, koy, g, an) if alinacak > 0 and d else 0
         if "un" in f.firin.get("devir", ()):
             self._kayit(f, "un_al", "aldi", adet=alinan, istenen=self._emir(f, "un", 0), depo=self.un_stogu(f))
             if "pisir" not in f.firin["devir"]:
@@ -208,6 +211,8 @@ class UstaMixin:
     def _girdi_alamiyor(self, f) -> bool:
         """İflas sayacı yalnız girdi alamayanda işler (K-0032 madde 8): depoda unu olan ya da kesesi yeten kendi
         isteğiyle pişirmiyordur; dükkânı müşterisini kaybeder ama o yüzden kapanmaz."""
+        if not any(x.degirmen for x in self.haneler):
+            return False   # K-0036: değirmensiz günün suçu fırıncının değildir
         if "pisir" not in f.firin.get("devir", ()):
             return True
         return not self.un_stogu(f) and self.defter.bakiye[f.hesap] < self.p.un_fiyat
