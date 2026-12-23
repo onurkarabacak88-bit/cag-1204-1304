@@ -248,4 +248,7 @@ Rapor: `raporlar/2026-12-21-grok-oyun.md`. Puanlama Grok'un ücretsiz sınırı 
 | Kaynak merdiveni: birincil, yoksa ikincil, o da yoksa sisteme uygunluk; her şey döneme oturtulamaz | Tasarımcı kararı, 23 Aralık 00:36; K-0035 |
 | Narhı yalnız kadı ilan eder; muhtesip gördüğünü yazar. Yazılmazsa kadı bilmez, kadı uyursa kıtlıkta tavan olmaz | K-0033'ün kalan maddesi, tasarımcı "tek tek düzelt", 23 Aralık; K-0037, uygulandı |
 | Olağan düzen hile yapmaz: hafif kesmek, arpa katmak, narhı aşmak bir karardır; rutin oynayan oyuncunun adına verilmez | Claude, K-0037; uygulandı |
+| Kazanç yapılan işe göre dengelenir; maaş, tavan ya da destekle değil, dengesizliğin nedeni düzeltilerek | Tasarımcı kararı, 23 Aralık 14:32; K-0038, uygulandı |
+| Kod ve testler alan alan denetlenir (Evvel'deki gibi) | Tasarımcı sorusu, 23 Aralık 12:46; K-0038 madde 11, uygulandı |
+| Kira ve giyim birlikte, ayrı kararda | Claude itirazı, K-0038 madde 9; tasarımcı onayına açık |
 | Üç pazar yerine iki (çarşı ve han); vekil makamı düştü | Claude itirazı, K-0037; tasarımcı onayına açık |

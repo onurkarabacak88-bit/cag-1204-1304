@@ -119,7 +119,8 @@ class UstaMixin:
         sira = [d] + sorted((x for x in degirmenler if x.id != d.id), key=lambda x: (x.degirmen["fiyat_binde"], x.id))
         for dg in sira:
             un_pul = piyasa.pul(dg.degirmen["fiyat_binde"])
-            adet = min(hedef - toplam, self.defter.bakiye[f.hesap] // un_pul, self.defter.bakiye[dg.hesap] // koy)
+            adet = min(hedef - toplam, self.defter.bakiye[f.hesap] // un_pul, self.defter.bakiye[dg.hesap] // koy,
+                       self.p.degirmen_gunluk - dg.degirmen["bugun"]["satildi"])   # K-0038: taşın günlük gücü
             if adet <= 0:
                 continue
             if self.koy_yolu_acik() and self.defter.islem([(f.hesap, dg.hesap, adet * un_pul), (dg.hesap, KOY, adet * koy)],

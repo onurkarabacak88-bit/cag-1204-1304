@@ -608,12 +608,14 @@ class HayatMixin:
         burasi = konum(self.mekan, h.id)
         ayrilan = self.ihtiyac(h) * self.p.ekmek_fiyat * len(m.toplar)
         for mal in m.toplar:
+            yer_var = self.p.araci_stok - self.satilabilir(h.id, mal)   # K-0038: bütün parasını satılmayan mala yatırmaz
             for sid, t in sorted(self.teklifler.items()):
                 if t.mal != mal or sid == h.id or konum(self.mekan, sid) != burasi or t.parti not in self.mal.partiler:
                     continue
-                q = min(self.mal.partiler[t.parti].miktar, max(0, self.defter.bakiye[h.hesap] - ayrilan) // t.fiyat)
+                q = min(self.mal.partiler[t.parti].miktar, max(0, self.defter.bakiye[h.hesap] - ayrilan) // t.fiyat, yer_var)
                 if q > 0 and satis(self.defter, self.mal, self.haneler[sid].hesap, h.hesap, t.parti, q, t.fiyat,
                                    self.saat.gun, self.saat.saat, f"{mal}_toplama"):
+                    yer_var -= q
                     self._tezgah_sayac(sid, q)
                     self._kayit(h, "topla", "aldi", mal=mal, adet=q, satici=sid)
         for o in self.haneler:   # sipariş önerisi: malını sattığını bildiği, bugün tezgâhı boş üreticiye (G11)
@@ -621,6 +623,7 @@ class HayatMixin:
             if (om is None or o.id == h.id or om.cikti not in m.toplar or om.girdi is None
                     or konum(self.mekan, o.id) != burasi or not self.bilir(h.id, "satar", f"{om.cikti}:{o.id}")
                     or (o.id in self.teklifler and self.serbest_partiler(o.id, om.cikti))
+                    or self.satilabilir(h.id, om.cikti) >= self.p.araci_stok
                     or any(y.alacakli == h.id and y.borclu == o.id for y in self.acik_yukumlulukler(h.id))):
                 continue
             fiyat = self._mal_fiyati(om.cikti)
@@ -702,7 +705,7 @@ class HayatMixin:
         p, an = self.p, self.saat.saat
         koy_butce = (getattr(self, "_koy_kalan", 0)   # zanaat malından artan, artı alet ve ip için ayrı pay
                      + (self.defter.bakiye[KOY] * p.koy_alet_binde // BINDE if self.koy_yolu_acik() else 0))
-        for h in self.haneler:
+        for h in self.akis("dis_alim").karistir(list(self.haneler)):   # K-0038: köy ve kervan satıcı ayırmaz
             m = self.katalog_meslegi(h)
             if m is None:
                 continue
@@ -711,6 +714,9 @@ class HayatMixin:
                 fiyat = self._mal_fiyati(mal)
                 if m.tip == "araci":
                     fiyat = fiyat * p.tuccar_kar_binde // BINDE
+                if ("koy" in m.alici and 0 < koy_butce < fiyat and self.serbest_partiler(h.id, mal)
+                        and self.akis("dis_alim")() * fiyat < koy_butce):
+                    koy_butce = fiyat   # K-0038: köy pahalı alet için biriktirir; ortalamada bütçesini aşmaz
                 if "koy" in m.alici and koy_butce >= fiyat:
                     koy_butce -= self._dis_sat(h, mal, KOY, fiyat, koy_butce, "koy_alimi", g, an)
                 if "kervan" in m.alici:

@@ -12,11 +12,12 @@ from __future__ import annotations
 from typing import Dict, List, Optional, Tuple
 
 from cekirdek.defter import PUL_PER_G
-from cekirdek.eylemler import KARARLAR
+from cekirdek.eylemler import KARARLAR, MAKAM_ADI
 from cekirdek.mekan import EYLEM_YERI, YERLER, acik_saatler
 from cekirdek.planlayici import BEKLE
 
 from . import carsi_metin
+from .turkce import DAYANAK_ADI, HESAP_ADI
 
 AYLAR = ("", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
 YER_DE = {"ev": "evdesin", "carsi": "çarşıdasın", "han": "handasın", "kapi": "kapıdasın", "bag": "bağlardasın"}
@@ -79,7 +80,8 @@ class Oturum:
     def _ad(self, hane: int) -> str:
         h = self.d.haneler[hane]
         hy = next((x for x in self.d.katalog.hayatlar if x.ad == h.ad), None)
-        return hy.lakap if hy else h.ad
+        makam = self.d.makami(hane)
+        return hy.lakap if hy else (MAKAM_ADI[makam] if makam else h.ad)
 
     def ekran(self) -> str:
         d, h = self.d, self.h
@@ -113,7 +115,7 @@ class Oturum:
                 ne = pul_metni(y["kalan"]) if y["edim"] == "pul" else f"{y['kalan']} {_mal(y['edim'])}"
                 yon = f"borcun: {ne} → {self._ad(y['karsi'])}" if y["ben_borclu"] else f"alacağın: {ne} ← {self._ad(y['karsi'])}"
                 durum = " — VADESİ GEÇTİ" if y["durum"] == "gecikti" else ""
-                sat.append(f"  #{y['no']} {yon} ({y['dayanak']}), vade: {y['vade'] + 1}. gün akşamı{durum}")
+                sat.append(f"  #{y['no']} {yon} ({DAYANAK_ADI.get(y['dayanak'], y['dayanak'])}), vade: {y['vade'] + 1}. gün akşamı{durum}")
         sat += carsi_metin.tellal(g) + carsi_metin.bolumler(self, g)
         for o in g.get("oneriler", []):
             if carsi_metin.oneri(self, o):
@@ -150,7 +152,7 @@ class Oturum:
             if x.gun == gun and self.h.hesap in (x.kaynak, x.hedef):
                 hesap[x.tur] = hesap.get(x.tur, 0) + (x.pul if x.hedef == self.h.hesap else -x.pul)
         if hesap:
-            cik.append("kese: " + ", ".join(f"{k.replace('_', ' ')} {'+' if v >= 0 else '−'}{pul_metni(abs(v))}"
+            cik.append("kese: " + ", ".join(f"{HESAP_ADI.get(k, k.replace('_', ' '))} {'+' if v >= 0 else '−'}{pul_metni(abs(v))}"
                                             for k, v in hesap.items()))
         ac = [o for o in d.saat.gunluk if o.gun == gun and o.tur == "aclik" and o.aktor == self.hane]
         if ac:
@@ -164,6 +166,8 @@ class Oturum:
         carsi = carsi_metin.kayit(self, k)
         if carsi is not None:
             return carsi
+        if e == "ekmek_al" and s == "aldi" and not k.get("adet"):   # ekmeği yetiyordu, katığa bakmıştı
+            return f"{k['katik']} günlük katık aldın" if k.get("katik") else "ekmek gerekmedi, katık alamadın"
         kim = lambda a: self._ad(k[a]) if isinstance(k.get(a), int) and 0 <= k[a] < len(self.d.haneler) else "biri"
         metin = {
             ("is_ara", "isverene"): f"{kim('veren')} seni gündeliğe tuttu",
@@ -192,7 +196,7 @@ class Oturum:
             ("ode", "bulamadi"): f"ödemek istedin ama alacaklın ({kim('muhatap')}) orada değildi",
             ("talep", "istedi"): f"alacağını istedin (borçlu: {kim('muhatap')})",
             ("talep", "bulamadi"): f"borçlunu bulamadın ({kim('muhatap')})",
-            ("soz", "verdi"): f"söz verdin: {k.get('miktar')} {_mal(k.get('edim', ''))} → {kim('alacakli')} ({k.get('dayanak')})",
+            ("soz", "verdi"): f"söz verdin: {k.get('miktar')} {_mal(k.get('edim', ''))} → {kim('alacakli')} ({DAYANAK_ADI.get(k.get('dayanak'), k.get('dayanak'))})",
             ("soz", "gecikti"): f"söz #{k.get('y')} vadesinde ödenmedi",
             ("topla", "aldi"): f"{k.get('adet')} {_mal(k.get('mal', ''))} topladın (satan: {kim('satici')})",
             ("topla", "avans_verdi"): f"sipariş için {k.get('avans')} pul avans verdin (üretici: {kim('muhatap')})",
@@ -244,6 +248,8 @@ class Oturum:
             carsi = carsi_metin.bilgi(self, b, kaynak[b.kaynak])
             if carsi is not None:
                 cik += [carsi] if carsi else []
+            elif b.konu == "satar" and int(parca[1]) == self.hane:
+                continue   # kendi sattığını söylentiden öğrenmez
             elif b.konu == "satar":
                 cik.append(f"{self._ad(int(parca[1]))} {_mal(parca[0])} satıyor ({kaynak[b.kaynak]})")
             elif b.konu == "soz_bozdu" and int(parca[0]) != self.hane:
@@ -256,10 +262,11 @@ class Oturum:
                 cik.append(f"{self._ad(b.deger)} yankesici ({kaynak[b.kaynak]})")
             elif b.konu == "ip_egirir":
                 cik.append(f"{self._ad(b.deger)} evinde ip eğiriyor ({kaynak[b.kaynak]})")
+        cik = list(dict.fromkeys(cik))[-12:] + carsi_metin.ustalar(self, d.bilgiler.get(self.hane, [])[-60:], kaynak)
         kapi = [b for b in d.bilgiler.get(self.hane, []) if b.konu == "kapilar"]
         if kapi:
             cik.append("kapılar kapalı" if kapi[-1].deger else "kapılar açık")
-        return cik[-12:]
+        return cik
 
     # ── komut ──
     def cevir(self, metin: str) -> Tuple[List[dict], List[str]]:

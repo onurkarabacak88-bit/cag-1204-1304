@@ -69,6 +69,13 @@ def test_kadi_narhi_elle_koyar_ve_kaldirir():
     assert not d.narh, "makamı olmayan narh ilan etti"
 
 
+def test_narh_esnafi_zararina_satisa_zorlayamaz():
+    d, m, k, y = _dunya()
+    d.niyet_ver(0, k.id, [{"e": "bekle"}] * 2 + [{"e": "narh", "pul": 1}])
+    d.gun_isle()
+    assert d.narh["ekmek"] >= d.koy_bugday() * BINDE, "insan kadı bir komutla bütün fırınları batırabiliyor"
+
+
 def test_egri_satici_narha_uymaz_yakalanir():
     d, m, k, y = _dunya()
     f = next(h for h in d.haneler if h.firin and h.id != y.id)

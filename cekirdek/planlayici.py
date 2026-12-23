@@ -36,7 +36,7 @@ def karar(aktor, gorunum: Dict) -> List[dict]:
         if carsi:
             plan[carsi[0]] = {"e": "firin_isle"}       # tezgâh açılır, çarşı kapanana kadar fırıncı orada
             is_bitti = carsi[0]
-    elif tur == "hamal":
+    elif tur == "hamal" or gorunum.get("darda"):
         t = _ilk(han)
         if t is not None:
             plan[t] = {"e": "is_ara"}

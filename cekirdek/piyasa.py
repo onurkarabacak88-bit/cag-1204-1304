@@ -42,7 +42,7 @@ def yeni_fiyat(g: Dict, p: Parametreler = VARSAYILAN) -> int:
     talep_fazlasi = g["mal_kalmadi"] * BINDE // pisen          # binde: pişenin yüzde kaçı kadar eli boş döndü
     arz_fazlasi = g["pahali_buldu"] * BINDE // pisen   # satılamayan mal miktarı azaltır, fiyatı değil (Fable, Codex)
     sinyal = talep_fazlasi - arz_fazlasi
-    hedef = maliyet * (BINDE + p.kar_payi_binde) // BINDE
+    hedef = maliyet * (BINDE + g.get("kar_binde", p.kar_payi_binde)) // BINDE
     if f < maliyet:                                            # maliyet bir gecede arttıysa (kıtlık) fiyat hemen maliyete çıkar
         f = maliyet
     if abs(sinyal) <= p.olu_bant_binde:                        # ölü bant: yalnız hedefe ve rakibe doğru hafif çekim
@@ -158,6 +158,23 @@ def kervansiz_dis_satislar(d) -> List:
     from .defter import DIS
     return [x for x in d.defter.hareketler
             if (x.kaynak == DIS and not _kervan_mi(x.hedef)) or (x.hedef == DIS and not _kervan_mi(x.kaynak))]
+
+
+def gecim_oranlari(d) -> Dict[int, int]:
+    """K-0038: hanenin kazancı, yediğinin kaç bindesi (1000: yalnız boğazına yetiyor). Kazanç = kesedeki artış + sofra ve
+    lüks gideri + fırıncının kendi tezgâhından yediği. Açılış fiyatlarıyla ölçülür; dünya durumunu değiştirmez."""
+    p, gun, harcanan, kese = d.p, max(1, d.saat.gun), {}, {}
+    for x in d.defter.hareketler:
+        kese[x.hedef] = kese.get(x.hedef, 0) + x.pul
+        kese[x.kaynak] = kese.get(x.kaynak, 0) - x.pul
+        if x.tur in ("ekmek", "katik", "luks_alimi"):
+            harcanan[x.kaynak] = harcanan.get(x.kaynak, 0) + x.pul
+    cik = {}
+    for h in d.haneler:
+        ekmek = d.ihtiyac(h) * p.ekmek_fiyat * gun
+        kazanc = kese.get(h.hesap, 0) + harcanan.get(h.hesap, 0) + (ekmek if h.firin else 0)
+        cik[h.id] = kazanc * BINDE // max(1, ekmek + d.katik_ihtiyac(h) * p.katik_fiyat * gun)
+    return cik
 
 
 def sehir_kesesi(d) -> int:

@@ -9,6 +9,8 @@ from typing import Dict, List, Optional, Tuple
 
 from cekirdek.eylemler import DOSYA_TURLERI, KUSUR_ADI, MAKAM_ADI, MAKAM_EYLEMLERI, PAZARLAR
 
+from .turkce import iyelik, tamlayan, yonelme
+
 YARDIM = """
 Dükkân sahibinin sabah kararları (tur harcamaz; bir kez dokunduğun iş "olağan" diyene kadar senindir):
   fiyat 12  /  fiyat olağan                  malının tanesini kaça satacağın (bir kez konunca sürer)
@@ -246,8 +248,8 @@ def _dukkan(k: Dict) -> List[str]:
             satir += f" · son un alışın: {adet} ölçü, {pul} pul"
         sat.append(satir)
         sat.append("  senin üstündeki işler: " + (", ".join(sen[x] for x in k["devir"]) or "yok, dükkân olağan düzende")
-                   + (f" · somunu ölçülünün {yuzde(k['gramaj'])}'i kesiyorsun" if k["gramaj"] else "")
-                   + (f" · ununun {yuzde(k['karisim'])}'i arpa" if k["karisim"] else ""))
+                   + (f" · somunu ölçülünün {iyelik(yuzde(k['gramaj']))} kesiyorsun" if k["gramaj"] else "")
+                   + (f" · ununun {iyelik(yuzde(k['karisim']))} arpa" if k["karisim"] else ""))
     return sat
 
 
@@ -260,8 +262,9 @@ def _bos_dukkanlar(ot, b: Dict) -> List[str]:
 def _delil(ot, d: Dict) -> str:
     if not d["deliller"]:
         return "delil yazılmamış"
-    ad = {"tarti": lambda x: f"terazide {yuzde(x['deger'])} geldi", "ilan": lambda x: f"ilan ettiği fiyat {x['deger']} pul",
-          "depo": lambda x: f"depoda {x['deger']} ölçü un görüldü", "hamur": lambda x: f"hamurunun {yuzde(x['deger'])}'i arpa", "yas": lambda x: f"{x['deger']} günlük ekmek taze fiyatına",
+    tarti = [str(x["deger"] // 10) for x in d["deliller"] if x["tur"] == "tarti"]
+    ad = {"tarti": lambda x: "terazide yüzde " + ", ".join(dict.fromkeys(tarti)) + " geldi", "ilan": lambda x: f"ilan ettiği fiyat {x['deger']} pul",
+          "depo": lambda x: f"depoda {x['deger']} ölçü un görüldü", "hamur": lambda x: f"hamurunun {iyelik(yuzde(x['deger']))} arpa", "yas": lambda x: f"{x['deger']} günlük ekmek taze fiyatına",
           "tanik": lambda x: f"tanık: {ot._ad(x['kim'])}"}
     return ", ".join(dict.fromkeys(ad[x["tur"]](x) for x in d["deliller"]))
 
@@ -293,7 +296,7 @@ def _makam(ot, c: Dict) -> List[str]:
         if gor:
             ad = {"bugday": "buğday kapıda", "ekmek": "en pahalı ekmek", "un": "en pahalı un"}
             sat.append("  gördüğün fiyatlar: " + ", ".join(f"{ad[a]} {f} pul ({gun + 1}. gün)" for a, (gun, f) in gor.items()))
-    for r in m.get("raporlar", []):
+    for r in m.get("raporlar", [])[-1:]:   # en son yazı; eskileri fiyatı artık söylemez
         ad = {"bugday": "buğday", "ekmek": "ekmek", "un": "un"}
         sat.append(f"  muhtesibin yazısı #{r['no']} ({r['gun'] + 1}. gün): " + ", ".join(f"{b} {r[a]} pul" for a, b in ad.items() if a in r))
     for d in m["dosyalar"]:
@@ -326,18 +329,28 @@ def oneri(ot, o: Dict) -> Optional[str]:
     return metin and f"Gizli teklif #{o['no']}: {metin} — kabul {o['no']} ya da reddet {o['no']}"
 
 
+def ustalar(ot, bilgiler, kaynak: Dict[str, str]) -> List[str]:
+    """Tartı bilgisi ustaya göre toplanır: her gün için bir söz, kendi gördüğü söylentiden önce gelir."""
+    sira = {"kendi": 0, "gordu": 1}
+    gunler: Dict[int, Dict[int, tuple]] = {}
+    for b in bilgiler:
+        if b.konu not in ("hafif", "tarti", "tartisi_dogru"):
+            continue
+        p = [int(x) for x in str(b.deger).split(":")]
+        ne = "doğru" if b.konu == "tartisi_dogru" else (yuzde(p[2]) if len(p) > 2 and p[2] else "hafif")
+        yeni = (sira.get(b.kaynak, len(sira)), "tarttırdın" if b.konu == "tarti" else kaynak[b.kaynak], ne)
+        g = gunler.setdefault(p[0], {})
+        g[p[1]] = min(g.get(p[1], yeni), yeni)
+    return [f"{tamlayan(ot._ad(u))} somunu: " + ", ".join(f"{g + 1}. gün {ne} ({k})" for g, (_, k, ne) in sorted(v.items())[-3:])
+            for u, v in gunler.items()]
+
+
 def bilgi(ot, b, kaynak: str) -> Optional[str]:
-    if b.konu == "bos_dukkan":
-        return ""   # ekranda kendi bölümünde durur
-    if b.konu not in ("tarti", "hafif", "tartisi_dogru", "rusvet"):
+    if b.konu in ("bos_dukkan", "hafif", "tarti", "tartisi_dogru"):
+        return ""   # ekranda kendi bölümünde ya da ustaya göre toplu durur (ustalar)
+    if b.konu != "rusvet":
         return None
     p = [int(x) for x in str(b.deger).split(":")]
-    if b.konu == "tarti":
-        return f"{ot._ad(p[0])}: {p[1] + 1}. gün tarttırdın, ölçülünün {yuzde(p[2])}'i"
-    if b.konu == "tartisi_dogru":
-        return f"{ot._ad(p[0])}: {p[1] + 1}. gün tartısı doğru çıktı ({kaynak})"
-    if b.konu == "hafif":
-        return f"{ot._ad(p[0])}: {p[1] + 1}. gün somunu hafif geldi" + (f", {yuzde(p[2])}" if p[2] else "") + f" ({kaynak})"
     return f"{ot._ad(p[1])}, {ot._ad(p[0])} ile dosya #{p[2]} için para alıp verdi ({kaynak})"
 
 
@@ -365,14 +378,14 @@ def kayit(ot, k: Dict) -> Optional[str]:
     if (e, s) == ("sor", "anlatti") or (e, s) == ("kulak_ver", "duydu") and k.get("konu") in ("hafif", "rusvet"):
         a = "muhatap" if e == "sor" else "kimden"
         p = [int(x) for x in str(k["deger"]).split(":")]
-        ne = (f"{ot._ad(p[0])}'in somunu {p[1] + 1}. gün hafif geldi" if k["konu"] == "hafif"
-              else f"{ot._ad(p[1])}, {ot._ad(p[0])}'e dosya kapansın diye para verdi")
+        ne = (f"{tamlayan(ot._ad(p[0]))} somunu {p[1] + 1}. gün hafif geldi" if k["konu"] == "hafif"
+              else f"{ot._ad(p[1])}, {yonelme(ot._ad(p[0]))} dosya kapansın diye para verdi")
         kaynak = {"gordu": "gözümle gördüm", "kendi": "gözümle gördüm"}.get(k.get("kaynak"), "ben de duydum")
         return f"{kim(a)} anlattı: \"{ne}\"" + (f" ({kaynak})" if e == "sor" else "")
     return {
         ("fiyat", "kondu"): f"fiyatını koydun: {_mal(k.get('mal'))} {k.get('pul')} pul",
         ("fiyat", "olagan"): "fiyatı olağan düzene bıraktın",
-        ("gramaj", "kondu"): f"somunu ölçülünün {yuzde(k.get('binde', 0))}'i ağırlıkta kestin",
+        ("gramaj", "kondu"): f"somunu ölçülünün {iyelik(yuzde(k.get('binde', 0)))} ağırlıkta kestin",
         ("karistir", "kondu"): f"ununa {yuzde(k.get('binde', 0))} arpa katıyorsun" + (", müşteriye söylüyorsun" if k.get("acik") else ""),
         ("karistir", "olagan"): "has undan pişiriyorsun",
         ("bildir", "yazdi"): f"gördüğün fiyatları kadıya yazdın (#{k.get('no')})",
@@ -391,7 +404,7 @@ def kayit(ot, k: Dict) -> Optional[str]:
                             + "; yarın sabahtan itibaren kararlar sende",
         ("devral", "devredildi"): f"dükkânını {kim('muhatap')} tuttu, {k.get('pul')} pul devir bedeli aldın",
         ("dukkan_birak", "birakti"): f"{DUKKAN_ADI.get(k.get('tur'))} işini bıraktın; dükkân boş, isteyen tutabilir",
-        ("tart", "tartti"): f"{kim('hedef')} tezgâhından bir {_mal(k.get('mal'))} tarttırdın: ölçülünün {yuzde(k.get('olcu', 0))}'i" + (", rengi esmer" if k.get("esmer") else ""),
+        ("tart", "tartti"): f"{kim('hedef')} tezgâhından bir {_mal(k.get('mal'))} tarttırdın: ölçülünün {iyelik(yuzde(k.get('olcu', 0)))}" + (", rengi esmer" if k.get("esmer") else ""),
         ("sor", "bilmiyor"): f"{kim('muhatap')}: \"bir şey bilmiyorum\" dedi", ("sor", "bulamadi"): f"{kim('muhatap')} orada değildi, soramadın",
         ("sikayet", "yazdirdi"): f"{kim('hedef')} hakkında şikâyetini yazdırdın ({TUR_ADI.get(k.get('sebep'))}), "
                                  + {"muhtesip": "muhtesibe gidecek", "temsilci": "sultanın temsilcisine gidecek",

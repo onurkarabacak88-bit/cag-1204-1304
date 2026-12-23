@@ -138,6 +138,7 @@ haksız karar → E) rüşvet, hatır, sır ve temsilcinin asgari gözü → F) 
 Her dilim tek başına oynanır biter; insan deneyi geçmeden sonrakine geçilmez. Tarih çizgisi: K-0034.
 **Yapıldı:** kapanan dükkânın devralınması (K-0036); K-0016'nın "son fırın koruması kalkar" maddesi de kapandı.
 **Sıradaki:** (1) insan deneyi: Yusuf, Hatice, Hasan ve muhtesip koltuğuyla bir hafta; (2) hamalın kesesinde biriken para ve kira;
-(3) huzurun kervana ve müşteriye etkisi, şehir kesesinin harcanması; (4) birkaç pulla ayakta duran ama un veremeyen değirmen;
-(5) `gun_isle` alan alan bölünsün, testler alana göre etiketlensin (tasarımcı sorusu, 23 Aralık: Evvel'deki gibi alan alan denetim).
+(3) huzurun kervana ve müşteriye etkisi, şehir kesesinin harcanması; (4) ev ve zanaat malının fiyatı da oynasın;
+(5) zengin tüccarın kazancı ve saracın rakipsizliği.
+**K-0038 ile yapıldı:** kazanç dengesi, un veremeyen değirmenin kapanması, günün alanlara bölünmesi, alan etiketli testler.
 **K-0037 ile yapıldı:** narhı kadı ilan eder, iki pazar (çarşı ve han), gözcü, karışık un ve bayat, tehdit, uzlaştırma, makama insan.

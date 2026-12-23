@@ -564,7 +564,8 @@ class CarsiMixin:
 
     def _narh_ilan(self, neden: str, ekmek_pul: Optional[int]) -> None:
         p, un = self.p, narh_tavani(self.koy_bugday() * BINDE, self.p)
-        self.narh = {"un": un, "ekmek": ekmek_pul * BINDE if ekmek_pul else narh_tavani(un, p), "bitis": self.saat.gun + p.narh_suresi}
+        alt = self.koy_bugday() * BINDE + p.odun_geliri * p.odun_somun_binde   # K-0038: esnafı zararına satışa zorlayan narh ilan edilemez
+        self.narh = {"un": un, "ekmek": max(alt, ekmek_pul * BINDE) if ekmek_pul else narh_tavani(un, p), "bitis": self.saat.gun + p.narh_suresi}
         if ekmek_pul:
             self.narh["elle"] = 1
         self.saat.yaz("narh", -1, basladi=True, neden=neden, ekmek=self.narh["ekmek"], un=un)
