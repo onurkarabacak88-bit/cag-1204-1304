@@ -2,6 +2,7 @@
 
 Akış: oyun kurulur → her hayatın bir anahtarı olur → oyuncular katılır (ekranı ilk okuyuş katılmaktır) →
 oyunu kuran "başlat" der (ya da sekiz hayatın sekizi katılır) → katılan bütün oturumlar planını yollayınca gün işler.
+Muhtesip ve Kadı koltuklarının da anahtarı vardır; beklenmezler, boşsa bot oturur.
 Katılmayan hayatları botlar aynı kurallarla yaşatır (M5). Başlamadan yollanan plan ilk günün planıdır.
 Yalnız GET ile de oynanır (web okuyabilen yapay zekâlar için): /h/{oyun}/{anahtar} ekran, ?k=komutlar plan.
 Anahtar bir oturum ayırıcısıdır, kimlik bilgisi değildir; oyun bellekte durur, sunucu yeniden başlarsa silinir.
@@ -13,6 +14,7 @@ import threading
 from typing import Dict, Optional
 
 from cekirdek import Dunya
+from cekirdek.eylemler import MAKAM_ADI
 
 from .carsi_metin import YARDIM_MAKAM
 from .oturum import YARDIM, Oturum
@@ -29,11 +31,14 @@ def oyun_kur(tohum: int) -> dict:
             OYUNLAR.pop(eski)
         d = Dunya(tohum)
         oyun = secrets.token_hex(4)
-        anahtarlar = {secrets.token_hex(6): ad for ad in d.hayat_haneleri}
+        makamlar = {MAKAM_ADI[m]: h for m, h in d.makamlar.items()}   # K-0037: anahtar kişiye aittir; azledilen hanesiyle sürdürür
+        haneler = {**d.hayat_haneleri, **makamlar}
+        anahtarlar = {secrets.token_hex(6): ad for ad in haneler}
         kurucu = secrets.token_hex(6)
-        OYUNLAR[oyun] = {"d": d, "anahtar": anahtarlar, "kurucu": kurucu, "katilan": set(), "hazir": set(), "sira": len(OYUNLAR),
+        OYUNLAR[oyun] = {"d": d, "anahtar": anahtarlar, "haneler": haneler, "kurucu": kurucu, "katilan": set(), "hazir": set(), "sira": len(OYUNLAR),
                          "tohum": tohum, "basladi": False}
-        return {"oyun": oyun, "tohum": tohum, "kurucu": kurucu, "hayatlar": {ad: a for a, ad in anahtarlar.items()}}
+        return {"oyun": oyun, "tohum": tohum, "kurucu": kurucu, "hayatlar": {ad: a for a, ad in anahtarlar.items() if ad not in makamlar},
+                "makamlar": {ad: a for a, ad in anahtarlar.items() if ad in makamlar}}
 
 
 def _bul(oyun: str, anahtar: str):
@@ -41,7 +46,7 @@ def _bul(oyun: str, anahtar: str):
     if o is None or anahtar not in o["anahtar"]:
         return None, None
     d = o["d"]
-    return o, Oturum(d, d.hayat_haneleri[o["anahtar"][anahtar]])
+    return o, Oturum(d, o["haneler"][o["anahtar"][anahtar]])
 
 
 def katil(oyun: str, anahtar: str) -> Optional[str]:
@@ -81,7 +86,7 @@ def _gun_isle(o: dict) -> Optional[str]:
     """Günü bir bütün olarak işletir: hata olursa dünya gün başındaki kayda döner, yarım gün kalmaz (Fable)."""
     yedek = o["d"].kaydet()
     for a in o["katilan"] - o["hazir"]:   # K-0033: gelmeyenin evini olağan düzeni yaşatır; onun yerine karar verilmez
-        h = o["d"].haneler[o["d"].hayat_haneleri[o["anahtar"][a]]]
+        h = o["d"].haneler[o["haneler"][o["anahtar"][a]]]
         o["d"].niyet_ver(o["d"].saat.gun, h.id, o["d"].olagan_plan(h))
     try:
         o["d"].calistir(1)
@@ -112,7 +117,7 @@ def plan_yolla(oyun: str, anahtar: str, metin: str, gun: Optional[int] = None) -
             return {"hatalar": hatalar, "gun_isledi": False, "ekran": ot.ekran()}
         o["hazir"].add(anahtar)
         isledi = False
-        if len(o["katilan"]) == len(o["anahtar"]):
+        if {a for a, ad in o["anahtar"].items() if ad in o["d"].hayat_haneleri} <= o["katilan"]:
             o["basladi"] = True
         if o["basladi"] and o["katilan"] <= o["hazir"]:
             hata = _gun_isle(o)

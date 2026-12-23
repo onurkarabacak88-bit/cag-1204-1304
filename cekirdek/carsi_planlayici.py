@@ -31,6 +31,35 @@ def plan_ekle(plan: List[dict], g: Dict) -> List[dict]:
     return plan
 
 
+def narh_dar_geliyor(dk: Dict, narh: int) -> bool:
+    """Narh ancak satıcının kendi fiyatını kesiyorsa aşılır; pahalı diye malı tezgâhta kalan satıcı da ısrar etmez."""
+    dun = dk["dun"] or {}
+    satildi = dun.get("satildi", 0)
+    return dk["fiyat"] >= narh and satildi >= dun.get("pisirildi", 0) - satildi
+
+
+def dukkan_kararlari(ben: int, g: Dict) -> List[dict]:
+    """Bot ustanın sabah kararları: sıkışan eğri huylu hafif keser ya da arpa katar, narhı aşar; sıkışıklığı geçince ya da
+    yakalanınca düzelir. Yalnız değişen karar yazılır. Oyuncunun olağan düzeni bunları içermez: hile bir karardır."""
+    c, dk = g.get("carsi"), g.get("dukkan")
+    if not c or not dk:
+        return []
+    ister = []   # (karar, yürürlükte mi, istenen niyet ya da None)
+    if "un" in dk and hafif_keser(ben):
+        ister.append(("gramaj", dk["gramaj"], {"binde": c["hile_gramaj"]} if c["sikisik"] else None))
+    elif "un" in dk:
+        ister.append(("karistir", dk["karisim"], {"binde": c["hile_karisim"]} if c["sikisik"] else None))
+    narh = g.get("narh", {}).get(dk["mal"])
+    ister.append(("fiyat", dk["fiyat_bende"], {"pul": -(-narh * c["narh_asim"] // c["binde"])} if narh and c["sikisik"] and narh_dar_geliyor(dk, narh) else None))
+    cik = []
+    for e, simdi, istek in ister:
+        if istek and not simdi:
+            cik.append({"e": e, "gecici": True, **istek})
+        elif not istek and e in dk["gecici"]:   # yalnız kendi geçici kararını geri alır; bilerek konmuş karara dokunmaz
+            cik.append({"e": e})
+    return cik
+
+
 def kendi_dosyasi(c: Dict, g: Dict) -> List[dict]:
     """Hakkında dosya açılan esnaf: huyuna ve kesesine göre rüşvet dener ya da kusurunu kabul eder; delilsiz cezaya itiraz eder."""
     cik = []
@@ -55,6 +84,8 @@ def teklif_cevabi(c: Dict, g: Dict) -> List[dict]:
             al = c["egri"]
         elif o["tur"] == "hatir":
             al = o["veren"] in c["dostlar"]
+        elif o["tur"] == "tehdit":   # ancak karşısındaki onun sırrını biliyorsa
+            al = o["veren"] in c["kozlular"]
         elif o["tur"] == "sus_payi":
             al = c["egri"] and o["pul"] <= c["ceza_birim"] and g["kese"] >= o["pul"]
         else:
@@ -67,11 +98,14 @@ def muhtesip_gunu(m: Dict, c: Dict) -> List[dict]:
     """Önce açık dosyalar, sonra pazar; teftişte önce şikâyet edilen, sonra en uzun süredir bakılmayan dükkân."""
     cik = [{"e": "hukum", "dosya": d["no"], **hukum_sec(d, c)} for d in m["dosyalar"] if d["hukme_hazir"]]
     sikayetli = [s["hedef"] for s in m["sikayetler"] if s["sebep"] in DOSYA_TURLERI and s["asilsiz"] <= 1]
+    if rapor_yazmali(m):
+        cik.append({"e": "bildir"})
     if not (m["gezi_gunu"] or sikayetli):
         return cik
     cik.append({"e": "gez", "yer": m["pazar"]})
     acik = {d["sanik"] for d in m["dosyalar"]}
-    sira = sikayetli + ([x for x, _ in sorted(m["dukkanlar"], key=lambda a: (a[1], a[0]))] if m["gezi_gunu"] else [])
+    sira = sikayetli + ([x for x, _ in sorted(m["dukkanlar"], key=lambda a: (a[1], a[0]))
+                         if m["isyerleri"].get(str(x)) == m["pazar"]] if m["gezi_gunu"] else [])
     hedefler = [x for x in dict.fromkeys(sira) if x not in acik]
     return cik + [{"e": "teftis", "hedef": x} for x in hedefler[:m["teftis_gunluk"]]]
 
@@ -88,7 +122,8 @@ def hukum_sec(d: Dict, c: Dict) -> Dict:
 
 def kadi_gunu(m: Dict) -> List[dict]:
     """Kadı yalnız dosyadaki delile bakar: güçlü delil varsa onaylar, yoksa bozar."""
-    return [{"e": "hukmet", "dosya": d["no"], "karar": "onayla" if d["delil"] else "boz"}
+    narh = [{"e": "narh"}] if m["raporlar"] and not m["narh_var"] else []
+    return narh + [{"e": "hukmet", "dosya": d["no"], "karar": "onayla" if d["delil"] else "boz"}
             for d in m["dosyalar"][:m["kadi_gunluk"]]]
 
 
@@ -101,14 +136,33 @@ def musteri(c: Dict) -> List[dict]:
     for usta, eksik in c["taze_tarti"].items():
         if eksik and usta not in c["sikayetim"] and c["muhtesip"] is not None:
             cik.append({"e": "sikayet", "hedef": usta, "sebep": "gramaj"})
+    for usta, kac in c["esmerler"].items():
+        if kac >= c["supheli"] and usta not in c["sikayetim"] and c["muhtesip"] is not None:
+            cik.append({"e": "sikayet", "hedef": usta, "sebep": "karisim"})
     if c["gordugu_rusvet"] and not c["egri"] and c["muhtesip"] is not None and c["muhtesip"] not in c["sikayetim"]:
         cik.append({"e": "sikayet", "hedef": c["muhtesip"], "sebep": "rusvet"})
     return cik
 
 
-def bot_gramaji(egri: bool, eriyor: bool, korkuyor: bool, olculu: int, hafif: int) -> int:
-    """Usta ancak üç şey bir araya gelince hafif keser: huyu, sıkışan kesesi ve yakın zamanda yakalanmamış olması."""
-    return hafif if egri and eriyor and not korkuyor else olculu
+def kural_cigner(egri: bool, eriyor: bool, korkuyor: bool) -> bool:
+    return egri and eriyor and not korkuyor
+
+
+def hafif_keser(kimlik: int) -> bool:
+    """Eğri ustanın alışkanlığı: kimi hafif keser, kimi una arpa katar."""
+    return not kimlik & 1
+
+
+def rapor_yazmali(m: Dict) -> bool:
+    """Bot muhtesip gördüğü fiyat olağanın üstündeyse kadıya yazar: buğday kıtlık eşiğini, ya da ekmek unun, un buğdayın suistimal katını aşmışsa."""
+    gor = m["gordugu"]
+    if m["narh_var"] or m["raporladi"] or not gor:
+        return False
+    olcek = m["binde"]
+    if "bugday" in gor and gor["bugday"][1] * olcek >= m["olagan_bugday"] * m["kitlik_esik"]:
+        return True
+    return any(mal in gor and girdi in gor and gor[mal][1] * olcek > gor[girdi][1] * m["suistimal_esik"]
+               for mal, girdi in (("ekmek", "un"), ("un", "bugday")))   # değirmenci de fırıncı gibi: girdisinin katına satamaz
 
 
 def gezi_gunu(gun: int, bosluk: int, sans: float) -> bool:

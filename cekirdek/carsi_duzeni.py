@@ -19,10 +19,11 @@ from dataclasses import asdict, dataclass, field
 from typing import Dict, List, Optional, Tuple
 
 from . import carsi_planlayici as bot
-from .eylemler import (BASAMAKLAR, CEVAPLAR, DOSYA_TURLERI, HUKUMLER, KADI, KADI_HUKUMLERI, MAKAMLAR, MUHTESIP, PAZARLAR,
+from .eylemler import (BASAMAKLAR, CEVAPLAR, DOSYA_TURLERI, HUKUMLER, KADI, KADI_HUKUMLERI, KARARLAR, MAKAMLAR, MUHTESIP, PAZARLAR,
                        SEBEPLER, SIRLAR, TABLO, TEKLIFLER)
 from .mekan import konum
 from .parametreler import BINDE, GUN_SAAT
+from .piyasa import narh_gerekli_mi, narh_tavani, ortalama, pul
 from .saat import alt_zar
 
 HAZINE, EMANET = "hazine", "emanet"
@@ -68,10 +69,13 @@ class CarsiMixin:
         self.huylar: Dict[int, int] = {}
         self.korkular: Dict[int, int] = {}       # hane → bu güne kadar uslu durur (botun kendi korkusu)
         self.sofra_izi: Dict[int, List[int]] = {}
+        self.esmer_izi: Dict[int, List[list]] = {}   # [gün, ustası]: esmer ekmek kimden alınmıştı
         self.son_sofra: Dict[int, list] = {}     # hane → [gün, yenen, doyuldu mu]: herkes kendi sofrasını bilir
         self.susanlar: List[List[int]] = []      # [bilen, fail]
         self.duzen: Dict[str, str] = {}
         self.azledilenler: List[int] = []
+        self.raporlar: List[dict] = []           # muhtesipten kadıya: gördüğü fiyatlar (K-0037)
+        self.gozculer: List[list] = []           # bugün gönderilenler: [gözcü, pazar]
 
     def _makamlari_kur(self, i: int) -> int:
         """Makam sahipleri ayrı hanelerdir ve EN SON kurulur: ana zar akışında öbür haneleri kaydırmazlar."""
@@ -147,16 +151,33 @@ class CarsiMixin:
         tuttu = {borclu for (kim, borclu), (t, b) in self._kanaat.items() if kim == h.id and t > b}
         return {
             "makam": self._makam_gorunumu(h), "muhtesip": self.makamlar.get(MUHTESIP), "kadi": self.makamlar.get(KADI),
-            "egri": self._egri(h.id), "dostlar": sorted(tuttu),
+            "egri": self._egri(h.id), "sikisik": self._sikisik_egri(h), "hile_gramaj": p.bot_hile_binde,
+            "hile_karisim": p.bot_karisim_binde, "narh_asim": p.bot_narh_asim_binde, "binde": BINDE, "dostlar": sorted(tuttu),
             "dosyalarim": [self._dosya_gorunumu(d) for d in self.dosyalar if d.sanik == h.id
                            and (d.durum in ("acik", "ceza", "itiraz") or (d.haksiz and not d.arz))],
             "doymadi": sum(1 for x in self.sofra_izi.get(h.id, ()) if g - x <= p.sofra_bakis_gun),
+            "esmerler": self._esmerler(h.id),
+            "kozlular": sorted({int(str(b.deger).split(":")[1]) for b in self.bilgiler.get(h.id, [])
+                                if b.konu == "rusvet" and b.kaynak == "kendi" and str(b.deger).split(":")[0] == str(h.id)}),
             "supheli": p.sofra_supheli, "ekmekci": h.tercih.get("ekmek"), "taze_tarti": taze,
             "duyulan": sorted({int(b.deger.split(":")[0]) for b in bilgi if b.konu == "hafif"}),
             "gordugu_rusvet": any(b.konu == "rusvet" and b.kaynak == "gordu" for b in bilgi),
             "sikayetim": [s["hedef"] for s in self.sikayetler if s["kim"] == h.id and g - s["gun"] <= p.sofra_bakis_gun],
             "ceza_birim": p.ceza_birim, "ceza_ust": p.ceza_ust, "is_bitis": p.isleme_saati,
         }
+
+    def _esmerler(self, hane: int) -> Dict[int, int]:
+        """Söylemeden esmer ekmek veren usta → son günlerde kaç sofra. Hane ekmeği kimden aldığını bilir."""
+        say: Dict[int, int] = {}
+        for gun, usta in self.esmer_izi.get(hane, ()):
+            if usta != hane and self.saat.gun - gun <= self.p.sofra_bakis_gun and not self._acik_karisik(usta):
+                say[usta] = say.get(usta, 0) + 1
+        return say
+
+    def _acik_karisik(self, usta: Optional[int]) -> bool:
+        """Usta ekmeğinin karışık olduğunu söyleyerek mi satıyor (tezgâhta duyulan söz)."""
+        f = self.haneler[usta].firin if usta is not None else None
+        return bool(f and f.get("karisim_acik"))
 
     def _dosya_gorunumu(self, d: Dosya) -> dict:
         g = self.saat.gun
@@ -173,13 +194,19 @@ class CarsiMixin:
         ortak = {"ad": ad, "basamak": BASAMAKLAR[s["basamak"] - 1] if s["basamak"] else "", "atama": s["atama"]}
         if ad == KADI:
             return {**ortak, "kadi_gunluk": p.kadi_gunluk,
-                    "dosyalar": [self._dosya_gorunumu(d) for d in self.dosyalar if d.durum == "itiraz"]}
+                    "dosyalar": [self._dosya_gorunumu(d) for d in self.dosyalar if d.durum == "itiraz"],
+                    "raporlar": [dict(r) for r in self.raporlar if not r["bakildi"]], "narh_var": bool(self.narh)}
         son = {}
         for k in self.makam_defteri:
             if k["e"] in ("teftis", "hukum") and k["hane"] is not None:
                 son[k["hane"]] = k["gun"]
         dukkan = s.get("dukkanlar", [])   # son gezişinde gördüğü dükkânlar
-        return {**ortak, "pazar": PAZARLAR[0], "teftis_gunluk": p.teftis_gunluk,
+        gezi = {y: max((k["gun"] for k in self.makam_defteri if k["yer"] == y), default=-1) for y in PAZARLAR}
+        gordugu = {k: v for k, v in s.get("gordugu", {}).items() if g - v[0] <= p.rapor_gun}
+        return {**ortak, "pazar": min(PAZARLAR, key=lambda y: (gezi[y], PAZARLAR.index(y))), "teftis_gunluk": p.teftis_gunluk,
+                "gordugu": gordugu, "olagan_bugday": p.bugday_fiyat, "binde": BINDE, "kitlik_esik": p.kitlik_esik_binde, "narh_var": bool(self.narh),
+                "suistimal_esik": p.suistimal_esik_binde, "raporladi": any(g - r["gun"] <= p.rapor_gun for r in self.raporlar),
+                "isyerleri": {str(x): self.haneler[x].isyeri for x in dukkan},
                 "gezi_gunu": bot.gezi_gunu(g, p.dinlenme_gun, alt_zar(self.tohum, "duzen", g, h.id)()),
                 "duzen": self.duzen.get(str(g % p.hafta_gun)), "dukkanlar": [(x, son.get(x, -1)) for x in dukkan],
                 "sikayetler": [dict(s, asilsiz=self._asilsiz(s["kim"])) for s in self.sikayetler
@@ -213,33 +240,39 @@ class CarsiMixin:
     def olagan_plan(self, h) -> List[dict]:
         """Hanenin gündelik düzeni (rutin, gelmeyenin evi): ekmeği, işi, borcu yürür; ama kimsenin yerine şikâyet
         yazılmaz, rüşvet alınmaz, pazar gezilmez, hüküm verilmez. Bunlar karardır (G6; tasarımcı: tur asla otomatik değil)."""
-        return [{"e": "bekle"} if n["e"] in TABLO else n for n in self.bot_niyeti(h)]
+        return [{"e": "bekle"} if n["e"] in TABLO else n for n in self.bot_niyeti(h) if n["e"] not in KARARLAR]
 
-    def _bot_gramaji(self, f) -> int:
-        iz = f.kese_izi[-self.p.sofra_bakis_gun:]
+    def _sikisik_egri(self, h) -> bool:
+        """Bot satıcı kuralı ancak üç şey bir araya gelince çiğner: huyu, eriyen kesesi, yakın zamanda yakalanmamış olması."""
+        iz = h.kese_izi[-self.p.sofra_bakis_gun:]
         eriyor = len(iz) > 1 and iz[-1] < iz[0]
-        return bot.bot_gramaji(self._egri(f.id), eriyor, self.saat.gun < self.korkular.get(f.id, 0), BINDE, self.p.bot_hile_binde)
+        return bot.kural_cigner(self._egri(h.id), eriyor, self.saat.gun < self.korkular.get(h.id, 0))
 
     # ── sofra: hile burada hissedilir, adı konmaz (K-0033 madde 2) ──
     def _sofra(self, h, g: int) -> Tuple[int, int]:
         """(yenen somun, doyuran tam somun). Hafif ya da bayat somun az doyurur; hane yalnız doymadığını bilir."""
         p, lazim = self.p, self.ihtiyac(h)
-        kalan, doyuran = lazim, 0
+        kalan, doyuran, esmer = lazim, 0, []   # esmer: esmer ekmeğin ustaları
         for n in self._ev_partileri(h):
             if kalan <= 0:
                 break
             x = self.mal.partiler[n]
             q = min(kalan, x.miktar)
+            if x.karisim >= p.esmer_binde and x.usta is not None and x.usta not in esmer:
+                esmer.append(x.usta)
             doyuran += q * (x.agirlik - (p.bayat_doyum_binde if self.ekmek_yasi(n) > 1 else 0))
             kalan -= q
         yenen = self._ekmek_dus(h, lazim, False, "sofra", g, p.sofra_saati)
-        self.son_sofra[h.id] = [g, yenen, yenen >= lazim]
+        self.son_sofra[h.id] = [g, yenen, yenen >= lazim, esmer]
+        if esmer and self.makamlar and yenen:
+            self.esmer_izi[h.id] = [x for x in self.esmer_izi.get(h.id, []) if g - x[0] <= p.sofra_bakis_gun] + [[g, u] for u in esmer]
         if not self.makamlar or yenen < lazim:
             return yenen, yenen
         eksik = lazim * BINDE - doyuran
         if eksik > lazim * p.doyum_tolerans_binde:
             self.sofra_izi[h.id] = [x for x in self.sofra_izi.get(h.id, []) if g - x <= p.sofra_bakis_gun] + [g]
-            self.son_sofra[h.id][-1] = False
+            gun, yenen, _, esmer = self.son_sofra[h.id]
+            self.son_sofra[h.id] = [gun, yenen, False, esmer]
             self._kayit(h, "sofra", "doymadi", adet=yenen)
         return yenen, lazim - eksik // BINDE if eksik > 0 else lazim
 
@@ -284,7 +317,7 @@ class CarsiMixin:
             return self._kayit(h, "tart", "olmadi", hedef=usta, neden="tezgâhında tartılacak mal yoktu")
         self._ogrenir(h.id, "tarti", f"{usta}:{self.saat.gun}:{x.agirlik}", "kendi")
         self._tarti_goruldu(h.id, usta, x.agirlik, "gordu")
-        self._kayit(h, "tart", "tartti", hedef=usta, mal=x.mal, olcu=x.agirlik)
+        self._kayit(h, "tart", "tartti", hedef=usta, mal=x.mal, olcu=x.agirlik, esmer=x.karisim >= self.p.esmer_binde)
 
     def _e_sor(self, h, n: dict) -> None:
         o = n["hedef"]
@@ -441,14 +474,23 @@ class CarsiMixin:
         yer = n.get("yer") if n.get("yer") in PAZARLAR else PAZARLAR[0]
         if not self._gec(h, yer, self.saat.saat):
             return self._kayit(h, "gez", "olmadi", neden="oraya gidilemedi")
-        tezgahlar, kapali = [], []
+        tezgahlar, kapali, s = [], [], self.sicil[MUHTESIP]
         for x in self.haneler:
             t = self.teklifler.get(x.id)
-            if t is not None and self._tezgah_partisi(x.id) is not None:
+            if x.degirmen and x.isyeri == yer:
+                tezgahlar.append([x.id, "un", pul(x.degirmen["fiyat_binde"])])
+            elif t is not None and self._tezgah_partisi(x.id) is not None and yer == "carsi":
                 tezgahlar.append([x.id, t.mal, t.fiyat])
             elif x.firin and x.isyeri == yer:
                 kapali.append(x.id)
-        self.sicil[MUHTESIP]["dukkanlar"] = [x.id for x in self.haneler if x.firin and x.isyeri == yer]
+        s["dukkanlar"] = ([x for x in s.get("dukkanlar", []) if self.haneler[x].isyeri not in (yer, None)]
+                          + [x.id for x in self.haneler if (x.firin or x.degirmen) and x.isyeri == yer])
+        gordugu = dict(s.get("gordugu", {}), bugday=[self.saat.gun, self.koy_bugday()])   # buğdayın kaça geldiğini herkes konuşur
+        for mal in ("ekmek", "un"):
+            fiyatlar = [f for _, m, f in tezgahlar if m == mal]
+            if fiyatlar:
+                gordugu[mal] = [self.saat.gun, max(fiyatlar)]
+        s["gordugu"] = gordugu
         self._deftere("gez", yer, None, "gezdi")
         self._kayit(h, "gez", "gezdi", yer=yer, tezgahlar=tezgahlar, kapali=kapali)
 
@@ -460,8 +502,8 @@ class CarsiMixin:
     def _e_teftis(self, h, n: dict) -> None:
         """Tezgâhı tartar, ilan ettiği fiyatı narhla, sönük fırının deposunu gözüyle karşılaştırır. Sahibinin turunu yemez."""
         o = self.haneler[n["hedef"]]
-        if o.isyeri != konum(self.mekan, h.id):
-            return self._kayit(h, "teftis", "olmadi", hedef=o.id, neden="dükkânı burada değil")
+        if o.isyeri not in PAZARLAR or not self._gec(h, o.isyeri, self.saat.saat):
+            return self._kayit(h, "teftis", "olmadi", hedef=o.id, neden="denetlenecek bir dükkânı yok")
         x, t = self._tezgah_partisi(o.id), self.teklifler.get(o.id)
         bulgular = []
         if x is not None:
@@ -472,6 +514,12 @@ class CarsiMixin:
             for g in self.haneler:   # teftiş herkesin gözü önündedir: temiz çıkan da görülür
                 if konum(self.mekan, g.id) == konum(self.mekan, h.id) and g.id != o.id and x.usta is not None:
                     self._tarti_goruldu(g.id, o.id, x.agirlik, "gordu")
+            if x.karisim >= self.p.esmer_binde and not (o.firin and o.firin.get("karisim_acik")):
+                bulgular.append(("karisim", {"tur": "hamur", "deger": x.karisim}))
+            if x.mal == "ekmek" and self._bayat_pahali(o, x, t.fiyat):
+                bulgular.append(("bayat", {"tur": "yas", "deger": self.saat.gun - x.gun}))
+        elif o.degirmen and self.narh.get("un") and o.degirmen["fiyat_binde"] > self.narh["un"]:
+            bulgular.append(("narh", {"tur": "ilan", "deger": pul(o.degirmen["fiyat_binde"])}))
         elif o.firin and self.un_stogu(o) >= self.p.istif_un:
             bulgular.append(("istif", {"tur": "depo", "deger": self.un_stogu(o)}))
         sikayet = [s for s in self.sikayetler if s["hedef"] == o.id and s["merci"] == MUHTESIP and s["durum"] == "acik"]
@@ -481,11 +529,101 @@ class CarsiMixin:
         for s in sikayet:   # bakılamayan şikâyet açık kalır: sönük tezgâhta ne ağırlık ne fiyat ölçülür
             if any(tur == s["sebep"] for tur, _ in bulgular):
                 s["durum"] = "dogru"
-            elif (x is None) == (s["sebep"] == "istif"):
+            elif (x is None and not o.degirmen) == (s["sebep"] == "istif"):
                 s["durum"] = "asilsiz"
-        self._deftere("teftis", konum(self.mekan, h.id), o.id, "bulgu" if bulgular else ("temiz" if x is not None else "kapali"))
+        self._deftere("teftis", konum(self.mekan, h.id), o.id, "bulgu" if bulgular else ("temiz" if x is not None or o.degirmen else "kapali"))
         self._kayit(h, "teftis", "bulgu" if bulgular else "temiz", hedef=o.id, bulgular=[[a, b["deger"]] for a, b in bulgular],
-                    olcu=x.agirlik if x is not None else None, un=self.un_stogu(o) if o.firin and x is None else None)
+                    olcu=x.agirlik if x is not None else None, esmer=x is not None and x.karisim >= self.p.esmer_binde,
+                    un_fiyat=pul(o.degirmen["fiyat_binde"]) if o.degirmen else None, un=self.un_stogu(o) if o.firin and x is None else None)
+
+    def _bayat_pahali(self, o, x, fiyat: int) -> bool:
+        """Dünkü ekmek, tezgâhlardaki taze ekmeğin fiyatına yakın satılıyorsa. Belirgin ucuza veren bayat olduğunu söylemiş olur."""
+        taze = [t.fiyat for i, t in self.teklifler.items() if i != o.id and t.mal == "ekmek"
+                and (y := self._tezgah_partisi(i)) is not None and y.gun == self.saat.gun]
+        return x.gun < self.saat.gun and bool(taze) and fiyat * BINDE >= ortalama(taze) * self.p.bayat_ucuz_binde
+
+    # ── narh zinciri (K-0037): muhtesip görür ve yazar, kadı ilan eder ──
+    def _narh_sabahi(self, g: int, koy: int, firinlar: list, degirmenler: list) -> None:
+        """İlan edilmiş narhın süresi ve usulü. Usul narhı buğdayın gidişini izler (Fable: yoksa üretim durur); kadının
+        elle koyduğu ekmek narhı izlemez. Makamsız dünyada (karşılaştırma) narhı eski kural koyar (K-0009)."""
+        p = self.p
+        if self.narh and g >= self.narh["bitis"]:
+            self.saat.yaz("narh", -1, bitti=True)
+            self.narh = {}
+        if self.narh:
+            if self.narh["un"] < koy * BINDE:
+                un = narh_tavani(koy * BINDE, p)
+                self.narh.update(un=un, **({} if self.narh.get("elle") else {"ekmek": narh_tavani(un, p)}))
+                self.saat.yaz("narh", -1, yenilendi=True, ekmek=self.narh["ekmek"], un=un)
+        elif not self.sicil:
+            un_ort = ortalama([d.degirmen["fiyat_binde"] for d in degirmenler] or [koy * BINDE])
+            acik = [f.firin["fiyat_binde"] for f in firinlar if f.firin["gecmis"] and f.firin["gecmis"][-1]["pisirildi"]]
+            neden = narh_gerekli_mi(koy, p.bugday_fiyat, acik, un_ort, p)
+            if neden:
+                self._narh_ilan(neden, None)
+
+    def _narh_ilan(self, neden: str, ekmek_pul: Optional[int]) -> None:
+        p, un = self.p, narh_tavani(self.koy_bugday() * BINDE, self.p)
+        self.narh = {"un": un, "ekmek": ekmek_pul * BINDE if ekmek_pul else narh_tavani(un, p), "bitis": self.saat.gun + p.narh_suresi}
+        if ekmek_pul:
+            self.narh["elle"] = 1
+        self.saat.yaz("narh", -1, basladi=True, neden=neden, ekmek=self.narh["ekmek"], un=un)
+
+    def _e_bildir(self, h, n: dict) -> None:
+        g = self.saat.gun
+        gordugu = {k: v[1] for k, v in self.sicil[MUHTESIP].get("gordugu", {}).items() if g - v[0] <= self.p.rapor_gun}
+        if not gordugu:
+            return self._kayit(h, "bildir", "olmadi", neden="yakında pazar gezmedin, yazacak bir şey görmedin")
+        self.raporlar.append({"no": len(self.raporlar) + 1, "gun": g, "bakildi": False, **gordugu})
+        self._kayit(h, "bildir", "yazdi", no=len(self.raporlar))
+
+    def _e_narh(self, h, n: dict) -> None:
+        """Kadı ilan eder ya da kaldırır. Neye dayandığını (rapor) kendisi tartar; raporsuz ilan da mümkündür, kayda öyle geçer."""
+        raporlu = any(not r["bakildi"] for r in self.raporlar)
+        for r in self.raporlar:
+            r["bakildi"] = True
+        if n.get("kaldir"):
+            if not self.narh:
+                return self._kayit(h, "narh", "olmadi", neden="yürürlükte bir narh yok")
+            self.narh = {}
+            self.saat.yaz("narh", -1, bitti=True)
+            return self._kayit(h, "narh", "kaldirdi")
+        self._narh_ilan("kadi" if raporlu else "raporsuz", n.get("pul") or None)
+        self._kayit(h, "narh", "ilan_etti", ekmek=pul(self.narh["ekmek"]), un=pul(self.narh["un"]))
+
+    # ── gözcü ──
+    def _e_gozcu(self, h, n: dict) -> None:
+        o, yer = self.haneler[n["hedef"]], n.get("yer") if n.get("yer") in PAZARLAR else PAZARLAR[0]
+        if not self._yaninda(o.id, h.id):
+            return self._kayit(h, "gozcu", "bulamadi", muhatap=o.id)
+        if not self.defter.aktar(h.hesap, o.hesap, self.p.gozcu_ucret, "gozcu_ucreti", self.saat.gun, self.saat.saat):
+            return self._kayit(h, "gozcu", "olmadi", neden="gözcünün ücretine kesen yetmedi")
+        self.gozculer.append([o.id, yer])
+        self._kayit(h, "gozcu", "gonderdi", muhatap=o.id, yer=yer)
+
+    def _gozculer_doner(self) -> None:
+        """Akşam gözcü gördüğünü anlatır. Borçlu olduğunu ya da sus payı aldığını söylemez: "bakamadım" der; tükenmiş tezgâh
+        için de aynısını der. Muhtesip farkı kendisi arar."""
+        m = self.makamlar.get(MUHTESIP)
+        for kim, yer in self.gozculer:
+            if m is None:
+                break
+            gordu = []
+            for x in self.haneler:
+                y = self._tezgah_partisi(x.id)
+                if x.isyeri != yer or not (x.firin or x.degirmen) or x.id == kim:
+                    continue
+                borclu = any(b.borclu == kim and b.alacakli == x.id for b in self._aciklar)
+                if (y is None and not x.degirmen) or borclu or [kim, x.id] in self.susanlar:
+                    gordu.append([x.id, None, None, False])
+                elif x.degirmen:
+                    gordu.append([x.id, pul(x.degirmen["fiyat_binde"]), None, False])
+                else:
+                    self._tarti_goruldu(kim, x.id, y.agirlik, "gordu")
+                    gordu.append([x.id, self.teklifler[x.id].fiyat, y.agirlik, y.karisim >= self.p.esmer_binde])
+            self._deftere("gozcu", yer, None, "gezdi")
+            self._kayit(self.haneler[m], "gozcu", "anlatti", muhatap=kim, yer=yer, gordu=gordu)
+        self.gozculer = []
 
     def _dosya_ac(self, h, o, tur: str, deliller: List[dict], sikayetci: Optional[int]) -> Dosya:
         var = next((d for d in self.dosyalar if d.sanik == o.id and d.tur == tur and d.durum == "acik"), None)
@@ -525,6 +663,12 @@ class CarsiMixin:
         pul = min(n.get("pul") or self.p.ceza_birim, self.p.ceza_ust, self._ceza_payi(o.id, g)) if karar == "ceza" else 0
         if karar == "ceza" and pul <= 0:
             return self._kayit(h, "hukum", "olmadi", neden="bu haneye bu dönem kesilebilecek ceza doldu")
+        if karar == "uzlastir":
+            pul = min(n.get("pul") or self.p.ceza_birim, self.p.ceza_ust, self._ceza_payi(o.id, g))
+            if d.cevap != "kabul" or d.sikayetci is None or pul <= 0:
+                return self._kayit(h, "hukum", "olmadi", neden="uzlaşma için bir şikâyetçi ve esnafın kabulü gerek")
+            pul = self.defter.aktar(o.hesap, self.haneler[d.sikayetci].hesap, pul, "uzlasma", g, self.saat.saat, f"dosya {d.no}", kismi=True)
+            self._kayit(self.haneler[d.sikayetci], "dosya", "iade", dosya=d.no, pul=pul)
         d.karar, d.hukum_gun, d.durum = karar, g, "kapandi"
         if karar == "ceza":
             d.durum, d.ceza = "ceza", pul
@@ -623,7 +767,7 @@ class CarsiMixin:
         for yer in PAZARLAR:
             son = max((k["gun"] for k in self.makam_defteri if k["yer"] == yer), default=s["atama"])
             sahit = {x["kim"] for x in gelen if x["sebep"] == "ihmal"}   # defter dolu ama pazardakiler görmemiş: yalan kayıt
-            if g - max(son, s["son"]) >= p.ihmal_gun or len(sahit) > 1:
+            if "ihmal" not in cik and (g - max(son, s["son"]) >= p.ihmal_gun or len(sahit) > 1):
                 cik.append("ihmal")
         temiz: Dict[int, int] = {}
         for k in defter:
@@ -725,6 +869,7 @@ class CarsiMixin:
         if not self.makamlar:
             return
         p, an = self.p, self.p.eve_donus_saati
+        self._gozculer_doner()
         tahsildar = self.makamlar.get(MUHTESIP)
         if tahsildar is not None and p.harc_pul:
             pay = p.harc_pul * p.harc_makam_binde // BINDE
@@ -738,8 +883,9 @@ class CarsiMixin:
 
     # ── kayıt (D1, D2) ──
     ALANLAR = ("makamlar", "sicil", "sikayetler", "makam_defteri", "arzlar", "sorusturma", "susanlar", "duzen", "azledilenler",
+               "raporlar", "gozculer",
                "bos_dukkanlar", "dukkan_sayac")   # son ikisi K-0036
-    HANE_ALANLARI = ("huylar", "korkular", "sofra_izi", "son_sofra")   # anahtarı hane kimliği olanlar (JSON'da yazıya döner)
+    HANE_ALANLARI = ("huylar", "korkular", "sofra_izi", "son_sofra", "esmer_izi")   # anahtarı hane kimliği olanlar (JSON'da yazıya döner)
 
     def carsi_kaydet(self) -> dict:
         return {**{a: getattr(self, a) for a in self.ALANLAR}, "dosyalar": [asdict(d) for d in self.dosyalar],

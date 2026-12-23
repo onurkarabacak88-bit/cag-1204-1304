@@ -17,7 +17,8 @@ KOMUTLAR = [
     "tart yusuf", "tart firinci-26", "sor hasan", "sor muhtesip", "şikayet yusuf gramaj", "şikayet muhtesip ihmal",
     "şikayet kadı haksızlık", "cevap 1 kabul", "cevap 2 inkar", "itiraz 1", "rüşvet 1 50", "hatır 2", "sus payı yusuf 20",
     "reddet 1", "gez", "teftiş yusuf", "teftiş firinci-27", "suçla yusuf narh", "hüküm 1 ceza 100", "hüküm 2 bırak",
-    "düzen 2 carsi", "beyan", "hükmet 1 onayla", "hükmet 2 boz",
+    "düzen 2 carsi", "gez han", "bildir", "gözcü hasan han", "karıştır 20", "karıştır 20 açık", "karıştır olağan", "tehdit 1",
+    "hüküm 1 uzlaştır 40", "narh ilan", "narh ekmek 9", "narh kaldır", "suçla yusuf karışık", "şikayet yusuf bayat", "beyan", "hükmet 1 onayla", "hükmet 2 boz",
 ]
 SESSIZ_OLABILIR = {"git", "bekle"}            # yer değiştirmek ya da beklemek kendisi görünür sonuçtur
 SONRA_KAYDEDILIR = {"is_ara", "isci_al"}      # sonucu gün içinde iş pazarında yazılır

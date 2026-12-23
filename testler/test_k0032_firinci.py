@@ -34,7 +34,8 @@ def test_firinci_kendi_fiyatini_koyar_kural_ezmez():
 
 def test_fiyat_narhla_kesilmez_ihlal_kaydedilir():
     d, y, ot = _yusuf()
-    d.olaylar.append({"tur": "kitlik", "gun": 0, "sure": 0, "carpan": 3})
+    d.niyet_ver(0, d.makamlar["kadi"], [{"e": "bekle"}] * 2 + [{"e": "narh"}])   # K-0037: narhı kadı ilan eder
+    d.gun_isle()
     ot.gonder("fiyat 90; tezgah aç")
     d.gun_isle()
     assert d.narh and d.teklifler[y.id].fiyat == 90

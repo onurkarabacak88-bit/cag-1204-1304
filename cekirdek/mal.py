@@ -22,6 +22,7 @@ class Parti:
     sahipler: Dict[str, int]  # hesap -> binde pay
     gun: int = 0              # K-0019: malın doğduğu gün (üretim, dönüşüm); bölünen parti yaşını taşır
     agirlik: int = BINDE      # K-0033: ölçülü birime göre gerçek ağırlık (binde). Hile ayrı işaret değildir; söz ile bunun farkıdır
+    karisim: int = 0          # K-0037: unundaki ucuz tahılın payı (binde); rengi herkes görür, adını oyun koymaz
     usta: Optional[int] = None   # K-0033: malı yapan hane; bölünen parti taşır (kimin somunu olduğu bellidir)
 
 
@@ -118,13 +119,13 @@ class MalDefteri:
         p.miktar -= miktar
         if p.miktar == 0:
             del self.partiler[parti_no]
-        y = Parti(self._yeni_no(), p.mal, miktar, dict(yeni_sahipler), p.gun, p.agirlik, p.usta)
+        y = Parti(self._yeni_no(), p.mal, miktar, dict(yeni_sahipler), p.gun, p.agirlik, p.karisim, p.usta)
         self.partiler[y.no] = y
         self._yaz(tur, "bolme", y.no, p.mal, miktar, gun, saat, f"{parti_no} → {y.no}")
         return y.no
 
     def donustur(self, girdiler: List[Tuple[int, int]], cikti_mal: str, cikti_miktar: int, tur: str, gun: int, saat: int,
-                 agirlik: int = BINDE, usta: Optional[int] = None) -> Optional[int]:
+                 agirlik: int = BINDE, usta: Optional[int] = None, karisim: int = 0) -> Optional[int]:
         """Atomik: bütün girdilerin sahipleri aynı olmalı, hepsi yetmeli; yoksa hiçbir şey değişmez (D4)."""
         if _bos_mu(tur, cikti_miktar):
             return None
@@ -146,7 +147,7 @@ class MalDefteri:
             return None
         for no, m in gerek.items():
             self._azalt(no, m, tur, "donusum_girdi", gun, saat)
-        y = Parti(self._yeni_no(), cikti_mal, cikti_miktar, dict(sahip), gun, agirlik, usta)
+        y = Parti(self._yeni_no(), cikti_mal, cikti_miktar, dict(sahip), gun, agirlik, karisim, usta)
         self.partiler[y.no] = y
         self._yaz(tur, "donusum_cikti", y.no, cikti_mal, cikti_miktar, gun, saat)
         return y.no
@@ -177,7 +178,7 @@ class MalDefteri:
             alan = digerleri[0] if digerleri else hesap
             yeni[alan] = yeni.get(alan, 0) + artik
         p.miktar = kalan
-        y = Parti(self._yeni_no(), p.mal, tam, {hesap: BINDE}, p.gun, p.agirlik, p.usta)
+        y = Parti(self._yeni_no(), p.mal, tam, {hesap: BINDE}, p.gun, p.agirlik, p.karisim, p.usta)
         self.partiler[y.no] = y
         self._yaz(tur, "bolme", y.no, p.mal, tam, gun, saat, f"{parti_no} → {y.no} ({hesap} payı)")
         if kalan == 0:

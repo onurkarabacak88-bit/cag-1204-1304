@@ -114,7 +114,7 @@ class Oturum:
                 yon = f"borcun: {ne} → {self._ad(y['karsi'])}" if y["ben_borclu"] else f"alacağın: {ne} ← {self._ad(y['karsi'])}"
                 durum = " — VADESİ GEÇTİ" if y["durum"] == "gecikti" else ""
                 sat.append(f"  #{y['no']} {yon} ({y['dayanak']}), vade: {y['vade'] + 1}. gün akşamı{durum}")
-        sat += carsi_metin.bolumler(self, g)
+        sat += carsi_metin.tellal(g) + carsi_metin.bolumler(self, g)
         for o in g.get("oneriler", []):
             if carsi_metin.oneri(self, o):
                 sat.append(carsi_metin.oneri(self, o))
@@ -281,7 +281,7 @@ class Oturum:
         plan = d.olagan_plan(self.h) if rutin else [dict(BEKLE) for _ in saatler]
         t = 0
         for n in adimlar:
-            yerler = EYLEM_YERI.get(n["e"]) or ({n["yer"]} if n["e"] == "git" else None)
+            yerler = EYLEM_YERI.get(n["e"]) or carsi_metin.yeri(self, n)
             while t < len(saatler):
                 uygun = plan[t]["e"] == "bekle" or not rutin
                 if uygun and (not yerler or any(acik.get(y, (0, 99))[0] <= saatler[t] < acik.get(y, (0, 99))[1]

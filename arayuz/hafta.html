@@ -51,7 +51,7 @@ async function yeniOyun() {
   const kutu = document.getElementById("baglantilar");
   kutu.innerHTML = `<p>Kurucu anahtarın (oyunu başlatmak ve günü zorlamak için, kimseye verme): <code>${o.kurucu}</code></p>
     <p>Her hayatın bağlantısı (oyuncuya ver):</p>`;
-  for (const [ad, a] of Object.entries(o.hayatlar)) {
+  for (const [ad, a] of Object.entries({...o.hayatlar, ...o.makamlar})) {
     const link = `${location.origin}/hafta?oyun=${o.oyun}&anahtar=${a}`;
     const yonet = `${location.origin}/hafta?oyun=${o.oyun}&anahtar=${a}&kurucu=${o.kurucu}`;
     const metin = `${location.origin}/h/${o.oyun}/${a}`;

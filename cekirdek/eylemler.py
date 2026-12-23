@@ -25,34 +25,36 @@ MAKAM_ADI = {MUHTESIP: "Muhtesip", KADI: "Kadı"}
 _LISTE = (
     # dükkân sahibinin sabah kararları (K-0032)
     Eylem("fiyat", "karar"), Eylem("gramaj", "karar"), Eylem("un_al", "karar"), Eylem("odun_al", "karar"),
-    Eylem("pisir", "karar"), Eylem("eve_ayir", "karar"),
+    Eylem("pisir", "karar"), Eylem("karistir", "karar"), Eylem("eve_ayir", "karar"),
     # dükkân el değiştirir (K-0036)
     Eylem("devral", "tur", "carsi"), Eylem("dukkan_birak", "tur"),
     # herkes
     Eylem("tart", "tur", "carsi", hedef=True), Eylem("sikayet", "tur", "carsi", hedef=True), Eylem("sor", "tur", hedef=True),
     Eylem("cevap", "tur"), Eylem("itiraz", "tur"), Eylem("teklif", "tur", hedef=True), Eylem("reddet", "tur"),
     # muhtesip
-    Eylem("duzen", "karar", makam=MUHTESIP), Eylem("gez", "tur", "carsi", MUHTESIP),
-    Eylem("teftis", "tur", "carsi", MUHTESIP, True), Eylem("sucla", "tur", makam=MUHTESIP, hedef=True),
+    Eylem("duzen", "karar", makam=MUHTESIP), Eylem("gez", "tur", None, MUHTESIP),
+    Eylem("teftis", "tur", None, MUHTESIP, True), Eylem("bildir", "tur", makam=MUHTESIP),
+    Eylem("gozcu", "tur", None, MUHTESIP, True), Eylem("sucla", "tur", makam=MUHTESIP, hedef=True),
     Eylem("hukum", "tur", makam=MUHTESIP), Eylem("beyan", "tur", makam=MUHTESIP),
     # kadı
-    Eylem("hukmet", "tur", "carsi", KADI),
+    Eylem("hukmet", "tur", "carsi", KADI), Eylem("narh", "tur", "carsi", KADI),
 )
 TABLO: Dict[str, Eylem] = {e.ad: e for e in _LISTE}
 KARARLAR = frozenset(e.ad for e in _LISTE if e.sinif == "karar")
 MAKAM_EYLEMLERI = frozenset(e.ad for e in _LISTE if e.makam)
 
-PAZARLAR: Tuple[str, ...] = ("carsi",)          # denetlenen pazarlar; yeni pazar buraya ve mekan.YERLER'e yazılır
+PAZARLAR: Tuple[str, ...] = ("carsi", "han")   # un handa satılır (K-0037); denetlenen pazarlar; yeni pazar buraya ve mekan.YERLER'e yazılır
 
 # Dosya türü → kadının önünde bunu tek başına ispatlayan deliller. Söylenti hiçbir türde ispat değildir.
 DOSYA_TURLERI: Dict[str, Tuple[str, ...]] = {
     "gramaj": ("tarti", "tanik"), "narh": ("ilan", "tanik"), "istif": ("depo", "tanik"),
+    "karisim": ("hamur", "tanik"), "bayat": ("yas", "tanik"),
 }
 SEBEPLER = tuple(DOSYA_TURLERI) + ("haksizlik", "ihmal", "rusvet")
 CEVAPLAR = ("kabul", "inkar")
-HUKUMLER = ("birak", "ogut", "uyari", "ceza")
+HUKUMLER = ("birak", "ogut", "uyari", "ceza", "uzlastir")
 KADI_HUKUMLERI = ("onayla", "boz")
-TEKLIFLER = ("rusvet", "hatir", "sus_payi")     # iki kişi arasında, gizli; oneriler listesinde yaşar
+TEKLIFLER = ("rusvet", "hatir", "tehdit", "sus_payi")     # iki kişi arasında, gizli; oneriler listesinde yaşar
 
 # Makam sahibinin karşılaştığı basamaklar (K-0033, 7 ve 7b). Her kusur bir basamak çıkarır; ispatlı rüşvet sona atlatır.
 BASAMAKLAR = ("haber", "uyari", "hesap", "azil")

@@ -16,6 +16,7 @@ from . import planlayici
 from .bilgi import Bilgi, BilgiMixin
 from .kisi import Kisi, KisiDefteri
 from .defter import DIS, Defter
+from .carsi_planlayici import dukkan_kararlari
 from .mekan import EYLEM_YERI, YERLER, Mekan, acik_saatler, konum, yapabilir_mi
 from .parametreler import AY_GUN, BINDE, EN_ESKI_KAYIT, YIL_AY, tur_saatleri, GUN_SAAT, IZ_UZUNLUK, KAYIT_SURUMU, VARSAYILAN, Parametreler
 from .saat import Olay, Saat, Zar, alt_zar
@@ -147,7 +148,7 @@ class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin, KiraciMixin):
     GORUNUM_KENDI = ("tur", "isyeri", "firin", "isci_alir", "odun_dolu", "kese", "ekmek", "katik", "konum",
                      "yukumlulukler", "meslek", "stok", "uretimde", "emanet_bende", "emanet_onda", "oneriler",
                      "dukkan", "carsi")   # ikinci satır: K-0028, üçüncü: K-0032, K-0033
-    GORUNUM_KAMUSAL = ("saatler", "acik", "gun")
+    GORUNUM_KAMUSAL = ("saatler", "acik", "gun", "narh")   # narh: tellalın ilanı (K-0037)
     GORUNUM_BILGI = ("bildikleri", "kapilar_kapali", "bos_dukkanlar")
 
     def gorunum(self, h: Hane) -> dict:
@@ -167,6 +168,7 @@ class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin, KiraciMixin):
             "acik": {y: acik_saatler(self.p, y) for y in ("carsi", "han", "bag")},
             **self.hayat_gorunumu(h),                                               # K-0028: kendi sözleri, stoğu, mesleği
             "dukkan": self.dukkan_gorunumu(h), "carsi": self.carsi_gorunumu(h),
+            "narh": {k: piyasa.pul(v) for k, v in self.narh.items() if k in ("ekmek", "un")},
             "bos_dukkanlar": self.bos_dukkan_gorunumu(h),                           # K-0036: tellaldan duyduğu
         }
 
@@ -302,7 +304,8 @@ class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin, KiraciMixin):
 
     def bot_niyeti(self, h: Hane) -> List[dict]:
         g = self.gorunum(h)
-        return devral_ekle(self.carsi_plani(self.hayat_plani(planlayici.karar(h.id, g), g), g), g)   # K-0028: isteyen bot; K-0033: çarşı işleri
+        plan = devral_ekle(self.carsi_plani(self.hayat_plani(planlayici.karar(h.id, g), g), g), g)
+        return dukkan_kararlari(h.id, g) + plan   # K-0028: isteyen bot; K-0033: çarşı işleri
 
     def niyet_ver(self, gun: int, hane: int, liste: List[dict], aktor: Optional[int] = None) -> None:
         """D3: aktör yalnız kendi hanesi adına, yalnız katalogdaki eylemlerle niyet verir."""
@@ -359,7 +362,7 @@ class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin, KiraciMixin):
             # G11 (K-0024, Fable 2.2): rakibin çarşıda görülen dünkü fiyatı; bugünkü fiyatı henüz kimse bilmez
             durum["fiyat_binde"] = piyasa.yeni_fiyat(gor, p)
         tavan = self.narh.get(mal)
-        if tavan and durum["fiyat_binde"] > tavan:
+        if tavan and durum["fiyat_binde"] > tavan:   # K-0037: olağan düzen narha uyar; aşmak sahibinin kararıdır (sahibi)
             durum["fiyat_binde"] = tavan
         if tavan and durum["fiyat_binde"] < maliyet_binde:
             self.saat.yaz("maliyet_alti", h.id, fiyat=durum["fiyat_binde"], maliyet=maliyet_binde, gerekce="narh")
@@ -378,26 +381,6 @@ class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin, KiraciMixin):
             eski[1]["bugun"]["pahali_buldu"] += 1
         alici.tercih[mal] = en_ucuz[0].id
         return en_ucuz[0]
-
-    def _muhtesip(self, g: int, koy: int, firinlar: List[Hane], degirmenler: List[Hane]) -> None:
-        """Narh yalnız kıtlıkta ve suistimalde (tasarımcı kararı, K-0009); süresi dolunca kalkar."""
-        p = self.p
-        if self.narh and g >= self.narh["bitis"]:
-            self.saat.yaz("narh", -1, bitti=True)
-            self.narh = {}
-        un_ort = piyasa.ortalama([d.degirmen["fiyat_binde"] for d in degirmenler] or [koy * BINDE])
-        if self.narh:   # narh yenileme (Fable): girdi maliyeti tavanı aştıysa muhtesip tavanı yükseltir, yoksa üretim durur
-            if self.narh["un"] < koy * BINDE:
-                un = piyasa.narh_tavani(koy * BINDE, p)
-                self.narh.update(un=un, ekmek=piyasa.narh_tavani(un, p))
-                self.saat.yaz("narh", -1, yenilendi=True, ekmek=self.narh["ekmek"], un=un)
-            return
-        acik = [f.firin["fiyat_binde"] for f in firinlar if f.firin["gecmis"] and f.firin["gecmis"][-1]["pisirildi"]]
-        neden = piyasa.narh_gerekli_mi(koy, p.bugday_fiyat, acik, un_ort, p)
-        if neden:
-            un = piyasa.narh_tavani(koy * BINDE, p)
-            self.narh = {"un": un, "ekmek": piyasa.narh_tavani(un, p), "bitis": g + p.narh_suresi}
-            self.saat.yaz("narh", -1, basladi=True, neden=neden, ekmek=self.narh["ekmek"], un=un)
 
     def _gun_sonu_piyasa(self) -> None:
         p = self.p
@@ -666,7 +649,7 @@ class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin, KiraciMixin):
         # ── sabah piyasası (K-0011): muhtesip, değirmen, fırın, bakkal kendi fiyatına karar verir ──
         fs = p.firin_saati
         koy = self.koy_bugday()
-        self._muhtesip(g, koy, firinlar, degirmenler)
+        self._narh_sabahi(g, koy, firinlar, degirmenler)
         for d in degirmenler:
             self._fiyat_guncelle(d, d.degirmen, koy * BINDE, "un")
         for f in firinlar:
@@ -1046,7 +1029,7 @@ class Dunya(BilgiMixin, HayatMixin, UstaMixin, CarsiMixin, KiraciMixin):
             "zar": self.zar.d,
             "bilgiler": sorted((k, b.konu, str(b.deger), b.kaynak, b.olay_an, b.ogrenme_an)
                                for k, v in self.bilgiler.items() for b in v),
-            "mal": sorted((p.mal, p.miktar, sorted(p.sahipler.items()), p.agirlik) for p in self.mal.partiler.values() if p.miktar),
+            "mal": sorted((p.mal, p.miktar, sorted(p.sahipler.items()), p.agirlik, p.karisim) for p in self.mal.partiler.values() if p.miktar),
             "fiyat": [(m, h.id, d["fiyat_binde"]) for m in ("ekmek", "un", "katik") for h, d in self._saticilar(m)],
             "narh": sorted(self.narh.items()),
             "carsi": self._carsi_ozeti(),

@@ -38,10 +38,19 @@ class UstaMixin:
                 return durum, ad
         return None, None
 
+    def _gecici(self, durum: dict, kalem: str, n: dict) -> None:
+        """Botun sıkışınca verdiği karar geçicidir: sıkışıklığı geçince yalnız onu geri alır, başka kararın üstüne yazmaz."""
+        kalan = [x for x in durum.get("gecici", ()) if x != kalem] + ([kalem] if n.get("gecici") else [])
+        if kalan:
+            durum["gecici"] = kalan
+        else:
+            durum.pop("gecici", None)
+
     def _k_fiyat(self, h, n: dict) -> None:
         durum, mal = self._dukkan_durumu(h, n.get("mal"))
         if durum is None:
             return self._kayit(h, "fiyat", "olmadi", neden="bu malı satan bir dükkânın yok")
+        self._gecici(durum, "fiyat", n)
         if n.get("pul") is None:
             durum.pop("sahibi", None)
             return self._kayit(h, "fiyat", "olagan", mal=mal)
@@ -51,11 +60,24 @@ class UstaMixin:
     def _k_gramaj(self, h, n: dict) -> None:
         if h.firin is None:
             return self._kayit(h, "gramaj", "olmadi", neden="fırının yok")
+        self._gecici(h.firin, "gramaj", n)
         if n.get("binde") is None:
             h.firin.pop("gramaj", None)
             return self._kayit(h, "gramaj", "olagan")
         h.firin["gramaj"] = min(BINDE, max(self.p.gramaj_alt_binde, n["binde"]))
         self._kayit(h, "gramaj", "kondu", binde=h.firin["gramaj"])
+
+    def _k_karistir(self, h, n: dict) -> None:
+        if h.firin is None:
+            return self._kayit(h, "karistir", "olmadi", neden="fırının yok")
+        self._gecici(h.firin, "karistir", n)
+        if not n.get("binde"):
+            h.firin.pop("karisim", None)
+            h.firin.pop("karisim_acik", None)
+            return self._kayit(h, "karistir", "olagan")
+        h.firin["karisim"] = min(self.p.karisim_ust_binde, n["binde"])
+        h.firin["karisim_acik"] = bool(n.get("acik"))
+        self._kayit(h, "karistir", "kondu", binde=h.firin["karisim"], acik=h.firin["karisim_acik"])
 
     def _gunluk_karar(self, h, n: dict) -> None:
         e, kalem = n["e"], GUNLUK_KALEM[n["e"]]
@@ -116,23 +138,43 @@ class UstaMixin:
         return toplam
 
     def _gramaj(self, f) -> int:
-        """Ustanın kestiği somunun ağırlığı: sahibi koyduysa onunki, yoksa botun kendi huyuyla kararı (çarşı düzeni)."""
-        return f.firin.get("gramaj") or self._bot_gramaji(f)
+        """Ustanın kestiği somunun ağırlığı: sahibi (insan ya da bot) koyduysa onunki, yoksa ölçülü. Olağan düzen hile yapmaz (K-0037)."""
+        return f.firin.get("gramaj") or BINDE
+
+    def _karisim(self, f) -> int:
+        return f.firin.get("karisim") or 0
+
+    def _arpa_al(self, f, lazim: int, g: int, an: int) -> None:
+        """Karışım payı kadar arpa unu köyden alınır; yol kapalıysa ya da para yoksa has undan pişer."""
+        eldeki = sum(x.miktar for x in self.mal.tek_sahipli(f.hesap, "arpa_unu"))
+        q = min(lazim - eldeki, self.defter.bakiye[f.hesap] // self.p.arpa_unu_fiyat)
+        if q > 0 and self.koy_yolu_acik() and self.defter.aktar(f.hesap, KOY, q * self.p.arpa_unu_fiyat, "arpa_alim", g, an):
+            self.mal.uret({f.hesap: BINDE}, "arpa_unu", q, "arpa_alim", g, an)
+
+    def _girdi_topla(self, f, mal: str, lazim: int, girdi: list) -> int:
+        """Eski partiden başlayarak lazim kadar girdi seçer; bulunan miktarı döner."""
+        bulunan = 0
+        for x in self.mal.tek_sahipli(f.hesap, mal):
+            q = min(lazim - bulunan, x.miktar)
+            if q > 0:
+                girdi.append((x.no, q))
+                bulunan += q
+        return bulunan
 
     def _pisir(self, f, istek: int, g: int, an: int) -> int:
         """Depodaki un kadar somun. Hafif somun aynı undan daha çok çıkar; ağırlık malın üstünde kalır."""
         gramaj = self._gramaj(f)
-        somun = min(istek, self.un_stogu(f) * BINDE // gramaj)
+        arpa = sum(x.miktar for x in self.mal.tek_sahipli(f.hesap, "arpa_unu"))
+        arpa = min(arpa, -(-istek * gramaj // BINDE) * self._karisim(f) // BINDE)
+        somun = min(istek, (self.un_stogu(f) + arpa) * BINDE // gramaj)
         lazim, girdi = -(-somun * gramaj // BINDE), []
-        for x in self.mal.tek_sahipli(f.hesap, "un"):   # eski un önce
-            q = min(lazim, x.miktar)
-            if q > 0:
-                girdi.append((x.no, q))
-                lazim -= q
+        katilan = self._girdi_topla(f, "arpa_unu", min(arpa, lazim), girdi)
+        self._girdi_topla(f, "un", lazim - katilan, girdi)
         if somun <= 0 or not girdi:
             return 0
         sapma = self._hamur_payi(g < f.firin.get("acemi", 0))
-        f.firin["tezgah"] = self.mal.donustur(girdi, "ekmek", somun, "pisirme", g, an, gramaj - sapma, f.id)
+        f.firin["tezgah"] = self.mal.donustur(girdi, "ekmek", somun, "pisirme", g, an, gramaj - sapma, f.id,
+                                               katilan * BINDE // lazim)
         return somun
 
     def _hamur_payi(self, acemi: bool = False) -> int:
@@ -193,7 +235,10 @@ class UstaMixin:
             hedef = max(hedef, p.acilis_somun)
         istek = self._emir(f, "pisir", hedef)
         un_lazim = -(-istek * self._gramaj(f) // BINDE)
-        alinacak = min(self._emir(f, "un", max(0, un_lazim - self.un_stogu(f))), max(0, p.un_depo - self.un_stogu(f)))
+        arpa = un_lazim * self._karisim(f) // BINDE
+        if arpa:
+            self._arpa_al(f, arpa, g, an)
+        alinacak = min(self._emir(f, "un", max(0, un_lazim - arpa - self.un_stogu(f))), max(0, p.un_depo - self.un_stogu(f)))
         alinan = self._un_al(f, d, degirmenler, alinacak, koy, g, an) if alinacak > 0 and d else 0
         if "un" in f.firin.get("devir", ()):
             self._kayit(f, "un_al", "aldi", adet=alinan, istenen=self._emir(f, "un", 0), depo=self.un_stogu(f))
@@ -223,10 +268,10 @@ class UstaMixin:
         if durum is None:
             return {}
         dun = durum["gecmis"][-1] if durum["gecmis"] else None
-        g = {"mal": mal, "fiyat": piyasa.pul(durum["fiyat_binde"]), "fiyat_bende": "sahibi" in durum, "dun": dun}
+        g = {"mal": mal, "fiyat": piyasa.pul(durum["fiyat_binde"]), "fiyat_bende": "sahibi" in durum, "gecici": list(durum.get("gecici", ())), "dun": dun}
         if h.firin is not None:
             alis = [x for x in self.defter.hareketler[-BINDE:] if x.kaynak == h.hesap and x.tur == "un_bugday"]
             g.update(un=self.un_stogu(h), odun=self._odun_stogu(h), devir=list(h.firin.get("devir", ())),
-                     gramaj=h.firin.get("gramaj"), un_somun=1, somun_odun=BINDE // max(1, self.p.odun_somun_binde),
+                     gramaj=h.firin.get("gramaj"), karisim=h.firin.get("karisim"), un_somun=1, somun_odun=BINDE // max(1, self.p.odun_somun_binde),
                      son_un=[alis[-1].pul, int(alis[-1].aciklama.split()[0])] if alis else None)
         return g
