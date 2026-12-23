@@ -1,6 +1,6 @@
 # K-0034 · Tarih çizgisi: dünya sabit, şehrin hikâyesi sunucuya ait
 
-Tarih: 2026-12-23 · Durum: önerildi
+Tarih: 2026-12-23 · Durum: kabul (tasarımcı, 23 Aralık)
 
 ## Sorun
 Tasarımcı (23 Aralık): "Sultan, savaş, ganimet, kuşatma, hastalık, sel, deprem olsun; ama farklı bir tarih çizgisi de çıkmalı mı?" Anayasa M8 "tarih sabittir" diyor. Çarşısı iyi yönetilen şehir zenginleşecekse (K-0033, 9. madde) o şehir artık tarihteki Kayseri ile birebir aynı değildir. İkisi nerede ayrılır?

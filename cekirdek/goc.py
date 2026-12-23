@@ -118,7 +118,15 @@ def _goc_12_13(k: dict) -> dict:
     return k
 
 
-ADIMLAR = (_goc_3_4, _goc_4_5, _goc_5_6, _goc_6_7, _goc_7_8, _goc_8_9, _goc_9_10, _goc_10_11, _goc_11_12, _goc_12_13)   # sırayla: EN_ESKI_KAYIT → KAYIT_SURUMU
+def _goc_13_14(k: dict) -> dict:
+    """v13 → v14 (K-0033): çarşı düzeni. Eski dünyada makam sahibi yoktur; kurum boş başlar, ekonomi değişmez.
+    Partilerin ağırlığı ve ustası yazılmamıştı: ölçülü ve ustası bilinmeyen sayılır (Parti varsayılanı)."""
+    k["carsi"] = {}
+    return k
+
+
+ADIMLAR = (_goc_3_4, _goc_4_5, _goc_5_6, _goc_6_7, _goc_7_8, _goc_8_9, _goc_9_10, _goc_10_11, _goc_11_12, _goc_12_13,
+           _goc_13_14)   # sırayla: EN_ESKI_KAYIT → KAYIT_SURUMU
 GOCLER = {EN_ESKI_KAYIT + i: f for i, f in enumerate(ADIMLAR)}
 assert EN_ESKI_KAYIT + len(ADIMLAR) == KAYIT_SURUMU, "her sürüm artışı bir göç adımı ister (D2)"
 

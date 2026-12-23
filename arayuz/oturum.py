@@ -12,8 +12,11 @@ from __future__ import annotations
 from typing import Dict, List, Optional, Tuple
 
 from cekirdek.defter import PUL_PER_G
+from cekirdek.eylemler import KARARLAR
 from cekirdek.mekan import EYLEM_YERI, YERLER, acik_saatler
 from cekirdek.planlayici import BEKLE
+
+from . import carsi_metin
 
 AYLAR = ("", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
 YER_DE = {"ev": "evdesin", "carsi": "çarşıdasın", "han": "handasın", "kapi": "kapıdasın", "bag": "bağlardasın"}
@@ -37,7 +40,7 @@ YARDIM = """Komutlar (her satır ya da ';' ile ayrılan her komut, günün sıra
   kulak ver                                  çevrende konuşulanı dinle
   kabul <öneri no>                           sana yapılan sipariş ya da onarım önerisini kabul et
   bekle                                      bu turu boş geç
-  rutin                                      kalan turları hanenin olağan düzeniyle doldur (botun planlayıcısı)"""
+  rutin                                      kalan turları hanenin olağan düzeniyle doldur (senin yerine karar vermez)""" + carsi_metin.YARDIM
 
 
 def pul_metni(pul: int) -> str:
@@ -111,7 +114,11 @@ class Oturum:
                 yon = f"borcun: {ne} → {self._ad(y['karsi'])}" if y["ben_borclu"] else f"alacağın: {ne} ← {self._ad(y['karsi'])}"
                 durum = " — VADESİ GEÇTİ" if y["durum"] == "gecikti" else ""
                 sat.append(f"  #{y['no']} {yon} ({y['dayanak']}), vade: {y['vade'] + 1}. gün akşamı{durum}")
+        sat += carsi_metin.bolumler(self, g)
         for o in g.get("oneriler", []):
+            if carsi_metin.oneri(self, o):
+                sat.append(carsi_metin.oneri(self, o))
+                continue
             ne = (f"sipariş: 1 {_mal(o['mal'])}, {o['avans']} pul peşin, kalan {o['bakiye']} pul teslimde"
                   if o["tur"] == "siparis" else f"onarım: {_mal(o['mal'])} sende emanet kalsın, onar")
             sat.append(f"Öneri #{o['no']} ({self._ad(o['veren'])}): {ne} — kabul için: kabul {o['no']} (aynı yerde olmalısınız)")
@@ -136,6 +143,8 @@ class Oturum:
             if k["gun"] != gun or k["hane"] != self.hane or k["e"] in ("kulak_ver",) and k["sonuc"] != "duydu":
                 continue
             cik.append(self._kayit_metni(k))
+        if carsi_metin.sofra(self):
+            cik.append(carsi_metin.sofra(self))
         hesap: Dict[str, int] = {}   # G8: her para hareketi görünen hesapta (neden koduna göre)
         for x in d.defter.hareketler:
             if x.gun == gun and self.h.hesap in (x.kaynak, x.hedef):
@@ -152,6 +161,9 @@ class Oturum:
 
     def _kayit_metni(self, k: dict) -> str:
         e, s = k["e"], k["sonuc"]
+        carsi = carsi_metin.kayit(self, k)
+        if carsi is not None:
+            return carsi
         kim = lambda a: self._ad(k[a]) if isinstance(k.get(a), int) and 0 <= k[a] < len(self.d.haneler) else "biri"
         metin = {
             ("is_ara", "isverene"): f"{kim('veren')} seni gündeliğe tuttu",
@@ -207,6 +219,8 @@ class Oturum:
             ("ekmek_al", "gerek_yok"): "ekmek almadın: evde yetecek ekmek ve katık vardı",
             ("tezgah_ac", "zaten_acik"): f"tezgâhın zaten açıktı: {k.get('adet')} {_mal(k.get('mal'))}, tanesi {k.get('fiyat')} pul",
             ("tezgah_ac", "olmadi"): f"tezgâh açamadın ({k.get('neden', '')})",
+            ("iflas", "dukkan_kapandi"): "dükkânın kapandı: un alacak paran kalmadı, gündeliğe düştün",
+            ("iflas", "degirmen_kapandi"): "değirmenin kapandı: buğday alacak paran kalmadı, gündeliğe düştün",
             ("firin", "pisirdi"): f"fırında {k.get('adet')} somun pişti",
         }.get((e, s))
         if metin is None and (e, s) == ("kulak_ver", "duydu"):
@@ -227,7 +241,10 @@ class Oturum:
                 continue
             gorulen.add(anahtar)
             parca = str(b.deger).split(":")
-            if b.konu == "satar":
+            carsi = carsi_metin.bilgi(self, b, kaynak[b.kaynak])
+            if carsi:
+                cik.append(carsi)
+            elif b.konu == "satar":
                 cik.append(f"{self._ad(int(parca[1]))} {_mal(parca[0])} satıyor ({kaynak[b.kaynak]})")
             elif b.konu == "soz_bozdu" and int(parca[0]) != self.hane:
                 cik.append(f"{self._ad(int(parca[0]))} bir sözünü vadesinde tutmadı ({kaynak[b.kaynak]})")
@@ -259,7 +276,9 @@ class Oturum:
             elif n is not None:
                 adimlar.append(n)
         saatler, acik = g["saatler"], g["acik"]
-        plan = d.bot_niyeti(self.h) if rutin else [dict(BEKLE) for _ in saatler]
+        kararlar = [n for n in adimlar if n["e"] in KARARLAR]   # K-0032: sabah kararı tur harcamaz
+        adimlar = [n for n in adimlar if n["e"] not in KARARLAR]
+        plan = d.olagan_plan(self.h) if rutin else [dict(BEKLE) for _ in saatler]
         t = 0
         for n in adimlar:
             yerler = EYLEM_YERI.get(n["e"]) or ({n["yer"]} if n["e"] == "git" else None)
@@ -276,7 +295,7 @@ class Oturum:
             t += 1
         if not any(x["e"] == "ekmek_al" for x in plan) and g["ekmek"] < d.ihtiyac(self.h):
             hatalar.append("uyarı: bugün ekmek almıyorsun ve evde yetmiyor")
-        return plan, hatalar
+        return kararlar + plan, hatalar + carsi_metin.uyarilar(self, kararlar)
 
     def _komut(self, s: str) -> Tuple[Optional[object], str]:
         k = s.replace("ç", "c").replace("ş", "s").replace("ı", "i").replace("ğ", "g").replace("ü", "u").replace("ö", "o").split()
@@ -284,6 +303,9 @@ class Oturum:
             return None, ""
         yer = {"carsi": "carsi", "han": "han", "bag": "bag", "baglar": "bag", "ev": "ev", "eve": "ev", "kapi": "kapi"}
         bas = k[0]
+        carsi = carsi_metin.komut(self, k)
+        if carsi is not None:
+            return carsi
         if bas == "rutin":
             return "rutin", ""
         if bas == "bekle":

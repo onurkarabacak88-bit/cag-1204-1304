@@ -129,13 +129,16 @@ def test_acik_yukumluluk_yarinki_niyeti_belirler():
 
 
 def test_ilk_halka_haftada_soz_yasar():
-    """K-0028 (uygulamada ayrıldı, yukarıdaki ölçüt bekliyor): bir haftada ilk halkanın en az üçü bir söz (borç ya da
-    alacak) yaşar. Sözler kapanabilir; ölçülen, hayatın başkasına bağlanmasıdır."""
-    d = Dunya(0)
-    d.calistir(7)
-    yasayan = [ad for ad in ("Hasan", "Vartan", "İlyas", "Hatice")
-               if any(d.hayat(ad).id in (y.borclu, y.alacakli) for y in d.yukumlulukler)]
-    assert len(yasayan) >= 3, yasayan
+    """K-0028: bir haftada ilk halkanın çoğu bir söz (borç ya da alacak) yaşar. Sözler kapanabilir; ölçülen, hayatın
+    başkasına bağlanmasıdır. K-0033: eskiden yalnız tohum 0'a bakıyordu; 200 tohumda haftaların ancak yüzde 47'si üçe
+    ulaşıyor (çarşı düzeninden önce de). Şimdi 24 tohum: hiçbiri ikinin altına inmez, en az üçte biri üçe ulaşır."""
+    sayilar = []
+    for tohum in range(24):
+        d = Dunya(tohum)
+        d.calistir(7)
+        sayilar.append(sum(1 for ad in ("Hasan", "Vartan", "İlyas", "Hatice")
+                           if any(d.hayat(ad).id in (y.borclu, y.alacakli) for y in d.yukumlulukler)))
+    assert min(sayilar) >= 2 and sum(1 for n in sayilar if n >= 3) * 3 >= len(sayilar), sayilar
 
 
 def test_vadesi_gelen_soz_yarinki_plana_girer():

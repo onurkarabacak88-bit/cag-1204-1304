@@ -30,7 +30,7 @@ PUL_G = 100           # 1 G = 100 pul
 GUN_SAAT = 24
 SONSUZ_AN = 10 ** 9   # süresiz teklifin son anı
 IZ_UZUNLUK = 16       # durum izinin onaltılık hane sayısı
-KAYIT_SURUMU = 13      # dünya kaydının şeması (D2); her artış bir göç adımı ister
+KAYIT_SURUMU = 14      # dünya kaydının şeması (D2); her artış bir göç adımı ister
 EN_ESKI_KAYIT = 3     # göçle hâlâ okunabilen en eski kayıt sürümü
 AY_GUN = 30           # takvim sadeleştirmesi: bir ay 30 gün (mevsim hesabı için)
 YIL_AY = 12
@@ -214,9 +214,60 @@ TANIM: Tuple[Param, ...] = (
     _p("mekan", "han_kapanis", 20, "saat", 1, 24, "tahmin", "hanın kapandığı saat"),
     _p("mekan", "bag_acilis", 5, "saat", 0, 23, "tahmin", "bağlarda çalışmanın başladığı saat"),
     _p("mekan", "bag_kapanis", 19, "saat", 1, 24, "tahmin", "bağlardan dönüş saati"),
+    # ── K-0032: dükkân sahibinin kararları ──
+    _p("usta", "un_omur_gun", 60, "gun", 5, 400, "tahmin", "unun depoda bozulmadan dayandığı gün (doğrulanmadı)"),
+    _p("usta", "un_depo", 400, "adet", 20, 10000, "tasarim", "bir fırının deposuna sığan un (somunluk)"),
+    _p("usta", "gramaj_alt_binde", 500, "binde", 100, 1000, "tasarim", "somun bundan hafif kesilemez: somun olduğu belli olmaz"),
+    _p("usta", "hamur_sapma_binde", 40, "binde", 0, 200, "tahmin", "dürüst ustanın somunundaki doğal eksilme payı (hamur, fire, terazi)"),
+    _p("usta", "kotu_hamur_binde", 40, "binde", 0, 1000, "tahmin", "dürüst ustanın da hamurunun ya da terazisinin şaştığı günlerin payı"),
+    _p("usta", "kotu_hamur_sapma", 120, "binde", 0, 400, "tahmin", "şaşan günde somunun eksik kalan ağırlığı: masum eksik de vardır (K-0033 madde 1)"),
+    # ── K-0033: çarşı düzeni. Makam 0 ise o kurum yoktur ve dünya eskisi gibi işler (karşılaştırma ölçümü bununla yapılır) ──
+    _p("carsi", "makam_muhtesip", 1, "adet", 0, 1, "tasarim", "şehirde muhtesip makamı var mı"),
+    _p("carsi", "makam_kadi", 1, "adet", 0, 1, "tasarim", "şehirde kadı makamı var mı"),
+    _p("carsi", "kisi_makam", 2, "kisi", 1, 20, "tasarim", "makam sahibi hanenin kişi sayısı"),
+    _p("carsi", "kese_makam", 1500, "pul", 0, 100000, "tahmin", "makam sahibinin açılış kesesi"),
+    _p("carsi", "makam_kese_alt", 1000, "pul", 0, 100000, "tasarim", "boşalan makama aday olmak için gereken kese (görünür ölçüt)"),
+    _p("carsi", "harc_pul", 6, "pul", 0, 200, "tasarim", "açık tezgâhtan günlük alınan çarşı harcı"),
+    _p("carsi", "harc_makam_binde", 550, "binde", 0, 1000, "tasarim", "harçtan muhtesibin kesesine kalan pay; gerisi hazineye"),
+    _p("carsi", "kadi_ucret", 40, "pul", 0, 1000, "tasarim", "kadının hazineden aldığı günlük; hazinede ne varsa o kadar"),
+    _p("carsi", "olcu_tolerans_binde", 80, "binde", 0, 500, "tasarim", "eksik sayılmayan ağırlık farkı (hamur payı)"),
+    _p("carsi", "doyum_tolerans_binde", 60, "binde", 0, 500, "tasarim", "sofranın eksikliği fark etmediği pay"),
+    _p("carsi", "bayat_doyum_binde", 100, "binde", 0, 500, "tasarim", "bayat somunun doyurmadaki eksiği: hafif ekmekle aynı cümleyi üretir"),
+    _p("carsi", "guven_kaybi_adet", 5, "adet", 1, 30, "tasarim", "müşterinin bir ustayı bırakması için bir dönemde gözüyle göreceği eksik tartı"),
+    _p("carsi", "sofra_bakis_gun", 7, "gun", 1, 60, "tasarim", "hanenin sofrasını hatırladığı gün"),
+    _p("carsi", "sofra_supheli", 2, "adet", 1, 30, "tasarim", "bot hane bu kadar kez doymadan kalkınca ekmeği tarttırır"),
+    _p("carsi", "istif_un", 150, "adet", 10, 10000, "tasarim", "fırın yanmazken depoda bu kadar un varsa inceleme istif dosyasına döner"),
+    _p("carsi", "dosya_cevap_gun", 1, "gun", 1, 30, "tasarim", "hüküm verilmeden önce esnafa tanınan cevap süresi"),
+    _p("carsi", "dosya_omur_gun", 5, "gun", 2, 60, "tasarim", "hüküm verilmeyen dosyanın düştüğü süre (G12)"),
+    _p("carsi", "itiraz_gun", 2, "gun", 1, 30, "tasarim", "cezaya itiraz süresi; bu sürede para emanettedir"),
+    _p("carsi", "ceza_birim", 60, "pul", 1, 5000, "tasarim", "ilk para cezası; tekrarında katlanır (Ladik belgesi: ihlal başına para cezası, tutar tasarım)"),
+    _p("carsi", "ceza_ust", 240, "pul", 1, 20000, "tasarim", "bir cezanın üst sınırı: üstünü tahsil edecek kimse yok"),
+    _p("carsi", "ceza_donem_ust", 480, "pul", 1, 50000, "tasarim", "bir hanenin bir dönemde ödeyebileceği cezaların toplamı"),
+    _p("carsi", "ceza_kese_binde", 250, "binde", 1, 1000, "tasarim", "bir cezanın alabileceği kese payı: ceza kimseyi batırmaz (ölçülü tazir)"),
+    _p("carsi", "agir_eksik_binde", 130, "binde", 0, 900, "tasarim", "bot muhtesip bundan az eksiği kaza sayar: uyarır, ceza kesmez"),
+    _p("carsi", "ceza_donem_gun", 30, "gun", 1, 365, "tasarim", "ceza toplamının ve sabıkanın bakıldığı dönem"),
+    _p("carsi", "kadi_gunluk", 2, "adet", 1, 50, "tasarim", "bot kadının bir günde baktığı dosya"),
+    _p("carsi", "kadi_bekleme_gun", 7, "gun", 1, 60, "tasarim", "itirazın kadı önünde bekleyebileceği süre; aşılırsa kadının kusurudur"),
+    _p("carsi", "defter_gun", 14, "gun", 3, 120, "tasarim", "temsilcinin makam defterinde geriye baktığı gün"),
+    _p("carsi", "ihmal_gun", 10, "gun", 2, 120, "tasarim", "bir pazara bu kadar gün uğranmaması ihmaldir"),
+    _p("carsi", "takinti_adet", 4, "adet", 2, 50, "tasarim", "şikâyetsiz aynı dükkâna bu kadar sonuçsuz teftiş takıntıdır"),
+    _p("carsi", "bozulan_adet", 2, "adet", 1, 50, "tasarim", "bu kadar bozulan hüküm haksızlık kusurudur"),
+    _p("carsi", "basamak_ara_gun", 7, "gun", 1, 60, "tasarim", "iki basamak arasında düzelmek için tanınan süre"),
+    _p("carsi", "basamak_sonme_gun", 60, "gun", 7, 1000, "tasarim", "bu kadar gün kusursuz geçince bir basamak iner"),
+    _p("carsi", "makam_cezasi", 200, "pul", 0, 10000, "tasarim", "hesap basamağında makam sahibinin hazineye ödediği"),
+    _p("carsi", "sultan_yol_gun", 6, "gun", 1, 60, "tahmin", "haberin sultana varma süresi"),
+    _p("carsi", "sorusturma_gun", 4, "gun", 1, 60, "tasarim", "sultanın görevlisinin şehirde tanık dinlediği süre"),
+    _p("carsi", "zulum_adet", 3, "adet", 1, 50, "tasarim", "sultanın görevli göndermesi için gereken ayrı haksızlık haberi"),
+    _p("carsi", "zulum_magdur", 2, "adet", 1, 50, "tasarim", "haberin en az bu kadar ayrı haneden gelmesi (tek kişinin husumeti yetmez)"),
+    _p("carsi", "bot_hile_binde", 850, "binde", 500, 1000, "tasarim", "sıkışan ve dürüst olmayan bot ustanın kestiği somun ağırlığı"),
+    _p("carsi", "durust_esik_binde", 400, "binde", 0, 1000, "tasarim", "huyu bunun altında kalan bot sıkışınca hileye, rüşvete yatkındır"),
+    _p("carsi", "korku_gun", 45, "gun", 0, 365, "tasarim", "yakalanan botun yeniden hileye kalkmadığı gün"),
+    _p("carsi", "dinlenme_gun", 3, "gun", 2, 30, "tasarim", "bot muhtesibin düzeninde pazara çıkmadığı gün aralığı"),
+    _p("carsi", "teftis_gunluk", 1, "adet", 1, 20, "tasarim", "bot muhtesibin bir günde yaptığı teftiş"),
+    _p("carsi", "hafta_gun", 7, "gun", 1, 30, "tasarim", "muhtesibin düzeninin döndüğü gün sayısı"),
 )
 
-TANIM_SURUMU = "P9"   # tanım kümesi (adlar, birimler) değişince artar; değerler değişince artmaz
+TANIM_SURUMU = "P10"   # tanım kümesi (adlar, birimler) değişince artar; değerler değişince artmaz
 # eski tanım → (yeni tanım, {eski_ad: yeni_ad ya da None = silindi}); D2
 TANIM_GOCLERI: Dict[str, Tuple[str, dict]] = {
     "P1": ("P2", {"firinci_bekleme": None, "mal_satis_saati": None}),   # K-0010: saati bilen planlayıcı
@@ -226,6 +277,7 @@ TANIM_GOCLERI: Dict[str, Tuple[str, dict]] = {
     "P6": ("P7", {}),                                                      # K-0024: usta günlük kapasitesi (yalnız yeni)
     "P7": ("P8", {"ev_emegi_esik": None}),                                 # K-0025: boğaz eşiği yerine geçim açığı
     "P8": ("P9", {}),                                                      # K-0028: sekiz hayat (yalnız yeni)
+    "P9": ("P10", {}),                                                     # K-0033: çarşı düzeni (yalnız yeni)
     "P4": ("P5", {"isci_pazari_saati": None,                               # K-0017 (D6): gündelik iş görüldüğü turda ödenir
                   "ev_ekmegi_kalan": None}),                               # K-0019: ekmek yaşla küflenir, yarısı silinmez
 }
@@ -264,6 +316,10 @@ TUTARLILIK = (
     (lambda d: d["kisi_alt"] <= d["kisi_ust"], "hane büyüklüğü aralığı ters"),
     (lambda d: d["yetiskin_dul"] <= d["kisi_dul"], "dul hanede kişiden çok yetişkin"),
     (lambda d: d["ham_deri_fiyat"] < d["deri_fiyat"], "debbağ açılışta her deride zarar ediyor"),
+    (lambda d: d["ceza_birim"] <= d["ceza_ust"] <= d["ceza_donem_ust"], "ceza sınırları ters (K-0033)"),
+    (lambda d: d["hamur_sapma_binde"] <= d["doyum_tolerans_binde"] <= d["olcu_tolerans_binde"],
+     "dürüst somun eksik sayılıyor (K-0033: hamur payı ≤ sofra payı ≤ ölçü payı)"),
+    (lambda d: d["dosya_cevap_gun"] < d["dosya_omur_gun"], "dosya cevap süresinden önce düşüyor (K-0033)"),
     (lambda d: d["deri_kosum"] * d["deri_fiyat"] < d["kosum_fiyat"], "saraç açılışta her koşumda zarar ediyor"),
     (lambda d: d["yun_fiyat"] < d["ip_satis"], "ip yünden ucuz: eğirmek zarar ettirir"),
     (lambda d: d["calisma_yasi"] <= d["yetiskin_yasi"], "çalışma yaşı yetişkinlikten büyük (K-0025)"),

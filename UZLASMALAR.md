@@ -243,4 +243,6 @@ Rapor: `raporlar/2026-12-21-grok-oyun.md`. Puanlama Grok'un ücretsiz sınırı 
 | Kötü çalışan muhtesibi (hata, haksızlık, ihmal, tek pazara takılma) merkez uyarır, sonunda cezalandırır | Tasarımcı kararı, 23 Aralık; K-0033 madde 7 |
 | Bereketli ve adaletli çarşı ileride şehri geliştirir ve zenginleştirir | Tasarımcı yönü, 23 Aralık; K-0033 madde 9 |
 | Sultan oyuncu eliyle değişmez. Kadı ya da devlet erkânı sürekli hata yapar, zulme ve huzursuzluğa sebep olursa sultanın kulağına gider ve cezalandırılır | Tasarımcı kararı, 23 Aralık; K-0033 madde 7b, K-0034 |
-| Sır hilecinin değil görenin ağzından çıkar; şehrin hikâyesi sunucuya ait; haksızlığın üç sınırı | Claude önerisi (tasarımcının sorularına cevap), **onay bekliyor**; K-0033 madde 3 ve 6, K-0034 |
+| Sır hilecinin değil görenin ağzından çıkar; şehrin hikâyesi sunucuya ait; haksızlığın üç sınırı | Claude önerisi, tasarımcı kabulü ("kurguyu kodla", 23 Aralık 00:33); K-0033 madde 3 ve 6, K-0034 |
+| Oyuncu hiçbir şey yapmayabilir ama sonucunu yaşar: bakılmayan dosya, gezilmeyen pazar, yakılmayan fırın sonuç doğurur | Tasarımcı kararı, 23 Aralık 00:33; K-0033, uygulandı |
+| Kaynak merdiveni: birincil, yoksa ikincil, o da yoksa sisteme uygunluk; her şey döneme oturtulamaz | Tasarımcı kararı, 23 Aralık 00:36; K-0035 |

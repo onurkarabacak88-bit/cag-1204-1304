@@ -16,6 +16,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Dict, List, Optional
 
+from .eylemler import SIRLAR, TABLO, TEKLIFLER
 from .katalog import Katalog, Meslek
 from .mekan import EYLEM_YERI, konum, yapabilir_mi
 from .parametreler import BINDE, GUN_SAAT
@@ -478,6 +479,8 @@ class HayatMixin:
             self._kulak_ver(h)
         elif e == "kabul":
             self._kabul_et(h, n.get("oneri"))
+        elif e in TABLO:   # K-0033: tablodaki eylemin işleyeni adından bulunur
+            self._carsi_eylem(h, n)
 
     def _yaninda(self, a: int, b: int) -> bool:
         """İki hane yüz yüze mi? Herkesin evi ayrıdır: "ev" ortak bir yer değildir (Fable, ikinci denetim)."""
@@ -510,6 +513,7 @@ class HayatMixin:
         if not self._fiyat_bilinir(satilacak):   # K-0031: yedek fiyat (gündelik) yok; fiyatı bilinmeyen mal tezgâha konmaz
             return self._kayit(h, "tezgah_ac", "olmadi", mal=satilacak, neden="bu malın çarşıda bilinen bir fiyatı yok")
         durum = self.tezgah_durum.get(h.id) if m is not None and satilacak == m.cikti else None
+        durum = durum or dukkan   # K-0032: dünkü ekmeğini tezgâha koyan fırıncı da kendi fiyatından satar
         fiyat = (durum["fiyat_binde"] // BINDE) if durum else self._mal_fiyati(satilacak)
         x = partiler[0]
         self.teklifler[h.id] = Teklif(h.id, h.hesap, satilacak, max(1, fiyat), x.miktar, 1,
@@ -536,7 +540,7 @@ class HayatMixin:
         v = dict(adet=alinan, katik=self.ev_katigi(h) - katik0)
         if not eksik:
             return self._kayit(h, "ekmek_al", "aldi", **v)
-        stoklu = [f for f in acik if self.tezgah(f) > 0 or self.serbest_partiler(f.id, "ekmek")]
+        stoklu = [f for f in acik if self._tezgah_partisi(f.id) is not None]   # evdeki ekmek satılık değildir
         if not acik:
             neden = "burada açık fırın yoktu"
         elif not stoklu:
@@ -678,17 +682,20 @@ class HayatMixin:
         burasi = konum(self.mekan, h.id)
         yaninda = [o for o in self.haneler if o.id != h.id and self._yaninda(o.id, h.id)]
         n = self.p.soylenti_derinlik
-        havuz = [b for o in yaninda for b in self.bilgiler.get(o.id, [])[-n:] if b.konu in ("soz_tuttu", "soz_bozdu", "satar")]
+        havuz = [(o.id, b) for o in yaninda for b in self.bilgiler.get(o.id, [])[-n:]
+                 if b.konu in ("soz_tuttu", "soz_bozdu", "satar") or (b.konu in SIRLAR and self._sirri_soyler(o.id, h.id, b))]
         if not havuz:
             return self._kayit(h, "kulak_ver", "bir_sey_duymadi")
-        b = self.akis("soylenti").sec(havuz)
-        if b.konu == "satar":
+        kimden, b = self.akis("soylenti").sec(havuz)
+        if b.konu in SIRLAR:
+            self._sir_duyuldu(h.id, kimden, b)
+        elif b.konu == "satar":
             self._ogren(h.id, b.konu, b.deger, "soylenti", b.olay_an)
         else:
             borclu, y_no = (int(x) for x in str(b.deger).split(":"))
             if borclu != h.id:
                 self._soz_ogren(h.id, b.konu, borclu, y_no, "soylenti", b.olay_an)
-        self._kayit(h, "kulak_ver", "duydu", konu=b.konu, deger=b.deger)
+        self._kayit(h, "kulak_ver", "duydu", konu=b.konu, deger=b.deger, kimden=kimden)
 
     # ── dış satış: köy ve kervan katalog çıktısını alır ──
     def _hayat_dis_alim(self, g: int) -> None:
@@ -776,6 +783,9 @@ class HayatMixin:
         if o is None:
             return self._kayit(h, "kabul", "olmadi", neden="böyle bir öneri yok")
         veren = self.haneler[o["veren"]]
+        if o["tur"] in TEKLIFLER:   # K-0033: gizli teklif; yüz yüze olmak gerekmez, çarşıda alınırsa gören olur
+            self.oneriler.remove(o)
+            return self._teklif_kabul(h, veren, o)
         if not self._yaninda(veren.id, h.id):
             return self._kayit(h, "kabul", "bulamadi", muhatap=veren.id)
         self.oneriler.remove(o)

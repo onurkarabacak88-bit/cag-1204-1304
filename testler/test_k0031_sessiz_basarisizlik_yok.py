@@ -11,9 +11,20 @@ KOMUTLAR = [
     "al ekmek 2", "al deri 1", "al yün 2", "al ham deri 1", "al un 1", "al peynir 1", "tezgah aç", "tezgah aç ekmek",
     "tezgah aç ip", "tezgah aç deri", "üret", "öde 1", "iste 1", "topla", "onarıma bırak", "kulak ver", "kabul 1",
     "kabul 2", "bekle", "rutin",
+    # K-0032, K-0033
+    "fiyat 12", "fiyat olağan", "gramaj 80", "gramaj olağan", "un al 30", "odun al 2", "pişir 25", "pişir olağan", "eve ayır 4",
+    "tart yusuf", "tart firinci-26", "sor hasan", "sor muhtesip", "şikayet yusuf gramaj", "şikayet muhtesip ihmal",
+    "şikayet kadı haksızlık", "cevap 1 kabul", "cevap 2 inkar", "itiraz 1", "rüşvet 1 50", "hatır 2", "sus payı yusuf 20",
+    "reddet 1", "gez", "teftiş yusuf", "teftiş firinci-27", "suçla yusuf narh", "hüküm 1 ceza 100", "hüküm 2 bırak",
+    "düzen 2 carsi", "beyan", "hükmet 1 onayla", "hükmet 2 boz",
 ]
 SESSIZ_OLABILIR = {"git", "bekle"}            # yer değiştirmek ya da beklemek kendisi görünür sonuçtur
 SONRA_KAYDEDILIR = {"is_ara", "isci_al"}      # sonucu gün içinde iş pazarında yazılır
+
+
+def izlenen(d):
+    """Sekiz hayat ve makam sahipleri: insan oturabilen her koltuk."""
+    return sorted(set(d.hayat_haneleri.values()) | set(d.makamlar.values()))
 
 
 def _plan(z: random.Random) -> str:
@@ -28,7 +39,7 @@ def _kayit_sayaci(d, monkeypatch):
     def sarili(self, h, n, *a, **k):
         once = len(self.gunluk_kayit)
         sonuc = asil(self, h, n, *a, **k)
-        if (h.id in self.hayat_haneleri.values() and n["e"] not in SESSIZ_OLABILIR | SONRA_KAYDEDILIR
+        if (h.id in izlenen(self) and n["e"] not in SESSIZ_OLABILIR | SONRA_KAYDEDILIR
                 and len(self.gunluk_kayit) == once and not k.get("_ev_halki")):
             sessiz.append((self.saat.gun, h.id, dict(n)))
         return sonuc
@@ -42,15 +53,13 @@ def test_rastgele_hafta_sessiz_eylem_yok_ve_ekran_dusmez(tohum, monkeypatch):
     d = Dunya(tohum)
     sessiz = _kayit_sayaci(d, monkeypatch)
     z = random.Random(tohum)
-    adlar = sorted(d.hayat_haneleri)
     bilinmeyen = set()
-    for _ in range(7):
-        for ad in adlar:
-            ot = Oturum(d, d.hayat_haneleri[ad])
-            ot.gonder(_plan(z))
+    for _ in range(21):
+        for hane in izlenen(d):
+            Oturum(d, hane).gonder(_plan(z))
         d.gun_isle()
-        for ad in adlar:
-            ot = Oturum(d, d.hayat_haneleri[ad])
+        for hane in izlenen(d):
+            ot = Oturum(d, hane)
             assert ot.ekran()                                      # ekran düşmez (H3)
             for k in d.gunluk_kayit:
                 if k["gun"] == d.saat.gun - 1 and k["hane"] == ot.hane:

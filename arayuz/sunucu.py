@@ -14,6 +14,7 @@ from typing import Dict, Optional
 
 from cekirdek import Dunya
 
+from .carsi_metin import YARDIM_MAKAM
 from .oturum import YARDIM, Oturum
 
 KILIT = threading.Lock()
@@ -79,6 +80,9 @@ def ekran(oyun: str, anahtar: str) -> Optional[str]:
 def _gun_isle(o: dict) -> Optional[str]:
     """Günü bir bütün olarak işletir: hata olursa dünya gün başındaki kayda döner, yarım gün kalmaz (Fable)."""
     yedek = o["d"].kaydet()
+    for a in o["katilan"] - o["hazir"]:   # K-0033: gelmeyenin evini olağan düzeni yaşatır; onun yerine karar verilmez
+        h = o["d"].haneler[o["d"].hayat_haneleri[o["anahtar"][a]]]
+        o["d"].niyet_ver(o["d"].saat.gun, h.id, o["d"].olagan_plan(h))
     try:
         o["d"].calistir(1)
     except Exception as e:   # noqa: BLE001 — her hata aynı geri dönüşü ister
@@ -101,7 +105,7 @@ def plan_yolla(oyun: str, anahtar: str, metin: str, gun: Optional[int] = None) -
             return {"hatalar": [f"bu plan {gun}. gün için, dünya {bugun}. günde; plan alınmadı"], "gun_isledi": False,
                     "ekran": ot.ekran()}
         if metin.strip().lower() in ("yardim", "yardım", "?"):
-            return {"hatalar": [YARDIM], "gun_isledi": False, "ekran": ot.ekran()}
+            return {"hatalar": [YARDIM + YARDIM_MAKAM.get(ot.d.makami(ot.hane), "")], "gun_isledi": False, "ekran": ot.ekran()}
         o["katilan"].add(anahtar)
         hatalar = ot.gonder(metin)
         if any(not h.startswith("uyarı") for h in hatalar):

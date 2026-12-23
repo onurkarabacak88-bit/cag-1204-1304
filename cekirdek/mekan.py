@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Dict, Optional, Tuple
 
+from .eylemler import TABLO
 from .parametreler import GUN_SAAT, VARSAYILAN, Parametreler
 
 # yer → sur içinde mi (yapısal: şehrin biçimi). Açılış ve kapanış saatleri parametredir (K-0008).
@@ -41,6 +42,7 @@ EYLEM_YERI: Dict[str, Optional[set]] = {
     # K-0028: hayat eylemleri. Söz ve kabul karşı tarafla aynı yerde olur (eylemin içinde denetlenir).
     "al": {"carsi"}, "tezgah_ac": {"carsi"}, "topla": {"carsi"}, "onarim_birak": {"carsi"},
     "ode": None, "talep": None, "kabul": None, "uret": None, "kulak_ver": None,
+    **{e.ad: {e.yer} if e.yer else None for e in TABLO.values()},   # K-0032, K-0033
 }
 
 

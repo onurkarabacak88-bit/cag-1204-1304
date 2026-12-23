@@ -47,12 +47,11 @@ Yedi rolün yedisi T10–T13'e katıldı; T11 ve T14'e koşulla katıldılar. A�
 10. **Ev ekmeği (tasarımcı kararı):** pek çok aile ekmeğini evde ya da hamurunu çarşı fırınına ücretle vererek pişiriyordu (Özgüdenli ve Uzunağaç 2014, s. 50–52; Şeyzerî'de ücretli fırın bölümü, s. 49). Fırıncı işinden sonra ayrı bir iş olarak sıraya girer.
 
 ## Ölçüt
-beklemede: dilim 5 (rollerle tartışma bitince testler yazılır). Planlanan testler:
-- test_firinci_kendi_fiyatini_koyar_kural_ezmez: kendi fiyatını koyan fırıncının teklifi o fiyatta açılır. Fiyat ertesi gün de aynı kalır ve akşam indirimiyle düşmez.
-- test_fiyat_narhla_kesilmez_ihlal_kaydedilir: narh yürürlükteyken tavan üstüne konan fiyat kesilmez ve `narh_ihlali` kaydı düşer.
-- test_satici_olmayan_fiyat_koyamaz_nedeni_yazilir: hamalın `fiyat ekmek 5` komutu "olmadı" sonucunu ve nedenini kaydeder.
-- test_fiyat_komutu_tur_harcamaz: `fiyat ekmek 12; git çarşı` planında ilk tur `git` olur.
-- Ekonomi ölçümü: fiyat komutu vermeyen bot dünyasında 365 günlük bakiye ve açlık eskisiyle birebir aynı kalır (aynı tohum). Komut yalnız onu kullanan haneyi değiştirir.
+Kodlandı (testler/test_k0032_firinci.py): `test_firinci_kendi_fiyatini_koyar_kural_ezmez`, `test_fiyat_narhla_kesilmez_ihlal_kaydedilir`, `test_satici_olmayan_fiyat_koyamaz_nedeni_yazilir`, `test_fiyat_komutu_tur_harcamaz`, `test_eldeki_unla_pisirir_ve_stok_kalir`, `test_un_bozulur_ve_depo_sinirlidir`, `test_hicbir_sey_yapmayan_firinci_satamaz_ama_dukkani_kapanmaz`, `test_dort_senaryoda_sehir_ayakta`.
+
+Ekonomi: makamlar ve hamur payı kapalıyken 365 günlük defter (üç tohum, sakin ve kıtlık) eski sürümle hareket hareket aynıdır.
+
+Beklemede: dilim 5: bot satıcının narha uyması hâlâ kuraldadır (kendi fiyatını koyan satıcı kesilmez); ev ekmeği.
 
 ## İtirazlar
 - **Kimi (2. tur), Gemini (1. ve 2. tur):** "Fiyat bandı olmazsa tek oyuncu şehri aç bırakır." Cevap: H1'de şehri aç bırakan fiyatın kendisi değildi; oyunun fırının teklifini ezmesi ve müşterinin başka fırına geçememesiydi. K-0031 ezmeyi kaldırdı. Müşteri artık bütün açık tezgâhlara bakabiliyor; talep defteri (revizyonun 6. maddesi) pahalı fırını kaydeder. Tek fırıncının şehri aç bırakması artık tek nokta değil. Bu, 6. maddenin 10 yıllık sakin/kıtlık koşusunda ölçülecek.

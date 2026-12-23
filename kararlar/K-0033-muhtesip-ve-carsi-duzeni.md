@@ -1,6 +1,6 @@
 # K-0033 · Muhtesip ve çarşı düzeni: insanlar arasında geçen bir denetim oyunu
 
-Tarih: 2026-12-23 · Durum: önerildi
+Tarih: 2026-12-23 · Durum: kabul (tasarımcı 23 Aralık 00:33: "kurguyu kodla"); A–E dilimleri ve F'nin denetim kısmı kodlandı
 
 Her maddenin başında kime ait olduğu yazar: **[T]** tasarımcının kararı (22–23 Aralık), **[R]** rollerin uzlaşması, **[Ö]** Claude'un önerisi, tasarımcının onayını bekler.
 
@@ -210,23 +210,18 @@ B'den F'ye kadar olan dilimler bitmeden insan muhtesip olmaz. Para cezası itira
 - Tarih: Şeyzerî muhtesipte rüşvet almama şartını arar (Buckley s. 28–29, 35). Yasağın konması bu tehlikenin bilindiğini düşündürür, ama 1211 Kayseri'sinde olduğunun kanıtı değildir. Atamanın sultan fermanıyla yapıldığı ikincil kaynaktan bilinir (İ. Selçuk s. 63). Uyarı ve azil basamakları **tasarımdır**.
 
 ## Ölçüt
-beklemede: dilim 5 (testler her dilimin başında kırmızı yazılır). Planlanan testler:
-- test_oyun_supheyi_yazmaz: anlatım çıktısında hile, şüpheli, hafif gibi yorum sözleri geçmez; aynı cümle dürüst günde de üretilebilir.
-- test_sir_yalniz_gorenden_yayilir: hilenin anında orada olmayan kimse onu ilk ağız olarak anlatamaz.
-- test_plansiz_gun_tur_atilmaz: düzen yazılı ama plan verilmemişse muhtesip hiçbir pazarı gezmiş sayılmaz.
-- test_haksiz_ceza_itirazla_durur_ve_iade_edilir.
-- test_ceza_ust_siniri_asilamaz.
-- test_rusvet_defterde_var_gorunumde_yok: tarafların ve görenin dışında kimsenin görünümünde rüşvet yoktur.
-- test_temsilci_yalniz_onune_geleni_bilir: şikâyet ve defter boşluğu yoksa ihmal cezası çıkmaz.
-- test_acik_dosya_varken_takinti_sayilmaz.
-- test_surekli_zulum_sultana_ulasir: süreğen zulüm yapan kadı, bütün tanıkları sustursa da sonunda soruşturulur.
-- test_tek_hata_sultana_gitmez ve test_toplu_iftira_kadiyi_dusurmez.
-- test_sultan_makami_niyetle_alinamaz.
-- test_yeniden_tarti_yalniz_ayni_partiye.
-- test_dosya_basina_tek_teklif.
-- test_bot_malin_gercegini_okumaz.
-- Ekonomi: F ve G'den önce ve sonra, 10 yıllık sakin/kıtlık koşusu, aynı tohum. Şehir kesesi yoktan büyümez.
-- İnsan deneyi: tablodaki cümle, yönlendirme olmadan söylenir.
+Kodlanan bölüm (testler/test_k0033_carsi_duzeni.py):
+- Sinyal yok: `test_oyun_supheyi_yazmaz`, `test_doymadan_kalkmanin_masum_nedeni_de_var`, `test_bot_malin_gercegini_okumaz`
+- Sır: `test_sir_yalniz_gorenden_yayilir`, `test_borclu_ve_sus_payi_alan_konusmaz`
+- Tur otomatik değil: `test_plansiz_gun_tur_atilmaz`, `test_rutin_kimsenin_yerine_karar_vermez`, `test_gelmeyen_oyuncunun_yerine_karar_verilmez`
+- Yüzleşme: `test_dosya_basina_tek_teklif_ve_ret_suca_eklenir`, `test_rusvet_defterde_var_gorunumde_yok`, `test_muhtesip_goz_yumabilir_ve_haksiz_ceza_kesebilir`
+- Haksızlığın sınırı: `test_haksiz_ceza_itirazla_durur_ve_iade_edilir`, `test_ceza_ust_siniri_asilamaz`
+- Hiçbir şey yapmamanın sonucu: `test_hicbir_sey_yapmayan_esnafa_hukum_verilir`, `test_hicbir_sey_yapmayan_muhtesip_gorevden_alinir`, `test_hicbir_sey_yapmayan_kadi_sultanin_kulagina_gider`
+- Denetleyenin gözü: `test_temsilci_yalniz_onune_geleni_bilir`, `test_defterle_dunyanin_celismesi_rusveti_ispatlar`, `test_acik_dosya_varken_takinti_sayilmaz`
+- Sultan: `test_surekli_zulum_sultana_ulasir_iftira_ulasmaz`, `test_tek_hata_sultana_gitmez`, `test_kapilar_kapaliyken_sultanin_kulagi_kapali`, `test_sultan_makami_niyetle_alinamaz`
+- Bütünlük: `test_makamsiz_dunyada_carsi_duzeni_yoktur`, `test_carsi_duzeni_para_basmaz_ve_kayitta_yasar`, `test_her_eylemin_isleyeni_ve_cumlesi_var`
+
+Kodlanmayan (beklemede: dilim 5): üç ayrı pazar, ücretli gözcü, bilerek karıştırılan un, huzurun kervana etkisi, şehir kesesinin harcanması, tehdit ve uzlaştırma, vekil, makama insan oturtma (komutlar hazır, koltuk sunucuda kapalı).
 
 ## İtirazlar
 - **Fable (denetim, 23 Aralık):** Altı delik gösterdi: delil ertesi güne kalmıyor, itiraz bedava erteleme, rüşvet eşiği denenerek bulunuyor, iki hesap arasında gizli para yolu, dosyasız rüşvet hiç yakalanmıyor, bot öngörülebilir ve vekil tanımsız. Hepsi kabul edildi ve yukarıya işlendi. Ayrıca para cezasını kadıyla, temsilciyi rüşvetle aynı dilime aldırdı, üç pazarı ayrı dilime çıkarttı.
@@ -235,3 +230,12 @@ beklemede: dilim 5 (testler her dilimin başında kırmızı yazılır). Planlan
 - **Claude, kendine:** Önceki raporda "kanıtsız ceza yok" kuralının kalmasını savunmuştum; Mistral ve Grok gevşetilmesini istemişti. Tasarımcının haksız karar isteği tartışmayı onların lehine çözdü. Kural koddan çıktı, kadının ölçütü oldu.
 - **Claude, tasarımcıya (sultanın kulağı):** Oyun mekanizması zulmü ölçüp doğrudan ceza keserse gizli bir puan sistemi doğar ve şikâyet etmenin anlamı kalmaz. Bu yüzden kayıt ölçer, ama haberi insanlar, kervan ve hazine taşır. Ulaşması kesin, zamanı oyuncuların elindedir.
 - **Claude, tasarımcıya (kapsam):** Bu sekiz dilimdir. Hepsi birden yazılırsa hiçbiri oynanmaz. Her dilim tek başına oynanır biter, sonra ötekine geçilir.
+
+## Kodlarken değişenler (23 Aralık)
+Ölçüm üç kuralı düzeltti. Hepsi "tasarım" etiketlidir:
+1. **Müşteri tek eksikte gitmez.** İlk hâlinde eksik tartıyı gören bütün çarşı başka fırına geçti ve dört fırından ikisi bir yılda battı. Şimdi müşteri bir ay içinde beş kez görürse gider; yakalanan hileci bot da 45 gün uslu durur.
+2. **Ceza kesenin dörtte birini aşamaz** ve küçük eksik (yüzde 13'ten az) bot muhtesipten uyarı alır. İlk hâlinde hamuru şaşan dürüst usta dört kez ceza yiyip battı. Emniyetlere dördüncüsü eklenmiş oldu.
+3. **Harç 6 puldur** ve kadı yalnız hazineden geçinir. Maaşı dışarıdan (divandan) vermeyi denedim; "dış para yalnız kervanla ve mal karşılığı girer" kuralını (K-0012) bozduğu için testler reddetti, geri aldım.
+4. **Takıntı** ancak şehirde en az iki dükkân varken kusurdur. İlk hâlinde tek fırın kalan şehirde muhtesip 30 kez azledildi.
+- **`test_ilk_halka_haftada_soz_yasar` değişti:** tek tohuma (0) bakıyordu ve şansla geçiyordu. 200 tohumda ölçtüm: haftada söz yaşayan hayat ortalaması çarşı düzeninden önce 2,50, sonra 2,55. Test artık 24 tohuma bakıyor.
+- Yeniden tartı ayrı bir eylem olmadı: ilk tartı dosyaya yazıldığı ve aynı parti aynı ağırlıkta olduğu için sonucu değiştirmiyordu.
